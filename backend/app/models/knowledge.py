@@ -1,7 +1,17 @@
 """知识库相关模型"""
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Integer, BigInteger, JSON
+from sqlalchemy import (
+    BigInteger,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    JSON,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -46,6 +56,12 @@ class Document(Base):
     knowledge_base = relationship("KnowledgeBase", back_populates="documents")
     user = relationship("User", back_populates="documents")
     chunks = relationship("KnowledgeChunk", back_populates="document", cascade="all, delete-orphan")
+    ingestion_operation = relationship(
+        "DocumentIngestionOperation",
+        back_populates="document",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
 
 
 class KnowledgeChunk(Base):
@@ -85,3 +101,41 @@ class KnowledgeChunk(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     document = relationship("Document", back_populates="chunks")
+
+
+class DocumentIngestionOperation(Base):
+    """Durable state for one logical Local RAG V2 document ingestion."""
+
+    __tablename__ = "document_ingestion_operations"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id", "knowledge_base_id", "document_id",
+            name="uq_document_ingestion_operation_scope",
+        ),
+    )
+
+    operation_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    document_id = Column(
+        UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"),
+        nullable=False, index=True,
+    )
+    knowledge_base_id = Column(
+        UUID(as_uuid=True), ForeignKey("knowledge_bases.id", ondelete="CASCADE"),
+        nullable=False, index=True,
+    )
+    user_id = Column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False, index=True,
+    )
+    status = Column(String(32), nullable=False, default="PENDING", index=True)
+    external_task_id = Column(String(255), index=True)
+    attempt_count = Column(Integer, nullable=False, default=0)
+    last_error = Column(Text)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(
+        DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow
+    )
+    started_at = Column(DateTime)
+    finished_at = Column(DateTime)
+
+    document = relationship("Document", back_populates="ingestion_operation")

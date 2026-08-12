@@ -25,6 +25,7 @@ from models import (
     ChatSession,
     CompanyData,
     Document,
+    DocumentIngestionOperation,
     IndustryNews,
     IndustryStats,
     KnowledgeBase,

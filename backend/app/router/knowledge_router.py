@@ -7,7 +7,12 @@ from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File,
 from sqlalchemy.orm import Session
 
 from core.database import get_db
-from models.knowledge import KnowledgeBase, Document, KnowledgeChunk
+from models.knowledge import (
+    Document,
+    DocumentIngestionOperation,
+    KnowledgeBase,
+    KnowledgeChunk,
+)
 from models.user import User
 from router.auth_router import get_current_user_required
 from schemas.knowledge import (
@@ -81,6 +86,7 @@ async def process_document(
     from service.local_rag.ingestion_service import process_document_v2
 
     db = db_session_factory()
+    source_file_releasable = False
     try:
         doc = db.query(Document).filter(
             Document.id == UUID(document_id),
@@ -101,24 +107,43 @@ async def process_document(
                 user_id=user_id,
                 db=db,
             )
+            source_file_releasable = result.get("source_file_releasable", False)
             if result["success"]:
                 doc.status = "completed"
                 doc.chunk_count = result["document_count"]
                 doc.error_message = None
-            else:
+            elif result.get("status") == "FAILED":
                 doc.status = "failed"
+                doc.error_message = result["message"]
+            else:
+                doc.status = "processing"
                 doc.error_message = result["message"]
             db.commit()
         except Exception as exc:
             db.rollback()
-            doc = db.query(Document).filter(Document.id == UUID(document_id)).first()
+            operation = db.query(DocumentIngestionOperation).filter(
+                DocumentIngestionOperation.document_id == UUID(document_id),
+                DocumentIngestionOperation.knowledge_base_id == UUID(knowledge_base_id),
+                DocumentIngestionOperation.user_id == UUID(user_id),
+            ).first()
+            source_file_releasable = bool(operation and operation.external_task_id)
+            doc = db.query(Document).filter(
+                Document.id == UUID(document_id),
+                Document.knowledge_base_id == UUID(knowledge_base_id),
+                Document.user_id == UUID(user_id),
+            ).first()
             if doc:
-                doc.status = "failed"
+                doc.status = (
+                    "processing"
+                    if operation and operation.status != "FAILED"
+                    else "failed"
+                )
                 doc.error_message = str(exc)
                 db.commit()
     finally:
         db.close()
-        if os.path.exists(file_path):
+        # PENDING without a durable task id still needs the source for resubmit.
+        if source_file_releasable and os.path.exists(file_path):
             os.remove(file_path)
 
 
@@ -414,6 +439,98 @@ async def get_documents(
     ).order_by(Document.created_at.desc()).all()
 
     return [doc_to_response(doc) for doc in documents]
+
+
+@router.post(
+    "/{kb_id}/documents/{doc_id}/resume",
+    response_model=DocumentUploadResponse,
+)
+async def resume_document_ingestion_endpoint(
+    kb_id: str,
+    doc_id: str,
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(get_current_user_required),
+    db: Session = Depends(get_db),
+):
+    """Resume the existing tenant-scoped durable ingestion operation."""
+    try:
+        kb_uuid = UUID(kb_id)
+        doc_uuid = UUID(doc_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="无效的ID格式",
+        )
+
+    kb = db.query(KnowledgeBase).filter(
+        KnowledgeBase.id == kb_uuid,
+        KnowledgeBase.user_id == current_user.id,
+    ).first()
+    if not kb:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="知识库不存在")
+
+    doc = db.query(Document).filter(
+        Document.id == doc_uuid,
+        Document.knowledge_base_id == kb_uuid,
+        Document.user_id == current_user.id,
+    ).first()
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="文档不存在")
+
+    operation = db.query(DocumentIngestionOperation).filter(
+        DocumentIngestionOperation.document_id == doc_uuid,
+        DocumentIngestionOperation.knowledge_base_id == kb_uuid,
+        DocumentIngestionOperation.user_id == current_user.id,
+    ).first()
+    if operation and operation.status == "FAILED":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=operation.last_error or "ingestion 已失败，不能自动恢复",
+        )
+    if (
+        (operation is None or operation.status == "PENDING")
+        and (not doc.file_path or not os.path.exists(doc.file_path))
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="缺少可重新提交 DocMind 的源文件",
+        )
+    if operation and operation.status == "INDEXED":
+        # Reconcile the Document projection if the prior worker crashed after
+        # INDEXED committed but before it updated the user-facing status.
+        if doc.status != "completed":
+            doc.status = "completed"
+            doc.chunk_count = db.query(KnowledgeChunk).filter(
+                KnowledgeChunk.document_id == doc_uuid,
+                KnowledgeChunk.knowledge_base_id == kb_uuid,
+                KnowledgeChunk.user_id == current_user.id,
+            ).count()
+            doc.error_message = None
+            db.commit()
+        return DocumentUploadResponse(
+            id=str(doc.id),
+            filename=doc.filename,
+            process_status="completed",
+            message="文档已完成索引",
+        )
+
+    from core.database import SessionLocal
+
+    background_tasks.add_task(
+        process_document,
+        str(doc.id),
+        doc.file_path or "",
+        str(kb.id),
+        str(current_user.id),
+        doc.file_type or "",
+        SessionLocal,
+    )
+    return DocumentUploadResponse(
+        id=str(doc.id),
+        filename=doc.filename,
+        process_status=operation.status if operation else "PENDING",
+        message="已调度 durable ingestion 恢复",
+    )
 
 
 @router.get("/{kb_id}/documents/{doc_id}/chunks")
