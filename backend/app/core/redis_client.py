@@ -40,10 +40,14 @@ class RedisCache:
             print(f"Redis get error: {e}")
             return None
 
-    def set(self, key: str, value: Any, expire: int = 3600) -> bool:
-        """设置缓存，默认过期时间 1 小时"""
+    def set(self, key: str, value: Any, expire: Optional[int] = 3600) -> bool:
+        """设置缓存；expire=None 时持久保存，否则按秒过期。"""
         try:
-            self.client.setex(key, expire, json.dumps(value, ensure_ascii=False))
+            serialized = json.dumps(value, ensure_ascii=False)
+            if expire is None:
+                self.client.set(key, serialized)
+            else:
+                self.client.setex(key, expire, serialized)
             return True
         except Exception as e:
             print(f"Redis set error: {e}")

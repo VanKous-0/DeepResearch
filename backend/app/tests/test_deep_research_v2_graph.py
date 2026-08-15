@@ -27,8 +27,14 @@ def load_modules():
     sys.modules["router"] = router_pkg
     cancellation = types.ModuleType("service.deep_research_v2.cancellation")
     cancellation.cancelled = False
+    cancellation.clear_calls = []
     cancellation.is_research_cancelled = lambda _session_id: cancellation.cancelled
-    cancellation.clear_cancel_flag = lambda _session_id: setattr(cancellation, "cancelled", False)
+
+    def clear_cancel_flag(session_id):
+        cancellation.clear_calls.append(session_id)
+        cancellation.cancelled = False
+
+    cancellation.clear_cancel_flag = clear_cancel_flag
     sys.modules[cancellation.__name__] = cancellation
 
     checkpoint = types.ModuleType("service.checkpoint_service")
@@ -110,6 +116,7 @@ def make_graph(review_routes=None, max_iterations=3):
 class DeepResearchGraphTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         ROUTER.cancelled = False
+        ROUTER.clear_calls.clear()
 
     async def collect(self, graph, session="test-session", **kwargs):
         return [event async for event in graph.run("query", session, **kwargs)]
@@ -180,7 +187,54 @@ class DeepResearchGraphTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(state["search_local"])
         self.assertEqual(state["session_id"], "thread-42")
 
-    async def test_cancellation_prevents_following_agents(self):
+    async def test_cancellation_during_agent_preserves_result_and_stops_next_agent(self):
+        graph, calls = make_graph(["complete"])
+
+        async def cancelling_process(state):
+            calls.append(("architect", state["phase"]))
+            state["facts"] = [{"claim": "preserved"}]
+            ROUTER.cancelled = True
+            return state
+
+        graph.architect.process = cancelling_process
+        events = await self.collect(graph, session="cancelled")
+        event_types = [event["type"] for event in events]
+        self.assertEqual([name for name, _ in calls], ["architect"])
+        self.assertEqual(event_types.count("research_cancelled"), 1)
+        self.assertNotIn("research_complete", event_types)
+        state = graph.graph.get_state(
+            {"configurable": {"thread_id": "cancelled"}}
+        ).values
+        self.assertTrue(state["cancelled"])
+        self.assertEqual(state["facts"], [{"claim": "preserved"}])
+        self.assertFalse(ROUTER.cancelled)
+        self.assertEqual(ROUTER.clear_calls, ["cancelled", "cancelled"])
+
+    async def test_cancellation_before_node_skips_agent(self):
+        graph, calls = make_graph(["complete"])
+        state = STATE.create_initial_state("query", "pre-cancelled")
+        state["max_iterations"] = graph.max_iterations
+        ROUTER.cancelled = True
+        custom_events = []
+
+        async for mode, chunk in graph.graph.astream(
+            state,
+            config=graph._config("pre-cancelled"),
+            stream_mode=["custom", "updates"],
+        ):
+            if mode == "custom":
+                custom_events.append(chunk)
+
+        snapshot = await graph.graph.aget_state(graph._config("pre-cancelled"))
+        self.assertEqual(calls, [])
+        self.assertTrue(snapshot.values["cancelled"])
+        self.assertEqual(
+            sum(e["type"] == "research_cancelled" for e in custom_events),
+            1,
+        )
+        ROUTER.cancelled = False
+
+    async def test_cancelled_resume_skips_agents_and_clears_stale_flag(self):
         graph, calls = make_graph(["complete"])
 
         async def cancelling_process(state):
@@ -189,10 +243,20 @@ class DeepResearchGraphTests(unittest.IsolatedAsyncioTestCase):
             return state
 
         graph.architect.process = cancelling_process
-        events = await self.collect(graph, session="cancelled")
-        self.assertEqual([name for name, _ in calls], ["architect"])
-        self.assertIn("research_cancelled", [event["type"] for event in events])
-        self.assertNotIn("research_complete", [event["type"] for event in events])
+        await self.collect(graph, session="cancelled-resume")
+        initial_calls = list(calls)
+        ROUTER.cancelled = True
+        ROUTER.clear_calls.clear()
+
+        events = await self.collect(graph, session="cancelled-resume", resume=True)
+
+        self.assertEqual(calls, initial_calls)
+        self.assertEqual(
+            [event["type"] for event in events],
+            ["research_resumed", "research_cancelled"],
+        )
+        self.assertFalse(ROUTER.cancelled)
+        self.assertEqual(ROUTER.clear_calls, ["cancelled-resume"])
 
     async def test_resume_completed_thread_does_not_repeat_nodes(self):
         graph, calls = make_graph(["complete"])

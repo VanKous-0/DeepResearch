@@ -631,12 +631,12 @@ export default function Index() {
               setResearchDataVersion(v => v + 1)
             }
 
-            // 检测 ReAct 模式
+            // 检测历史推理事件标记（仅用于已有消息展示兼容）
             if (json.mode === 'react' || json.mode === 'optimized' || json.type === 'react_start') {
               target.reactMode = true
             }
 
-            // 研究计划事件 (V1)
+            // 历史研究计划事件展示兼容
             if (json.type === 'plan' && json.understanding) {
               target.researchPlan = {
                 understanding: json.understanding || '',
@@ -660,7 +660,7 @@ export default function Index() {
               })
             }
 
-            // ReAct 事件处理 (兼容 V1 和 V2)
+            // 当前 V2 thought 与历史推理事件共用展示模型
             if (json.type === 'thought') {
               if (!target.reactSteps) {
                 target.reactSteps = []

@@ -1,4 +1,4 @@
-from typing import Dict, Any, Optional, Literal
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -9,9 +9,7 @@ from router.auth_router import get_current_user, get_current_user_required
 from starlette.status import HTTP_200_OK, HTTP_400_BAD_REQUEST, HTTP_500_INTERNAL_SERVER_ERROR
 import logging
 
-from service import ResearchService, ServiceConfig
-from service.dr_g import serialize_event  # 导入序列化函数
-from core.redis_client import cache  # 导入 Redis 缓存
+from service.sse_utils import format_sse_event
 
 # V2 导入
 from service.deep_research_v2.runtime import get_deep_research_runtime
@@ -20,9 +18,7 @@ from service.local_rag.access import (
     KnowledgeBaseAccessDenied,
     KnowledgeBaseAccessService,
 )
-from service.deep_research_v2.cancellation import (
-    CANCEL_KEY_PREFIX, clear_cancel_flag, is_research_cancelled,
-)
+from service.deep_research_v2.cancellation import request_cancel
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("ResearchRouter")
@@ -41,7 +37,6 @@ class ResearchRequest(BaseModel):
     search_web: Optional[bool] = None  # 是否搜索网络 (兼容旧版)
     search_local: Optional[bool] = None  # 是否搜索本地知识库 (兼容旧版)
     search_modes: Optional[list] = None  # 搜索模式: ['web', 'local'] (新版)
-    version: Optional[Literal["v1", "v2"]] = "v2"  # 版本选择 (v2: 多智能体架构，推荐)
 
     class Config:
         json_schema_extra = {
@@ -51,7 +46,6 @@ class ResearchRequest(BaseModel):
                 "max_iterations": 3,
                 "kb_name": None,
                 "search_modes": ["web", "local"],
-                "version": "v2"
             }
         }
 
@@ -67,18 +61,6 @@ class ResearchRequest(BaseModel):
             return 'local' in self.search_modes
         return self.search_local if self.search_local is not None else False
 
-# 获取服务实例
-def get_research_service():
-    """获取研究服务实例"""
-    config = ServiceConfig.get_api_config()
-    research_service = ResearchService(
-        search_api_key=config.get('bochaai_api_key'),
-        llm_api_key=config.get('dashscope_api_key'),
-        llm_base_url=config.get('dashscope_base_url')
-    )
-    return {"research_service": research_service}
-
-
 def get_research_service_v2():
     """Return the application-scoped durable V2 service."""
     return get_deep_research_runtime().service
@@ -86,27 +68,11 @@ def get_research_service_v2():
 @router.post("/stream", status_code=HTTP_200_OK)
 async def stream_research(
     request: ResearchRequest,
-    services: Dict[str, Any] = Depends(get_research_service),
     current_user: Optional[User] = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """
-    深度研究接口 - 流式输出
+    """Run DeepResearch exclusively through the durable V2 LangGraph service."""
 
-    对用户的研究问题执行全面的深度研究，包括问题分解、网络搜索、信息整合、数据分析和报告生成。
-    使用 Server-Sent Events (SSE) 格式流式返回整个研究过程和结果。
-
-    支持两个版本：
-    - v1: 传统 ReAct 架构
-    - v2: 多智能体协作网络（推荐）
-
-    Args:
-        request: 包含研究问题和配置的请求体
-
-    Returns:
-        流式响应，包含研究过程和结果的 SSE 格式数据
-    """
-    # 根据版本选择服务
     authorized_kb = None
     if request.get_search_local():
         try:
@@ -118,94 +84,59 @@ async def stream_research(
             )
         except KnowledgeBaseAccessDenied as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
-        if request.version != "v2":
-            raise HTTPException(status_code=400, detail="Local RAG V2 requires version='v2'")
 
-    if request.version == "v2":
-        search_web = request.get_search_web()
-        search_local = request.get_search_local()
-        logger.info(f"Using DeepResearch V2 for query: {request.query[:50]}... (session_id: {request.session_id}, search_web={search_web}, search_local={search_local})")
-        service_v2 = get_research_service_v2()
-
-        async def generate_sse_v2():
-            try:
-                async for event in service_v2.research(
-                    query=request.query,
-                    session_id=request.session_id,
-                    kb_name=authorized_kb.display_name if authorized_kb else None,
-                    knowledge_base_id=authorized_kb.knowledge_base_id if authorized_kb else None,
-                    user_id=authorized_kb.user_id if authorized_kb else (str(current_user.id) if current_user else None),
-                    search_web=search_web,
-                    search_local=search_local,
-                    max_iterations=request.max_iterations
-                ):
-                    yield event
-            except Exception as e:
-                logger.error(f"V2 Research error: {e}")
-                error_event = serialize_event({"type": "error", "content": str(e)})
-                yield f"data: {error_event}\n\n"
-
-        return StreamingResponse(
-            generate_sse_v2(),
-            media_type="text/event-stream"
-        )
-
-    # V1 原有逻辑
-    research_service = services["research_service"]
+    search_web = request.get_search_web()
+    search_local = request.get_search_local()
+    logger.info(
+        "Using DeepResearch V2 for query: %s... "
+        "(session_id=%s, search_web=%s, search_local=%s)",
+        request.query[:50],
+        request.session_id,
+        search_web,
+        search_local,
+    )
+    service_v2 = get_research_service_v2()
 
     async def generate_sse():
         try:
-            async for event in research_service.research_stream(
+            async for event in service_v2.research(
                 query=request.query,
+                session_id=request.session_id,
+                kb_name=authorized_kb.display_name if authorized_kb else None,
+                knowledge_base_id=(
+                    authorized_kb.knowledge_base_id if authorized_kb else None
+                ),
+                user_id=(
+                    authorized_kb.user_id
+                    if authorized_kb
+                    else (str(current_user.id) if current_user else None)
+                ),
+                search_web=search_web,
+                search_local=search_local,
                 max_iterations=request.max_iterations,
-                kb_name=request.kb_name,
-                search_web=request.search_web,
-                search_local=request.search_local
             ):
-                # 将事件转换为 SSE 格式
-                yield f"data: {event}\n\n"
-        except Exception as e:
-            # 使用serialize_event进行错误处理，确保JSON格式正确
-            error_event = serialize_event({"type": "error", "content": str(e)})
-            yield f"data: {error_event}\n\n"
+                yield event
+        except Exception as exc:
+            logger.error("V2 Research error: %s", exc)
+            yield format_sse_event({"type": "error", "content": str(exc)})
 
-    return StreamingResponse(
-        generate_sse(),
-        media_type="text/event-stream"
-    )
+    return StreamingResponse(generate_sse(), media_type="text/event-stream")
 
 @router.get("/stream", status_code=HTTP_200_OK)
 async def stream_research_get(
-    query: str = Query(..., description="研究问题", example="中国安责险的市场现状和未来发展趋势是什么？"),
+    query: str = Query(
+        ..., description="研究问题", example="中国安责险的市场现状和未来发展趋势是什么？"
+    ),
     max_iterations: int = Query(3, description="最大迭代次数", ge=1, le=5),
     knowledge_base_id: Optional[str] = Query(None, description="稳定知识库ID"),
     kb_name: Optional[str] = Query(None, description="本地知识库名称"),
     search_web: bool = Query(True, description="是否搜索网络"),
     search_local: bool = Query(False, description="是否搜索本地知识库"),
-    version: str = Query("v2", description="版本: v1 或 v2"),
-    services: Dict[str, Any] = Depends(get_research_service),
     current_user: Optional[User] = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """
-    深度研究接口 - GET方式流式输出
+    """GET compatibility endpoint backed exclusively by DeepResearch V2."""
 
-    对用户的研究问题执行全面的深度研究，包括问题分解、网络搜索、信息整合、数据分析和报告生成。
-    使用 Server-Sent Events (SSE) 格式流式返回整个研究过程和结果。
-
-    支持两个版本：
-    - v1: 传统 ReAct 架构
-    - v2: 多智能体协作网络（推荐）
-
-    Args:
-        query: 研究问题
-        max_iterations: 最大迭代次数（范围：1-5）
-        version: 版本选择 (v1 或 v2)
-
-    Returns:
-        流式响应，包含研究过程和结果的 SSE 格式数据
-    """
-    # 根据版本选择服务
     authorized_kb = None
     if search_local:
         try:
@@ -217,58 +148,33 @@ async def stream_research_get(
             )
         except KnowledgeBaseAccessDenied as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
-        if version != "v2":
-            raise HTTPException(status_code=400, detail="Local RAG V2 requires version='v2'")
 
-    if version == "v2":
-        logger.info(f"Using DeepResearch V2 (GET) for query: {query[:50]}...")
-        service_v2 = get_research_service_v2()
-
-        async def generate_sse_v2():
-            try:
-                async for event in service_v2.research(
-                    query=query,
-                    kb_name=authorized_kb.display_name if authorized_kb else None,
-                    knowledge_base_id=authorized_kb.knowledge_base_id if authorized_kb else None,
-                    user_id=authorized_kb.user_id if authorized_kb else (str(current_user.id) if current_user else None),
-                    search_web=search_web,
-                    search_local=search_local,
-                    max_iterations=max_iterations
-                ):
-                    yield event
-            except Exception as e:
-                logger.error(f"V2 Research error: {e}")
-                error_event = serialize_event({"type": "error", "content": str(e)})
-                yield f"data: {error_event}\n\n"
-
-        return StreamingResponse(
-            generate_sse_v2(),
-            media_type="text/event-stream"
-        )
-
-    # V1 原有逻辑
-    research_service = services["research_service"]
+    logger.info("Using DeepResearch V2 (GET) for query: %s...", query[:50])
+    service_v2 = get_research_service_v2()
 
     async def generate_sse():
         try:
-            async for event in research_service.research_stream(
+            async for event in service_v2.research(
                 query=query,
-                max_iterations=max_iterations,
-                kb_name=kb_name,
+                kb_name=authorized_kb.display_name if authorized_kb else None,
+                knowledge_base_id=(
+                    authorized_kb.knowledge_base_id if authorized_kb else None
+                ),
+                user_id=(
+                    authorized_kb.user_id
+                    if authorized_kb
+                    else (str(current_user.id) if current_user else None)
+                ),
                 search_web=search_web,
-                search_local=search_local
+                search_local=search_local,
+                max_iterations=max_iterations,
             ):
-                # 将事件转换为 SSE 格式
-                yield f"data: {event}\n\n"
-        except Exception as e:
-            # 使用serialize_event进行错误处理，确保JSON格式正确
-            error_event = serialize_event({"type": "error", "content": str(e)})
-            yield f"data: {error_event}\n\n"
+                yield event
+        except Exception as exc:
+            logger.error("V2 Research error: %s", exc)
+            yield format_sse_event({"type": "error", "content": str(exc)})
 
-    return StreamingResponse(
-        generate_sse(),
-        media_type="text/event-stream"
-    )
+    return StreamingResponse(generate_sse(), media_type="text/event-stream")
 
 
 @router.get("/test-wizard", status_code=HTTP_200_OK)
@@ -358,7 +264,10 @@ async def test_wizard_endpoint():
 
 
 @router.post("/cancel/{session_id}", status_code=HTTP_200_OK)
-async def cancel_research(session_id: str):
+async def cancel_research(
+    session_id: str,
+    current_user: User = Depends(get_current_user_required),
+):
     """
     取消正在进行的研究任务
 
@@ -369,15 +278,19 @@ async def cancel_research(session_id: str):
         取消确认信息
     """
     try:
-        # 设置取消标志到 Redis，有效期 5 分钟
-        cancel_key = f"{CANCEL_KEY_PREFIX}{session_id}"
-        cache.set(cancel_key, {"cancelled": True}, expire=300)
-        logger.info(f"Research cancelled for session: {session_id}")
         runtime = get_deep_research_runtime()
-        repository = runtime.service.session_repository
+        service = runtime.service
+        await _require_owned_research_session(service, session_id, current_user)
+        if not request_cancel(session_id):
+            raise RuntimeError("Failed to persist research cancellation request")
+
+        logger.info(f"Research cancellation requested for session: {session_id}")
+        repository = service.session_repository
         if repository:
             await repository.aupdate_status(session_id, "paused")
         return {"success": True, "message": "Research cancellation requested"}
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Failed to cancel research: {e}")
         raise HTTPException(status_code=HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
@@ -499,12 +412,41 @@ async def delete_checkpoint(
     session_id: str,
     current_user: User = Depends(get_current_user_required),
 ):
-    """Delete one official LangGraph thread and its business projection."""
+    """Delete every owned V2 and legacy representation for this session ID."""
+
+    import asyncio
+    from service.checkpoint_service import get_checkpoint_service
 
     service = get_research_service_v2()
     await _require_owned_research_session(service, session_id, current_user)
-    await service.delete_session(session_id)
-    return {"success": True, "message": "Research session deleted"}
+    owner_id = str(current_user.id)
+    repository = service.session_repository
+    v2_metadata = (
+        await repository.aget_session(session_id) if repository else None
+    )
+    legacy_service = get_checkpoint_service()
+    legacy_metadata = await asyncio.to_thread(
+        legacy_service.get_checkpoint_info, session_id
+    )
+
+    deleted_sources = []
+    if v2_metadata and v2_metadata.get("user_id") == owner_id:
+        await service.delete_session(session_id)
+        deleted_sources.append("v2")
+    if legacy_metadata and legacy_metadata.get("user_id") == owner_id:
+        deleted = await asyncio.to_thread(
+            legacy_service.delete_checkpoint, session_id
+        )
+        if deleted:
+            deleted_sources.append("legacy")
+
+    if not deleted_sources:
+        raise HTTPException(status_code=404, detail="Research session not found")
+    return {
+        "success": True,
+        "message": "Research session deleted",
+        "deleted_sources": deleted_sources,
+    }
 
 
 @router.post("/resume/{session_id}", status_code=HTTP_200_OK)

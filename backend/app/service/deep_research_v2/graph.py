@@ -175,7 +175,11 @@ class DeepResearchGraph:
         self._emit({"type": "phase", "phase": phase_name, "content": content})
         result = dict(await agent.process(state))
         self._compact_checkpoint_artifacts(result)
-        result["cancelled"] = False
+        if session_id and is_research_cancelled(session_id):
+            result["cancelled"] = True
+            self._emit({"type": "research_cancelled", "message": "研究已取消"})
+        else:
+            result["cancelled"] = False
         return result
 
     async def _plan_node(self, state: ResearchState) -> Dict[str, Any]:
@@ -335,6 +339,7 @@ class DeepResearchGraph:
                 "timestamp": datetime.now().isoformat(),
             }
             if state.get("cancelled"):
+                clear_cancel_flag(session_id)
                 yield {"type": "research_cancelled", "message": "研究已取消"}
                 return
             if state.get("phase") == ResearchPhase.COMPLETED.value:
@@ -369,6 +374,7 @@ class DeepResearchGraph:
             }
 
         cancelled = False
+        cancellation_acknowledged = False
         try:
             async for mode, chunk in self.graph.astream(
                 graph_input,
@@ -382,6 +388,12 @@ class DeepResearchGraph:
                     yield chunk
                 elif mode == "updates":
                     latest = await self.graph.aget_state(config)
+                    if (
+                        latest.values.get("cancelled")
+                        and not cancellation_acknowledged
+                    ):
+                        clear_cancel_flag(session_id)
+                        cancellation_acknowledged = True
                     yield {
                         "type": "checkpoint_saved",
                         "phase": latest.values.get("phase", ""),
@@ -390,6 +402,11 @@ class DeepResearchGraph:
 
             final_state = dict((await self.graph.aget_state(config)).values)
             if cancelled or final_state.get("cancelled"):
+                if (
+                    final_state.get("cancelled")
+                    and not cancellation_acknowledged
+                ):
+                    clear_cancel_flag(session_id)
                 await self._set_business_status(session_id, "paused")
                 return
 
@@ -434,6 +451,7 @@ class DeepResearchGraph:
         await self.checkpointer.adelete_thread(session_id)
         if self.session_repository:
             await self.session_repository.adelete_session(session_id)
+        clear_cancel_flag(session_id)
 
     async def run_sync(self, query: str, session_id: str) -> ResearchState:
         async for _ in self.run(query, session_id):

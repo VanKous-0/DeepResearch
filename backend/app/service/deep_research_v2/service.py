@@ -1,10 +1,10 @@
 """DeepResearch V2 service facade with SSE-compatible output."""
 
-import json
 import logging
 import uuid
 from typing import Any, AsyncGenerator, Dict, Optional
 
+from service.sse_utils import format_sse_event
 from .graph import DeepResearchGraph
 from .presentation import research_state_to_dto
 
@@ -67,15 +67,11 @@ class DeepResearchV2Service:
                 knowledge_base_id=knowledge_base_id,
                 max_iterations=max_iterations,
             ):
-                yield self._format_sse(event)
+                yield format_sse_event(event)
         except Exception as exc:
             logger.exception("DeepResearch request failed")
-            yield self._format_sse({"type": "error", "content": str(exc)})
+            yield format_sse_event({"type": "error", "content": str(exc)})
         yield "data: [DONE]\n\n"
-
-    @staticmethod
-    def _format_sse(event: Dict[str, Any]) -> str:
-        return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
     async def get_session(self, session_id: str) -> Optional[Dict[str, Any]]:
         metadata = (

@@ -329,6 +329,11 @@ class PostgresPersistenceTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(metadata["status"], "paused")
             self.assertIn(thread_id, {item["thread_id"] for item in recent})
             self.assertIn("research_cancelled", [e["type"] for e in events])
+            self.assertEqual([name for name, _ in calls], ["architect"])
+            self.assertEqual(
+                [e["type"] for e in events].count("research_cancelled"), 1
+            )
+            self.assertFalse(phase_one.ROUTER.cancelled)
 
             db = SessionLocal()
             try:
