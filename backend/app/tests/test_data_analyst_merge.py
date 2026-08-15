@@ -63,6 +63,76 @@ class DataAnalystMergeTests(unittest.TestCase):
 
         self.assertEqual(state["time_series"], [])
         self.assertEqual(state["distributions"], [])
+        self.assertEqual(state["report_plan"], {})
+        self.assertEqual(state["report_plan_digest"], "")
+        self.assertEqual(state["report_editorial_actions"], [])
+        self.assertEqual(state["figure_manifest"], [])
+        self.assertEqual(state["report_section_summaries"], {})
+        self.assertEqual(state["report_composition_metadata"], {})
+
+    def test_generated_data_provenance_uses_only_canonical_fact_ids(self):
+        state = self.make_state()
+        state["outline"] = [{"id": "sec_1"}, {"id": "sec_2"}]
+        state["facts"] = [{
+            "id": "fact_1",
+            "source_name": "IDC",
+            "source_url": "https://example.com/idc",
+            "related_sections": ["sec_1"],
+        }]
+        extracted = {
+            "data_points": [{
+                "name": "market size",
+                "value": 10,
+                "source": "IDC",
+                "input_evidence_ids": ["fact_1", "invented"],
+                "related_sections": ["sec_2", "invented"],
+            }],
+            "time_series": [{
+                "id": "ts_legacy",
+                "metric": "market size",
+                "source": "IDC",
+                "data": [{"year": 2024, "value": 10}],
+            }],
+            "distributions": [],
+        }
+
+        self.analyst._normalize_generated_data_provenance(state, extracted)
+
+        point = extracted["data_points"][0]
+        self.assertTrue(point["id"].startswith("dp_"))
+        self.assertEqual(point["input_evidence_ids"], ["fact_1"])
+        self.assertEqual(point["related_sections"], ["sec_1"])
+        self.assertEqual(point["provenance_status"], "verified")
+        self.assertTrue(point["eligible_for_report"])
+        # Old model output without IDs is bound only because its exact source
+        # identifies one canonical fact.
+        self.assertEqual(
+            extracted["time_series"][0]["input_evidence_ids"],
+            ["fact_1"],
+        )
+
+    def test_chart_dataclass_accepts_current_and_legacy_field_names(self):
+        legacy = STATE.Chart(
+            "legacy",
+            "legacy chart",
+            "line",
+            {"series": []},
+            "legacy code",
+        )
+        current = STATE.Chart(
+            id="current",
+            title="current chart",
+            type="bar",
+            echarts_option={"series": [{"type": "bar"}]},
+            input_evidence_ids=["fact_1"],
+            eligible_for_report=True,
+        )
+
+        self.assertEqual(legacy.type, "line")
+        self.assertEqual(legacy.echarts_option, legacy.data)
+        self.assertEqual(current.chart_type, "bar")
+        self.assertEqual(current.data, current.echarts_option)
+        self.assertEqual(current.input_evidence_ids, ["fact_1"])
 
     def test_merge_is_semantic_idempotent_and_preserves_other_sources(self):
         state = self.make_state()
@@ -317,6 +387,86 @@ class DataAnalystChartTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(chart_input["data_points"], [extracted_data_point])
         self.assertEqual(chart_input["existing_data_points"], [supplemental])
 
+    def test_chart_lineage_and_section_are_bound_to_selected_data(self):
+        state = self.make_state()
+        state["outline"] = [{"id": "sec_1"}, {"id": "sec_2"}]
+        state["facts"] = [
+            {"id": "fact_1", "related_sections": ["sec_1"]},
+            {"id": "fact_2", "related_sections": ["sec_2"]},
+        ]
+        data_for_charts = {
+            "data_points": [{
+                "id": "dp_1",
+                "name": "market size",
+                "value": 5000,
+                "input_evidence_ids": ["fact_1"],
+                "related_sections": ["sec_1"],
+            }],
+            "time_series": [],
+            "distributions": [],
+            "existing_data_points": [],
+        }
+        charts = self.analyst._validate_generated_charts(
+            [
+                {
+                    "id": "chart_1",
+                    "title": "market size",
+                    "type": "bar",
+                    "echarts_option": {
+                        "series": [{"type": "bar", "data": [5000]}]
+                    },
+                    "input_data_ids": ["dp_1", "invented_data"],
+                    "input_evidence_ids": ["fact_1", "fact_2", "invented"],
+                    "section_id": "sec_2",
+                    "related_sections": ["sec_2"],
+                },
+                {
+                    "id": "chart_1",
+                    "title": "duplicate",
+                    "type": "bar",
+                    "echarts_option": {
+                        "series": [{"type": "bar", "data": [5000]}]
+                    },
+                },
+            ],
+            state=state,
+            data_for_charts=data_for_charts,
+        )
+
+        self.assertEqual(len(charts), 1)
+        chart = charts[0]
+        self.assertEqual(chart["input_data_ids"], ["dp_1"])
+        self.assertEqual(chart["input_evidence_ids"], ["fact_1"])
+        self.assertEqual(chart["related_sections"], ["sec_1"])
+        self.assertEqual(chart["section_id"], "sec_1")
+        self.assertEqual(chart["provenance_status"], "verified")
+        self.assertTrue(chart["eligible_for_report"])
+
+    def test_legacy_chart_without_lineage_stays_visible_but_not_publishable(self):
+        state = self.make_state()
+        charts = self.analyst._validate_generated_charts(
+            [{
+                "id": "legacy_chart",
+                "title": "legacy",
+                "type": "line",
+                "echarts_option": {
+                    "series": [{"type": "line", "data": [1]}]
+                },
+            }],
+            state=state,
+            data_for_charts={
+                "data_points": [],
+                "time_series": [],
+                "distributions": [],
+                "existing_data_points": [],
+            },
+        )
+
+        self.assertEqual(len(charts), 1)
+        self.assertEqual(charts[0]["input_evidence_ids"], [])
+        self.assertEqual(charts[0]["provenance_status"], "missing")
+        self.assertFalse(charts[0]["eligible_for_report"])
+
     async def test_state_only_fallback_calls_llm_with_json_and_validates_charts(self):
         state = self.make_state()
         state["data_points"] = [{
@@ -343,7 +493,10 @@ class DataAnalystChartTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "title": "市场规模",
                     "type": "bar",
-                    "echarts_option": {"series": []},
+                    "input_data_ids": ["state_dp"],
+                    "echarts_option": {
+                        "series": [{"type": "bar", "data": [5000]}]
+                    },
                 },
             ]
         }
@@ -371,6 +524,74 @@ class DataAnalystChartTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertNotIn("{'data_points':", prompt_data)
 
+    def test_chart_option_is_sanitized_and_values_must_match_selected_data(self):
+        state = self.make_state()
+        state["outline"] = [{"id": "sec_1"}]
+        state["facts"] = [{"id": "fact_1", "related_sections": ["sec_1"]}]
+        records = {
+            "data_points": [
+                {
+                    "id": "dp_1",
+                    "name": "市场规模",
+                    "value": 1,
+                    "input_evidence_ids": ["fact_1"],
+                    "related_sections": ["sec_1"],
+                }
+            ],
+            "time_series": [],
+            "distributions": [],
+            "existing_data_points": [],
+        }
+        charts = self.analyst._validate_generated_charts(
+            [
+                {
+                    "id": "safe_shape_wrong_data",
+                    "title": "市场规模",
+                    "type": "bar",
+                    "input_data_ids": ["dp_1"],
+                    "echarts_option": {
+                        "title": {"text": "市场规模", "link": "javascript:x"},
+                        "tooltip": {
+                            "formatter": "<img src=x onerror=alert(1)>"
+                        },
+                        "toolbox": {"feature": {"dataView": {}}},
+                        "graphic": [{"type": "image", "url": "//evil"}],
+                        "series": [{"type": "bar", "data": [999]}],
+                    },
+                }
+            ],
+            state=state,
+            data_for_charts=records,
+        )
+
+        self.assertEqual(len(charts), 1)
+        chart = charts[0]
+        self.assertFalse(chart["eligible_for_report"])
+        self.assertEqual(chart["semantic_validation"], "failed")
+        option = chart["echarts_option"]
+        self.assertNotIn("toolbox", option)
+        self.assertNotIn("graphic", option)
+        self.assertNotIn("link", option["title"])
+        self.assertNotIn("formatter", option["tooltip"])
+        self.assertEqual(option["tooltip"]["renderMode"], "richText")
+
+        option["series"][0]["data"] = [1]
+        matched = self.analyst._validate_generated_charts(
+            [
+                {
+                    "id": "safe_matching_data",
+                    "title": "市场规模",
+                    "type": "bar",
+                    "input_data_ids": ["dp_1"],
+                    "echarts_option": option,
+                }
+            ],
+            state=state,
+            data_for_charts=records,
+        )
+        self.assertTrue(matched[0]["eligible_for_report"])
+        self.assertEqual(matched[0]["semantic_validation"], "passed")
+
     async def test_non_list_charts_are_filtered(self):
         state = self.make_state()
         state["data_points"] = [{"name": "市场规模", "value": 5000}]
@@ -391,4 +612,3 @@ class DataAnalystChartTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

@@ -17,10 +17,12 @@
 import { Table } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import styles from './chart.module.scss'
+import { sanitizeEChartsOption } from './sanitize'
 import type { ChartConfig, ChartType } from './types'
 
 // 动态加载 ECharts
-let echarts: typeof import('echarts') | null = null
+let echarts: EChartsModule | null = null
+type EChartsModule = typeof import('echarts')
 
 async function loadECharts() {
   if (!echarts) {
@@ -34,17 +36,38 @@ interface ChartProps {
   width?: string | number
   height?: string | number
   className?: string
+  showTitle?: boolean
 }
 
+function ImageRenderer(props: {
+  config: ChartConfig & { image_base64: string }
+  showTitle: boolean
+}) {
+  const { config, showTitle } = props
+
+  return (
+    <div className={styles.chartWrapper}>
+      {showTitle && config.title && (
+        <div className={styles.chartTitle}>{config.title}</div>
+      )}
+      <img
+        src={`data:image/png;base64,${config.image_base64}`}
+        alt={config.title}
+        className={styles.chartImage}
+      />
+    </div>
+  )
+}
 // 折线图/柱状图/饼图/散点图组件
 function EChartsRenderer(props: {
   config: ChartConfig
   width?: string | number
   height?: string | number
+  showTitle: boolean
 }) {
-  const { config, width = '100%', height = 400 } = props
+  const { config, width = '100%', height = 400, showTitle } = props
   const chartRef = useRef<HTMLDivElement>(null)
-  const chartInstance = useRef<ReturnType<typeof echarts.init> | null>(null)
+  const chartInstance = useRef<ReturnType<EChartsModule['init']> | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -60,11 +83,18 @@ function EChartsRenderer(props: {
 
         // 初始化或获取实例
         if (!chartInstance.current) {
-          chartInstance.current = ec.init(chartRef.current)
+          chartInstance.current = ec.init(chartRef.current, undefined, {
+            renderer: 'canvas',
+          })
         }
 
         // 设置配置
-        const option = config.echarts_option || buildDefaultOption(config)
+        const option = sanitizeEChartsOption(
+          config.echarts_option || buildDefaultOption(config),
+        )
+        if (!option) {
+          throw new Error('Unsafe or invalid ECharts option')
+        }
         chartInstance.current.setOption(option)
 
         setLoading(false)
@@ -92,7 +122,9 @@ function EChartsRenderer(props: {
 
   return (
     <div className={styles.chartWrapper}>
-      {config.title && <div className={styles.chartTitle}>{config.title}</div>}
+      {showTitle && config.title && (
+        <div className={styles.chartTitle}>{config.title}</div>
+      )}
       <div
         ref={chartRef}
         style={{
@@ -201,8 +233,8 @@ function buildDefaultOption(config: ChartConfig) {
 }
 
 // 表格组件
-function TableRenderer(props: { config: ChartConfig }) {
-  const { config } = props
+function TableRenderer(props: { config: ChartConfig; showTitle: boolean }) {
+  const { config, showTitle } = props
 
   const columns =
     config.columns?.map((col) => ({
@@ -211,12 +243,13 @@ function TableRenderer(props: { config: ChartConfig }) {
       key: col.key,
     })) || []
 
-  const dataSource =
-    (config.data as unknown as Record<string, unknown>[]) || []
+  const dataSource = (config.data as unknown as Record<string, unknown>[]) || []
 
   return (
     <div className={styles.tableWrapper}>
-      {config.title && <div className={styles.chartTitle}>{config.title}</div>}
+      {showTitle && config.title && (
+        <div className={styles.chartTitle}>{config.title}</div>
+      )}
       <Table
         columns={columns}
         dataSource={dataSource.map((item, index) => ({
@@ -224,9 +257,7 @@ function TableRenderer(props: { config: ChartConfig }) {
           key: index,
         }))}
         pagination={
-          config.pagination
-            ? { pageSize: config.pageSize || 10 }
-            : false
+          config.pagination ? { pageSize: config.pageSize || 10 } : false
         }
         size="small"
         scroll={{ x: 'max-content' }}
@@ -237,20 +268,32 @@ function TableRenderer(props: { config: ChartConfig }) {
 
 // 主组件
 export function Chart(props: ChartProps) {
-  const { config, width, height, className } = props
+  const { config, width, height, className, showTitle = true } = props
 
   if (!config) {
     return null
   }
 
   const chartType = config.type as ChartType
+  const imageBase64 = (config as ChartConfig & { image_base64?: string })
+    .image_base64
 
   return (
     <div className={`${styles.chart} ${className || ''}`}>
-      {chartType === 'table' ? (
-        <TableRenderer config={config} />
+      {imageBase64 ? (
+        <ImageRenderer
+          config={{ ...config, image_base64: imageBase64 }}
+          showTitle={showTitle}
+        />
+      ) : chartType === 'table' ? (
+        <TableRenderer config={config} showTitle={showTitle} />
       ) : (
-        <EChartsRenderer config={config} width={width} height={height} />
+        <EChartsRenderer
+          config={config}
+          width={width}
+          height={height}
+          showTitle={showTitle}
+        />
       )}
     </div>
   )
@@ -282,4 +325,10 @@ export function DataInsights(props: {
 }
 
 export default Chart
-export type { ChartConfig, ChartType, DataInsight } from './types'
+export type {
+  ChartConfig,
+  ChartType,
+  DataInsight,
+  FigureManifestItem,
+  ReportChart,
+} from './types'

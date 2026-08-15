@@ -3,6 +3,7 @@
  * 未经授权，禁止转售或仿制。
  */
 
+import type { FigureManifestItem, ReportChart } from '@/components/chart'
 import { AxiosRequestConfig } from 'axios'
 import { request } from './request'
 
@@ -53,7 +54,11 @@ export interface CreateMessageParams {
 /**
  * 获取会话列表
  */
-export function getSessions(params?: { limit?: number; offset?: number; session_type?: string }) {
+export function getSessions(params?: {
+  limit?: number
+  offset?: number
+  session_type?: string
+}) {
   return request.get<Session[]>('/sessions', { params, loading: false })
 }
 
@@ -68,14 +73,18 @@ export function createSession(params?: CreateSessionParams) {
  * 获取会话详情（包含消息）
  */
 export function getSession(sessionId: string) {
-  return request.get<SessionWithMessages>(`/sessions/${sessionId}`, { loading: false })
+  return request.get<SessionWithMessages>(`/sessions/${sessionId}`, {
+    loading: false,
+  })
 }
 
 /**
  * 更新会话标题
  */
 export function updateSession(sessionId: string, params: UpdateSessionParams) {
-  return request.put<Session>(`/sessions/${sessionId}`, params, { loading: false })
+  return request.put<Session>(`/sessions/${sessionId}`, params, {
+    loading: false,
+  })
 }
 
 /**
@@ -88,7 +97,10 @@ export function deleteSession(sessionId: string) {
 /**
  * 获取会话消息列表
  */
-export function getMessages(sessionId: string, params?: { limit?: number; offset?: number }) {
+export function getMessages(
+  sessionId: string,
+  params?: { limit?: number; offset?: number },
+) {
   return request.get<Message[]>(`/sessions/${sessionId}/messages`, { params })
 }
 
@@ -96,7 +108,9 @@ export function getMessages(sessionId: string, params?: { limit?: number; offset
  * 添加消息到会话
  */
 export function addMessage(sessionId: string, params: CreateMessageParams) {
-  return request.post<Message>(`/sessions/${sessionId}/messages`, params, { loading: false })
+  return request.post<Message>(`/sessions/${sessionId}/messages`, params, {
+    loading: false,
+  })
 }
 
 // ============ 旧的聊天 API（保持兼容） ============
@@ -131,7 +145,7 @@ export function deepsearch(
   params: {
     query: string
     session_id?: string
-    search_modes?: string[]  // 搜索模式: 'web' = 网络搜索, 'local' = 本地知识库
+    search_modes?: string[] // 搜索模式: 'web' = 网络搜索, 'local' = 本地知识库
   },
   options?: AxiosRequestConfig,
 ) {
@@ -190,7 +204,9 @@ export function getAttachment(attachmentId: string) {
  * 获取会话的所有附件
  */
 export function getSessionAttachments(sessionId: string) {
-  return request.get<AttachmentListResponse>(`/attachments/session/${sessionId}`)
+  return request.get<AttachmentListResponse>(
+    `/attachments/session/${sessionId}`,
+  )
 }
 
 /**
@@ -228,7 +244,11 @@ export function chatWithAttachments(
  * 取消正在进行的研究任务
  */
 export function cancelResearch(sessionId: string) {
-  return request.post<{ success: boolean; message: string }>(`/research/cancel/${sessionId}`, {}, { loading: false })
+  return request.post<{ success: boolean; message: string }>(
+    `/research/cancel/${sessionId}`,
+    {},
+    { loading: false },
+  )
 }
 
 // ============ 研究检查点 API ============
@@ -237,6 +257,23 @@ export interface ResearchStep {
   type: string
   status: 'pending' | 'running' | 'completed'
   stats?: Record<string, number>
+}
+
+export interface ResearchReportPayload {
+  content?: string
+  final_report?: string
+  charts?: ReportChart[]
+  figure_manifest?: FigureManifestItem[]
+}
+
+export interface ReportFigureManifestEvent {
+  type: 'report_figure_manifest'
+  content?: {
+    charts?: ReportChart[]
+    figure_manifest?: FigureManifestItem[]
+  }
+  charts?: ReportChart[]
+  figure_manifest?: FigureManifestItem[]
 }
 
 export interface ResearchCheckpoint {
@@ -254,7 +291,8 @@ export interface ResearchCheckpoint {
   outline: unknown[]
   facts: unknown[]
   data_points: unknown[]
-  charts: unknown[]
+  charts: ReportChart[]
+  figure_manifest?: FigureManifestItem[]
   references: unknown[]
   insights: string[]
   knowledge_graph: any
@@ -268,27 +306,35 @@ export interface ResearchCheckpoint {
  * 获取研究检查点信息（不含完整状态）
  */
 export function getResearchCheckpoint(sessionId: string) {
-  return request.get<{ success: boolean; checkpoint?: ResearchCheckpoint; message?: string }>(
-    `/research/checkpoint/${sessionId}`
-  )
+  return request.get<{
+    success: boolean
+    checkpoint?: ResearchCheckpoint
+    message?: string
+  }>(`/research/checkpoint/${sessionId}`)
 }
 
 /**
  * 获取由最新 LangGraph State 派生的研究展示数据
  */
 export function getFullResearchCheckpoint(sessionId: string) {
-  return request.get<{ success: boolean; checkpoint?: ResearchCheckpoint; message?: string }>(
-    `/research/checkpoint/${sessionId}/full`,
-    { loading: false }
-  )
+  return request.get<{
+    success: boolean
+    checkpoint?: ResearchCheckpoint
+    message?: string
+  }>(`/research/checkpoint/${sessionId}/full`, { loading: false })
 }
 
 /**
  * 获取检查点列表
  */
-export function listResearchCheckpoints(params?: { user_id?: string; status?: string; limit?: number }) {
-  return request.get<{ success: boolean; checkpoints: ResearchCheckpoint[]; total: number }>(
-    '/research/checkpoints',
-    { params }
-  )
+export function listResearchCheckpoints(params?: {
+  user_id?: string
+  status?: string
+  limit?: number
+}) {
+  return request.get<{
+    success: boolean
+    checkpoints: ResearchCheckpoint[]
+    total: number
+  }>('/research/checkpoints', { params })
 }

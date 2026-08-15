@@ -284,7 +284,7 @@ class DeepResearchGraph:
     def _research_complete_event(
         state: Dict[str, Any], session_id: str
     ) -> Dict[str, Any]:
-        return {
+        event = {
             "type": "research_complete",
             "session_id": session_id,
             "report": state.get("final_report", ""),
@@ -302,6 +302,9 @@ class DeepResearchGraph:
             "iterations": state.get("iteration", 0),
             "timestamp": datetime.now().isoformat(),
         }
+        if "figure_manifest" in state:
+            event["figure_manifest"] = state.get("figure_manifest", [])
+        return event
 
     async def _set_business_status(
         self, session_id: str, status: str, error: Optional[str] = None
@@ -458,4 +461,3 @@ class DeepResearchGraph:
             pass
         state = await self.get_latest_state(session_id)
         return ResearchState(**(state or {}))
-

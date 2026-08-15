@@ -11,16 +11,19 @@ import { deviceActions, deviceState } from '@/store/device'
 import { sessionState } from '@/store/session'
 import { usePageTransport } from '@/utils'
 import { useUnmount } from 'ahooks'
-import { uniqueId } from 'lodash-es'
 import { message } from 'antd'
+import { uniqueId } from 'lodash-es'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { proxy, useSnapshot } from 'valtio'
 import ChatMessage from './component/chat-message'
 import Drawer from './component/drawer'
+import ResearchDetail, {
+  ResearchDetailData,
+  ResearchStep,
+} from './component/research-detail'
 import Source from './component/source'
 import StepDetailPanel, { StepDetailData } from './component/step-detail-panel'
-import ResearchDetail, { ResearchDetailData, ResearchStep } from './component/research-detail'
 import styles from './index.module.scss'
 import { createChatId, createChatIdText, transportToChatEnter } from './shared'
 
@@ -41,6 +44,49 @@ async function scrollToBottom() {
   }
 }
 
+function normalizeReportCharts(value: unknown): API.ChartConfig[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  return value.filter(
+    (chart): chart is API.ChartConfig =>
+      !!chart &&
+      typeof chart === 'object' &&
+      typeof chart.id === 'string' &&
+      typeof chart.title === 'string' &&
+      typeof chart.type === 'string',
+  )
+}
+
+function mergeReportCharts(
+  current: API.ChartConfig[] | undefined,
+  incoming: API.ChartConfig[],
+): API.ChartConfig[] {
+  const charts = new Map((current || []).map((chart) => [chart.id, chart]))
+  incoming.forEach((chart) => charts.set(chart.id, chart))
+  return [...charts.values()]
+}
+
+function normalizeFigureManifest(
+  value: unknown,
+): API.FigureManifestItem[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  return value.filter(
+    (figure): figure is API.FigureManifestItem =>
+      !!figure &&
+      typeof figure === 'object' &&
+      typeof figure.figure_id === 'string' &&
+      typeof figure.chart_id === 'string' &&
+      typeof figure.section_id === 'string' &&
+      typeof figure.eligible_for_report === 'boolean' &&
+      Number.isFinite(figure.order) &&
+      typeof figure.title === 'string' &&
+      typeof figure.caption === 'string' &&
+      typeof figure.purpose === 'string' &&
+      Array.isArray(figure.input_evidence_ids) &&
+      figure.input_evidence_ids.every((id: unknown) => typeof id === 'string') &&
+      typeof figure.chart_type === 'string',
+  )
+}
+
 export default function Index() {
   const { id } = useParams()
   const { data: ctx } = usePageTransport(transportToChatEnter)
@@ -50,13 +96,15 @@ export default function Index() {
   )
 
   // 步骤详情状态 (旧版)
-  const [selectedStepDetail, setSelectedStepDetail] = useState<StepDetailData | null>(null)
+  const [selectedStepDetail, setSelectedStepDetail] =
+    useState<StepDetailData | null>(null)
   const stepDetailsRef = useRef<Map<string, StepDetailData>>(new Map())
 
   // 研究过程状态 (新版)
   const [researchSteps, setResearchSteps] = useState<ResearchStep[]>([])
-  const researchStepsRef = useRef<ResearchStep[]>([])  // 保持最新引用，供事件处理器使用
-  const [selectedResearchDetail, setSelectedResearchDetail] = useState<ResearchDetailData | null>(null)
+  const researchStepsRef = useRef<ResearchStep[]>([]) // 保持最新引用，供事件处理器使用
+  const [selectedResearchDetail, setSelectedResearchDetail] =
+    useState<ResearchDetailData | null>(null)
   const researchDetailsRef = useRef<Map<string, ResearchDetailData>>(new Map())
   // 版本计数器 - 用于触发 aggregatedResearchData 重新计算
   const [researchDataVersion, setResearchDataVersion] = useState(0)
@@ -96,7 +144,7 @@ export default function Index() {
   })
 
   // 用于取消请求的 ref
-  const readerRef = useRef<ReadableStreamDefaultReader<any> | null>(null)
+  const readerRef = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null)
   const currentSessionIdRef = useRef<string | null>(null)
 
   // 停止生成
@@ -125,7 +173,7 @@ export default function Index() {
     }
 
     // 停止当前聊天项的加载状态
-    const loadingItem = chat.list.find(item => item.loading)
+    const loadingItem = chat.list.find((item) => item.loading)
     if (loadingItem) {
       loadingItem.loading = false
       if (!loadingItem.content) {
@@ -134,15 +182,17 @@ export default function Index() {
     }
 
     // 更新研究步骤状态
-    setResearchSteps(prev => prev.map(s =>
-      s.status === 'running' ? { ...s, status: 'completed' as const } : s
-    ))
+    setResearchSteps((prev) =>
+      prev.map((s) =>
+        s.status === 'running' ? { ...s, status: 'completed' as const } : s,
+      ),
+    )
   }, [chat])
 
   // 轮询检查附件处理状态
   useEffect(() => {
     const pendingAttachments = attachments.filter(
-      att => att.status === 'pending' || att.status === 'processing'
+      (att) => att.status === 'pending' || att.status === 'processing',
     )
 
     if (pendingAttachments.length > 0 && !attachmentPollingRef.current) {
@@ -151,10 +201,10 @@ export default function Index() {
           try {
             const res = await api.session.getAttachment(att.id)
             if (res.data) {
-              setAttachments(prev =>
-                prev.map(a =>
-                  a.id === att.id ? { ...a, status: res.data.status } : a
-                )
+              setAttachments((prev) =>
+                prev.map((a) =>
+                  a.id === att.id ? { ...a, status: res.data.status } : a,
+                ),
               )
             }
           } catch (e) {
@@ -162,7 +212,10 @@ export default function Index() {
           }
         }
       }, 2000)
-    } else if (pendingAttachments.length === 0 && attachmentPollingRef.current) {
+    } else if (
+      pendingAttachments.length === 0 &&
+      attachmentPollingRef.current
+    ) {
       clearInterval(attachmentPollingRef.current)
       attachmentPollingRef.current = null
     }
@@ -176,40 +229,47 @@ export default function Index() {
   }, [attachments])
 
   // 上传附件
-  const handleUploadAttachment = useCallback(async (file: File) => {
-    if (!id) {
-      message.error('请先创建会话')
-      return null
-    }
-
-    // 添加临时附件
-    const tempId = uniqueId('temp-attachment-')
-    setAttachments(prev => [
-      ...prev,
-      { id: tempId, filename: file.name, status: 'uploading' }
-    ])
-
-    try {
-      const res = await api.session.uploadAttachment(id, file)
-      if (res.data) {
-        // 替换临时附件为真实附件
-        setAttachments(prev =>
-          prev.map(a =>
-            a.id === tempId
-              ? { id: res.data.id, filename: res.data.filename, status: res.data.status }
-              : a
-          )
-        )
-        message.success(`附件 ${file.name} 上传成功`)
-        return res.data
+  const handleUploadAttachment = useCallback(
+    async (file: File) => {
+      if (!id) {
+        message.error('请先创建会话')
+        return null
       }
-    } catch (e: any) {
-      message.error(`附件上传失败: ${e.message || '未知错误'}`)
-      // 移除失败的附件
-      setAttachments(prev => prev.filter(a => a.id !== tempId))
-    }
-    return null
-  }, [id])
+
+      // 添加临时附件
+      const tempId = uniqueId('temp-attachment-')
+      setAttachments((prev) => [
+        ...prev,
+        { id: tempId, filename: file.name, status: 'uploading' },
+      ])
+
+      try {
+        const res = await api.session.uploadAttachment(id, file)
+        if (res.data) {
+          // 替换临时附件为真实附件
+          setAttachments((prev) =>
+            prev.map((a) =>
+              a.id === tempId
+                ? {
+                    id: res.data.id,
+                    filename: res.data.filename,
+                    status: res.data.status,
+                  }
+                : a,
+            ),
+          )
+          message.success(`附件 ${file.name} 上传成功`)
+          return res.data
+        }
+      } catch (e: any) {
+        message.error(`附件上传失败: ${e.message || '未知错误'}`)
+        // 移除失败的附件
+        setAttachments((prev) => prev.filter((a) => a.id !== tempId))
+      }
+      return null
+    },
+    [id],
+  )
 
   // 移除附件
   const handleRemoveAttachment = useCallback(async (attachmentId: string) => {
@@ -218,7 +278,7 @@ export default function Index() {
       if (!attachmentId.startsWith('temp-')) {
         await api.session.deleteAttachment(attachmentId)
       }
-      setAttachments(prev => prev.filter(a => a.id !== attachmentId))
+      setAttachments((prev) => prev.filter((a) => a.id !== attachmentId))
     } catch (e) {
       console.error('Failed to delete attachment', e)
     }
@@ -233,8 +293,8 @@ export default function Index() {
         if (target.type === ChatType.Deepsearch) {
           res = await api.session.deepsearch({
             query: message,
-            session_id: id,  // 传递会话 ID 用于检查点保存
-            search_modes: deviceState.searchModes as string[],  // 传递搜索模式
+            session_id: id, // 传递会话 ID 用于检查点保存
+            search_modes: deviceState.searchModes as string[], // 传递搜索模式
           })
         } else if (attachmentIds && attachmentIds.length > 0) {
           // 使用带附件的聊天接口
@@ -267,12 +327,17 @@ export default function Index() {
         target.loading = false
       }
 
-      async function read(reader: ReadableStreamDefaultReader<any>) {
+      async function read(reader: ReadableStreamDefaultReader<Uint8Array>) {
         let temp = ''
         const decoder = new TextDecoder('utf-8')
         while (true) {
           const { value, done } = await reader.read()
-          temp += decoder.decode(value)
+          if (value) {
+            temp += decoder.decode(value, { stream: true })
+          }
+          if (done) {
+            temp += decoder.decode()
+          }
 
           while (true) {
             const index = temp.indexOf('\n')
@@ -319,6 +384,61 @@ export default function Index() {
               return String(data || '')
             }
 
+            const storeReportAssets = (payload: unknown) => {
+              const reportPayload =
+                payload && typeof payload === 'object'
+                  ? (payload as Record<string, unknown>)
+                  : {}
+              const nextCharts = normalizeReportCharts(reportPayload.charts)
+              const nextManifest = normalizeFigureManifest(
+                reportPayload.figure_manifest,
+              )
+              let changed = false
+
+              if (nextCharts !== undefined) {
+                target.charts = mergeReportCharts(target.charts, nextCharts)
+                const analyzingDetail =
+                  researchDetailsRef.current.get('analyzing')
+                if (analyzingDetail) {
+                  analyzingDetail.charts = mergeReportCharts(
+                    analyzingDetail.charts,
+                    nextCharts,
+                  )
+                }
+                changed = true
+              }
+
+              if (nextManifest !== undefined) {
+                target.figureManifest = nextManifest
+                const writingType = researchDetailsRef.current.has('writing')
+                  ? 'writing'
+                  : researchDetailsRef.current.has('generating')
+                    ? 'generating'
+                    : 'writing'
+                let writingDetail = researchDetailsRef.current.get(writingType)
+                if (!writingDetail) {
+                  writingDetail = {
+                    stepId: writingType,
+                    stepType: writingType,
+                    title: '写作阶段',
+                    searchResults: [],
+                    charts: [],
+                    streamingReport: '',
+                  }
+                  researchDetailsRef.current.set(writingType, writingDetail)
+                }
+                writingDetail.figureManifest = nextManifest
+                if (nextCharts !== undefined) {
+                  writingDetail.charts = mergeReportCharts(
+                    writingDetail.charts,
+                    nextCharts,
+                  )
+                }
+                changed = true
+              }
+
+              if (changed) setResearchDataVersion((version) => version + 1)
+            }
             // V2 研究开始事件
             if (json.type === 'research_start') {
               target.reactMode = true
@@ -358,26 +478,33 @@ export default function Index() {
                 referencesCount: rawStats.references_count,
               }
 
-              setResearchSteps(prev => {
-                const existing = prev.find(s => s.type === stepType)
+              setResearchSteps((prev) => {
+                const existing = prev.find((s) => s.type === stepType)
                 let newSteps: ResearchStep[]
                 if (existing) {
                   // 更新现有步骤 - 保持 id 为 stepType
-                  newSteps = prev.map(s => s.type === stepType ? {
-                    ...s,
-                    status: content.status,
-                    stats,
-                  } : s)
+                  newSteps = prev.map((s) =>
+                    s.type === stepType
+                      ? {
+                          ...s,
+                          status: content.status,
+                          stats,
+                        }
+                      : s,
+                  )
                 } else {
                   // 添加新步骤 - 使用 stepType 作为 id
-                  newSteps = [...prev, {
-                    id: stepType,  // 使用 stepType 作为 id，与 detail key 保持一致
-                    type: stepType,
-                    title: content.title || stepType,
-                    subtitle: content.subtitle || '',
-                    status: content.status || 'running',
-                    stats,
-                  }]
+                  newSteps = [
+                    ...prev,
+                    {
+                      id: stepType, // 使用 stepType 作为 id，与 detail key 保持一致
+                      type: stepType,
+                      title: content.title || stepType,
+                      subtitle: content.subtitle || '',
+                      status: content.status || 'running',
+                      stats,
+                    },
+                  ]
                 }
                 // 同步更新 ref，确保后续事件能立即访问
                 researchStepsRef.current = newSteps
@@ -387,7 +514,7 @@ export default function Index() {
               // 初始化详情数据 - 使用 stepType 作为 key，确保一致性
               if (!researchDetailsRef.current.has(stepType)) {
                 const newDetail: ResearchDetailData = {
-                  stepId: stepType,  // 使用类型作为 ID
+                  stepId: stepType, // 使用类型作为 ID
                   stepType,
                   title: content.title || stepType,
                   subtitle: content.subtitle,
@@ -395,13 +522,21 @@ export default function Index() {
                   charts: [],
                 }
                 researchDetailsRef.current.set(stepType, newDetail)
-                console.log(`[前端] research_step: 创建 detail, key=${stepType}, detailsSize=${researchDetailsRef.current.size}`)
+                console.log(
+                  `[前端] research_step: 创建 detail, key=${stepType}, detailsSize=${researchDetailsRef.current.size}`,
+                )
                 // 自动选中新的步骤详情（特别是 searching/researching 步骤）
-                if (stepType === 'searching' || stepType === 'researching' || content.status === 'running') {
+                if (
+                  stepType === 'searching' ||
+                  stepType === 'researching' ||
+                  content.status === 'running'
+                ) {
                   setSelectedResearchDetail({ ...newDetail })
                 }
               } else {
-                console.log(`[前端] research_step: detail 已存在, key=${stepType}`)
+                console.log(
+                  `[前端] research_step: detail 已存在, key=${stepType}`,
+                )
               }
             }
 
@@ -411,9 +546,15 @@ export default function Index() {
               const results = content.results || []
               const isIncremental = content.isIncremental || false
               // 使用 stepType 作为 key 查找 detail
-              const searchingType = researchStepsRef.current.find(s => s.type === 'searching') ? 'searching' : 'researching'
+              const searchingType = researchStepsRef.current.find(
+                (s) => s.type === 'searching',
+              )
+                ? 'searching'
+                : 'researching'
               const detail = researchDetailsRef.current.get(searchingType)
-              console.log(`[前端] search_results: key=${searchingType}, detail=${detail ? '找到' : '未找到'}, results=${results.length}`)
+              console.log(
+                `[前端] search_results: key=${searchingType}, detail=${detail ? '找到' : '未找到'}, results=${results.length}`,
+              )
               if (detail) {
                 const newResults = results.map((r: any, i: number) => ({
                   id: r.id || `sr_${Date.now()}_${i}`,
@@ -425,19 +566,30 @@ export default function Index() {
                 }))
                 // 增量模式：累加结果；否则替换
                 if (isIncremental && detail.searchResults) {
-                  detail.searchResults = [...detail.searchResults, ...newResults]
+                  detail.searchResults = [
+                    ...detail.searchResults,
+                    ...newResults,
+                  ]
                 } else {
                   detail.searchResults = newResults
                 }
                 // 更新步骤统计
-                setResearchSteps(prev => prev.map(s =>
-                  s.type === searchingType
-                    ? { ...s, stats: { ...s.stats, resultsCount: detail.searchResults?.length || 0 } }
-                    : s
-                ))
+                setResearchSteps((prev) =>
+                  prev.map((s) =>
+                    s.type === searchingType
+                      ? {
+                          ...s,
+                          stats: {
+                            ...s.stats,
+                            resultsCount: detail.searchResults?.length || 0,
+                          },
+                        }
+                      : s,
+                  ),
+                )
                 // 自动选中并触发聚合数据更新
                 setSelectedResearchDetail({ ...detail })
-                setResearchDataVersion(v => v + 1)
+                setResearchDataVersion((v) => v + 1)
               }
             }
 
@@ -446,10 +598,15 @@ export default function Index() {
               const content = json.content || json
               const graph = content.graph || content
               // 优先存储到 analyzing，其次 researching/searching - 使用 stepType 作为 key
-              const targetType = researchDetailsRef.current.has('analyzing') ? 'analyzing'
-                : researchDetailsRef.current.has('researching') ? 'researching' : 'searching'
+              const targetType = researchDetailsRef.current.has('analyzing')
+                ? 'analyzing'
+                : researchDetailsRef.current.has('researching')
+                  ? 'researching'
+                  : 'searching'
               const detail = researchDetailsRef.current.get(targetType)
-              console.log(`[前端] knowledge_graph: key=${targetType}, detail=${detail ? '找到' : '未找到'}, nodes=${graph.nodes?.length || 0}, edges=${graph.edges?.length || 0}`)
+              console.log(
+                `[前端] knowledge_graph: key=${targetType}, detail=${detail ? '找到' : '未找到'}, nodes=${graph.nodes?.length || 0}, edges=${graph.edges?.length || 0}`,
+              )
               if (detail) {
                 detail.knowledgeGraph = {
                   nodes: graph.nodes || [],
@@ -457,40 +614,55 @@ export default function Index() {
                   stats: content.stats || graph.stats,
                 }
                 setSelectedResearchDetail({ ...detail })
-                setResearchDataVersion(v => v + 1)
-                console.log(`[前端] knowledge_graph: ✅ 已存储到 detail[${targetType}]`)
+                setResearchDataVersion((v) => v + 1)
+                console.log(
+                  `[前端] knowledge_graph: ✅ 已存储到 detail[${targetType}]`,
+                )
               } else {
-                console.warn(`[前端] knowledge_graph: ⚠️ 未找到 detail, 可用 keys:`, Array.from(researchDetailsRef.current.keys()))
+                console.warn(
+                  `[前端] knowledge_graph: ⚠️ 未找到 detail, 可用 keys:`,
+                  Array.from(researchDetailsRef.current.keys()),
+                )
               }
             }
 
             // V2 图表事件 (DataAnalyst 发送的 ECharts 图表)
             if (json.type === 'charts') {
               const content = json.content || json
-              const charts = content.charts || []
+              const charts = normalizeReportCharts(content.charts) || []
               console.log(`[前端] 收到 charts 事件，图表数量: ${charts.length}`)
+              storeReportAssets(content)
 
               // 使用 stepType 作为 key 查找 detail
               const detail = researchDetailsRef.current.get('analyzing')
-              console.log(`[前端] 查找 analyzing detail: ${detail ? '找到' : '未找到'}`)
+              console.log(
+                `[前端] 查找 analyzing detail: ${detail ? '找到' : '未找到'}`,
+              )
               if (detail) {
-                detail.charts = charts
                 // 更新步骤统计
-                setResearchSteps(prev => prev.map(s =>
-                  s.type === 'analyzing'
-                    ? { ...s, stats: { ...s.stats, chartsCount: charts.length } }
-                    : s
-                ))
+                setResearchSteps((prev) =>
+                  prev.map((s) =>
+                    s.type === 'analyzing'
+                      ? {
+                          ...s,
+                          stats: {
+                            ...s.stats,
+                            chartsCount: detail.charts?.length || 0,
+                          },
+                        }
+                      : s,
+                  ),
+                )
                 setSelectedResearchDetail({ ...detail })
-                setResearchDataVersion(v => v + 1)
                 console.log(`[前端] ✅ charts 已存储到 detail，触发更新`)
               }
-              // 同时保存到 target.charts 供报告使用
-              if (!target.charts) {
-                target.charts = []
-              }
-              target.charts.push(...charts)
-              console.log(`[前端] target.charts 总数: ${target.charts.length}`)
+              console.log(
+                `[前端] target.charts 总数: ${target.charts?.length || 0}`,
+              )
+            }
+
+            if (json.type === 'report_figure_manifest') {
+              storeReportAssets(json.content || json)
             }
 
             // V2 阶段切换事件
@@ -525,16 +697,19 @@ export default function Index() {
               }
               const stepType = phaseToStepType[json.phase]
               if (stepType) {
-                setResearchSteps(prev => {
-                  const existing = prev.find(s => s.type === stepType)
+                setResearchSteps((prev) => {
+                  const existing = prev.find((s) => s.type === stepType)
                   if (!existing) {
-                    const newSteps = [...prev, {
-                      id: stepType,  // 使用 stepType 作为 ID
-                      type: stepType,
-                      title: phaseLabels[json.phase] || json.phase,
-                      subtitle: extractContent(json.content) || '',
-                      status: 'running' as const,
-                    }]
+                    const newSteps = [
+                      ...prev,
+                      {
+                        id: stepType, // 使用 stepType 作为 ID
+                        type: stepType,
+                        title: phaseLabels[json.phase] || json.phase,
+                        subtitle: extractContent(json.content) || '',
+                        status: 'running' as const,
+                      },
+                    ]
                     researchStepsRef.current = newSteps
 
                     // 同时初始化 researchDetail - 使用 stepType 作为 key
@@ -573,12 +748,17 @@ export default function Index() {
 
               let content = '**研究大纲**\n\n'
               if (outline.length > 0) {
-                content += outline.map((sec: any, i: number) =>
-                  `${i + 1}. **${sec.title}**\n   ${sec.description || ''}`
-                ).join('\n\n')
+                content += outline
+                  .map(
+                    (sec: any, i: number) =>
+                      `${i + 1}. **${sec.title}**\n   ${sec.description || ''}`,
+                  )
+                  .join('\n\n')
               }
               if (questions.length > 0) {
-                content += '\n\n**核心问题**\n' + questions.map((q: string) => `• ${q}`).join('\n')
+                content +=
+                  '\n\n**核心问题**\n' +
+                  questions.map((q: string) => `• ${q}`).join('\n')
               }
 
               target.reactSteps.push({
@@ -592,47 +772,67 @@ export default function Index() {
             // V2 研究完成事件
             if (json.type === 'research_complete') {
               console.log('研究完成事件:', json)
+              storeReportAssets(json)
               // 设置最终报告为内容
               if (json.final_report) {
                 target.content = json.final_report
                 console.log('设置报告内容，长度:', json.final_report.length)
 
                 // 同时存储到研究详情中供"过程报告"tab显示 - 使用 stepType 作为 key
-                const writingType = researchDetailsRef.current.has('writing') ? 'writing' : 'generating'
+                const writingType = researchDetailsRef.current.has('writing')
+                  ? 'writing'
+                  : 'generating'
                 const detail = researchDetailsRef.current.get(writingType)
-                console.log(`[前端] research_complete: key=${writingType}, detail=${detail ? '找到' : '未找到'}`)
+                console.log(
+                  `[前端] research_complete: key=${writingType}, detail=${detail ? '找到' : '未找到'}`,
+                )
                 if (detail) {
                   detail.streamingReport = json.final_report
                   setSelectedResearchDetail({ ...detail })
-                  setResearchDataVersion(v => v + 1)
+                  setResearchDataVersion((v) => v + 1)
                   console.log(`[前端] research_complete: ✅ 报告已存储`)
                 }
                 // 打印所有 detail 的状态
-                console.log(`[前端] research_complete: 所有 detail keys:`, Array.from(researchDetailsRef.current.keys()))
+                console.log(
+                  `[前端] research_complete: 所有 detail keys:`,
+                  Array.from(researchDetailsRef.current.keys()),
+                )
                 researchDetailsRef.current.forEach((d, k) => {
-                  console.log(`[前端] detail[${k}]: searchResults=${d.searchResults?.length || 0}, charts=${d.charts?.length || 0}, hasGraph=${!!d.knowledgeGraph}, hasReport=${!!d.streamingReport}`)
+                  console.log(
+                    `[前端] detail[${k}]: searchResults=${d.searchResults?.length || 0}, charts=${d.charts?.length || 0}, hasGraph=${!!d.knowledgeGraph}, hasReport=${!!d.streamingReport}`,
+                  )
                 })
               }
               // 设置引用
               if (json.references && json.references.length > 0) {
-                target.reference = json.references.map((ref: any, i: number) => ({
-                  id: i + 1,
-                  title: ref.title || ref.source_name || '来源',
-                  link: ref.url || ref.source_url || '',
-                  content: ref.content || ref.summary || '',
-                  source: ref.source_type === 'local' ? 'knowledge' : 'web',
-                }))
+                target.reference = json.references.map(
+                  (ref: any, i: number) => ({
+                    id: i + 1,
+                    title: ref.title || ref.source_name || '来源',
+                    link: ref.url || ref.source_url || '',
+                    content: ref.content || ref.summary || '',
+                    source: ref.source_type === 'local' ? 'knowledge' : 'web',
+                  }),
+                )
               }
 
               // 标记所有研究步骤为完成
-              setResearchSteps(prev => prev.map(s => ({ ...s, status: 'completed' as const })))
+              setResearchSteps((prev) =>
+                prev.map((s) => ({ ...s, status: 'completed' as const })),
+              )
               // 确保触发重新计算
-              console.log(`[前端] research_complete: ✅ 研究完成，强制触发 researchDataVersion 更新`)
-              setResearchDataVersion(v => v + 1)
+              console.log(
+                `[前端] research_complete: ✅ 研究完成，强制触发 researchDataVersion 更新`,
+              )
+              setResearchDataVersion((v) => v + 1)
             }
 
             // 检测历史推理事件标记（仅用于已有消息展示兼容）
-            if (json.mode === 'react' || json.mode === 'optimized' || json.type === 'react_start') {
+            if (
+              json.mode === 'react' ||
+              json.mode === 'optimized' ||
+              json.type === 'react_start'
+            ) {
               target.reactMode = true
             }
 
@@ -679,7 +879,8 @@ export default function Index() {
               const actionContent = json.content || json
               const tool = actionContent.tool || json.tool
               const isParallel = tool === 'parallel_search'
-              const queries = actionContent.queries || json.params?.queries || []
+              const queries =
+                actionContent.queries || json.params?.queries || []
               const section = actionContent.section || ''
 
               let displayContent = ''
@@ -709,16 +910,26 @@ export default function Index() {
               if (typeof obsContent === 'object') {
                 const parts = []
                 if (obsContent.section) parts.push(`📑 ${obsContent.section}`)
-                if (obsContent.facts_count) parts.push(`事实: ${obsContent.facts_count} 条`)
-                if (obsContent.data_points_count) parts.push(`数据点: ${obsContent.data_points_count} 个`)
-                if (obsContent.duplicates_removed) parts.push(`去重: ${obsContent.duplicates_removed} 条`)
+                if (obsContent.facts_count)
+                  parts.push(`事实: ${obsContent.facts_count} 条`)
+                if (obsContent.data_points_count)
+                  parts.push(`数据点: ${obsContent.data_points_count} 个`)
+                if (obsContent.duplicates_removed)
+                  parts.push(`去重: ${obsContent.duplicates_removed} 条`)
                 if (obsContent.insights && obsContent.insights.length > 0) {
-                  parts.push(`洞察:\n${obsContent.insights.map((i: string) => `  • ${i}`).join('\n')}`)
+                  parts.push(
+                    `洞察:\n${obsContent.insights.map((i: string) => `  • ${i}`).join('\n')}`,
+                  )
                 }
-                if (obsContent.source_quality) parts.push(`来源质量: ${obsContent.source_quality}`)
-                displayContent = parts.join('\n') || JSON.stringify(obsContent, null, 2)
+                if (obsContent.source_quality)
+                  parts.push(`来源质量: ${obsContent.source_quality}`)
+                displayContent =
+                  parts.join('\n') || JSON.stringify(obsContent, null, 2)
               } else {
-                displayContent = typeof json.result === 'string' ? json.result : JSON.stringify(json.result || obsContent)
+                displayContent =
+                  typeof json.result === 'string'
+                    ? json.result
+                    : JSON.stringify(json.result || obsContent)
               }
 
               const stepId = `obs_${Date.now()}_${target.reactSteps.length}`
@@ -767,22 +978,27 @@ export default function Index() {
               const sectionTitle = content.section_title || ''
 
               if (sectionContent) {
-                console.log(`section_content 收到章节「${sectionTitle}」，长度:`, sectionContent.length)
+                console.log(
+                  `section_content 收到章节「${sectionTitle}」，长度:`,
+                  sectionContent.length,
+                )
 
                 // 使用 stepType 作为 key 查找或创建 detail
                 const writingType = 'writing'
 
                 // 如果没有找到写作步骤，创建一个（兜底逻辑）
-                if (!researchStepsRef.current.find(s => s.type === writingType)) {
+                if (
+                  !researchStepsRef.current.find((s) => s.type === writingType)
+                ) {
                   console.log('section_content: 未找到写作步骤，创建兜底步骤')
                   const newStep: ResearchStep = {
-                    id: writingType,  // 使用 type 作为 id
+                    id: writingType, // 使用 type 作为 id
                     type: writingType,
                     title: '✍️ 写作阶段',
                     subtitle: '撰写研究报告',
                     status: 'running',
                   }
-                  setResearchSteps(prev => {
+                  setResearchSteps((prev) => {
                     const updated = [...prev, newStep]
                     researchStepsRef.current = updated
                     return updated
@@ -792,7 +1008,9 @@ export default function Index() {
                 // 获取或创建详情 - 使用 stepType 作为 key
                 let detail = researchDetailsRef.current.get(writingType)
                 if (!detail) {
-                  console.log(`section_content: 未找到详情，创建: ${writingType}`)
+                  console.log(
+                    `section_content: 未找到详情，创建: ${writingType}`,
+                  )
                   detail = {
                     stepId: writingType,
                     stepType: writingType,
@@ -800,7 +1018,7 @@ export default function Index() {
                     streamingReport: '',
                     searchResults: [],
                     charts: [],
-                    sections: [],  // 初始化 sections 数组
+                    sections: [], // 初始化 sections 数组
                   }
                   researchDetailsRef.current.set(writingType, detail)
                 }
@@ -811,7 +1029,9 @@ export default function Index() {
                   detail.sections = []
                 }
                 // 检查是否已存在，避免重复
-                const existingIndex = detail.sections.findIndex(s => s.id === sectionId)
+                const existingIndex = detail.sections.findIndex(
+                  (s) => s.id === sectionId,
+                )
                 if (existingIndex >= 0) {
                   detail.sections[existingIndex] = {
                     id: sectionId,
@@ -827,7 +1047,9 @@ export default function Index() {
                     wordCount: sectionContent.length,
                   })
                 }
-                console.log(`section_content: 已添加章节「${sectionTitle}」到 sections，当前数量: ${detail.sections.length}`)
+                console.log(
+                  `section_content: 已添加章节「${sectionTitle}」到 sections，当前数量: ${detail.sections.length}`,
+                )
 
                 // 累加章节内容到 streamingReport（保持向后兼容）
                 const existingContent = detail.streamingReport || ''
@@ -836,7 +1058,7 @@ export default function Index() {
                   : `## ${sectionTitle}\n\n${sectionContent}`
                 detail.streamingReport = newContent
                 setSelectedResearchDetail({ ...detail })
-                setResearchDataVersion(v => v + 1)
+                setResearchDataVersion((v) => v + 1)
 
                 // 同时添加到 reactSteps
                 if (!target.reactSteps) {
@@ -855,7 +1077,11 @@ export default function Index() {
                 target.reactSteps = []
               }
               const eventContent = json.content || json
-              const reportContent = typeof eventContent === 'string' ? eventContent : eventContent.content || ''
+              storeReportAssets(eventContent)
+              const reportContent =
+                typeof eventContent === 'string'
+                  ? eventContent
+                  : eventContent.content || ''
 
               target.reactSteps.push({
                 step: target.reactSteps.length + 1,
@@ -866,24 +1092,31 @@ export default function Index() {
 
               // 存储报告内容到 streamingReport 用于"过程报告"tab显示 - 使用 stepType 作为 key
               if (reportContent) {
-                console.log('report_draft 收到报告内容，长度:', reportContent.length)
-                const writingType = researchDetailsRef.current.has('writing') ? 'writing' : 'generating'
+                console.log(
+                  'report_draft 收到报告内容，长度:',
+                  reportContent.length,
+                )
+                const writingType = researchDetailsRef.current.has('writing')
+                  ? 'writing'
+                  : 'generating'
                 const detail = researchDetailsRef.current.get(writingType)
                 if (detail) {
                   detail.streamingReport = reportContent
                   setSelectedResearchDetail({ ...detail })
-                  setResearchDataVersion(v => v + 1)
+                  setResearchDataVersion((v) => v + 1)
                 }
                 // 同时设置为聊天消息内容
                 target.content = reportContent
               }
 
               // 标记写作步骤完成
-              setResearchSteps(prev => prev.map(s =>
-                s.type === 'writing' || s.type === 'generating'
-                  ? { ...s, status: 'completed' as const }
-                  : s
-              ))
+              setResearchSteps((prev) =>
+                prev.map((s) =>
+                  s.type === 'writing' || s.type === 'generating'
+                    ? { ...s, status: 'completed' as const }
+                    : s,
+                ),
+              )
             } else if (json.type === 'review') {
               // V2 审核反馈事件
               if (!target.reactSteps) {
@@ -891,7 +1124,8 @@ export default function Index() {
               }
               const content = json.content || json
               const score = content.quality_score || 0
-              const passed = content.passed || content.verdict === 'pass' || score >= 7
+              const passed =
+                content.passed || content.verdict === 'pass' || score >= 7
               target.reactSteps.push({
                 step: target.reactSteps.length + 1,
                 type: 'thought',
@@ -900,11 +1134,18 @@ export default function Index() {
               })
 
               // 更新审核步骤状态
-              setResearchSteps(prev => prev.map(s =>
-                s.type === 'reviewing'
-                  ? { ...s, status: passed ? 'completed' as const : 'running' as const }
-                  : s
-              ))
+              setResearchSteps((prev) =>
+                prev.map((s) =>
+                  s.type === 'reviewing'
+                    ? {
+                        ...s,
+                        status: passed
+                          ? ('completed' as const)
+                          : ('running' as const),
+                      }
+                    : s,
+                ),
+              )
             } else if (json.type === 'revision_complete') {
               // V2 修订完成事件
               if (!target.reactSteps) {
@@ -945,12 +1186,16 @@ export default function Index() {
                 target.content = '⏹️ 研究已被用户取消'
               }
               // 标记所有研究步骤为完成
-              setResearchSteps(prev => prev.map(s => ({ ...s, status: 'completed' as const })))
+              setResearchSteps((prev) =>
+                prev.map((s) => ({ ...s, status: 'completed' as const })),
+              )
             } else if (json.type === 'chart') {
               // 解包 content（后端将数据包在 content 里）
               const content = json.content || json
               console.log(`[前端] 收到 chart 事件 (单个图表)`)
-              console.log(`[前端] chart 内容: title=${content.title}, has_echarts=${!!content.echarts_option}, has_image=${!!(content.image || content.image_base64)}`)
+              console.log(
+                `[前端] chart 内容: title=${content.title}, has_echarts=${!!content.echarts_option}, has_image=${!!(content.image || content.image_base64)}`,
+              )
 
               // 构建图表对象
               const chartObj = {
@@ -967,26 +1212,42 @@ export default function Index() {
                 target.charts = []
               }
               target.charts.push(chartObj)
-              console.log(`[前端] 图表已添加到 target.charts，总数: ${target.charts.length}`)
+              console.log(
+                `[前端] 图表已添加到 target.charts，总数: ${target.charts.length}`,
+              )
 
               // 同时存入 research detail（供可视化面板使用）- 使用 stepType 作为 key
               const detail = researchDetailsRef.current.get('analyzing')
-              console.log(`[前端] 查找 analyzing detail: ${detail ? '找到' : '未找到'}`)
+              console.log(
+                `[前端] 查找 analyzing detail: ${detail ? '找到' : '未找到'}`,
+              )
               if (detail) {
                 if (!detail.charts) {
                   detail.charts = []
                 }
                 detail.charts.push(chartObj)
-                setResearchSteps(prev => prev.map(s =>
-                  s.type === 'analyzing'
-                    ? { ...s, stats: { ...s.stats, chartsCount: detail.charts?.length || 0 } }
-                    : s
-                ))
+                setResearchSteps((prev) =>
+                  prev.map((s) =>
+                    s.type === 'analyzing'
+                      ? {
+                          ...s,
+                          stats: {
+                            ...s.stats,
+                            chartsCount: detail.charts?.length || 0,
+                          },
+                        }
+                      : s,
+                  ),
+                )
                 setSelectedResearchDetail({ ...detail })
-                setResearchDataVersion(v => v + 1)
-                console.log(`[前端] ✅ chart 已存储到 detail.charts，总数: ${detail.charts.length}`)
+                setResearchDataVersion((v) => v + 1)
+                console.log(
+                  `[前端] ✅ chart 已存储到 detail.charts，总数: ${detail.charts.length}`,
+                )
               } else {
-                console.warn(`[前端] ⚠️ 未找到 analyzing detail，图表可能无法显示在可视化面板`)
+                console.warn(
+                  `[前端] ⚠️ 未找到 analyzing detail，图表可能无法显示在可视化面板`,
+                )
               }
             } else if (json.type === 'stock_quote') {
               // 股票实时行情
@@ -1009,7 +1270,9 @@ export default function Index() {
                 target.insights = []
               }
               target.insights.push(...(json.insights || []))
-            } else if (['status', 'search_results', 'thinking_step'].includes(json.type)) {
+            } else if (
+              ['status', 'search_results', 'thinking_step'].includes(json.type)
+            ) {
               // 兼容原有状态事件
               if (!target.thinks) {
                 target.thinks = []
@@ -1104,7 +1367,10 @@ export default function Index() {
       chat.list.push({
         id: createChatId(),
         role: ChatRole.Assistant,
-        type: (deviceState.searchModes as string[]).length > 0 ? ChatType.Deepsearch : ChatType.Normal,
+        type:
+          (deviceState.searchModes as string[]).length > 0
+            ? ChatType.Deepsearch
+            : ChatType.Normal,
         content: '',
       })
       scrollToBottom()
@@ -1132,7 +1398,9 @@ export default function Index() {
             role: 'assistant',
             content: target.content,
             thinking: target.think,
-            references_data: target.reference ? { references: target.reference } : undefined,
+            references_data: target.reference
+              ? { references: target.reference }
+              : undefined,
           })
         } catch (e) {
           console.error('Failed to save assistant message:', e)
@@ -1182,7 +1450,10 @@ export default function Index() {
         const chatItem: API.ChatItem = {
           id: createChatId(),
           role: msg.role === 'user' ? ChatRole.User : ChatRole.Assistant,
-          type: msg.role === 'assistant' && msg.content?.length > 1000 ? ChatType.Deepsearch : ChatType.Normal,
+          type:
+            msg.role === 'assistant' && msg.content?.length > 1000
+              ? ChatType.Deepsearch
+              : ChatType.Normal,
           content: msg.content || '',
         }
 
@@ -1202,8 +1473,16 @@ export default function Index() {
 
     // 优先使用 store 中预加载的数据
     const cachedSession = sessionState.currentSession
-    if (cachedSession && cachedSession.id === id && cachedSession.messages?.length > 0) {
-      console.log('[加载消息] 使用预加载的数据:', cachedSession.messages.length, '条')
+    if (
+      cachedSession &&
+      cachedSession.id === id &&
+      cachedSession.messages?.length > 0
+    ) {
+      console.log(
+        '[加载消息] 使用预加载的数据:',
+        cachedSession.messages.length,
+        '条',
+      )
       hasLoadedMessages.current = true
       populateMessages(cachedSession.messages)
       return
@@ -1239,7 +1518,10 @@ export default function Index() {
         console.log('[恢复状态] 开始加载检查点, session_id:', id)
         const res = await api.session.getFullResearchCheckpoint(id!)
         const response = (res as any).data || res
-        console.log('[恢复状态] API响应:', { success: response?.success, hasCheckpoint: !!response?.checkpoint })
+        console.log('[恢复状态] API响应:', {
+          success: response?.success,
+          hasCheckpoint: !!response?.checkpoint,
+        })
         if (response?.success && response?.checkpoint) {
           const checkpoint = response.checkpoint
           console.log('[恢复状态] 检查点详情:', {
@@ -1250,7 +1532,11 @@ export default function Index() {
           })
 
           // 只恢复已完成或正在运行的研究
-          if (checkpoint.status === 'completed' || checkpoint.status === 'running' || checkpoint.status === 'paused') {
+          if (
+            checkpoint.status === 'completed' ||
+            checkpoint.status === 'running' ||
+            checkpoint.status === 'paused'
+          ) {
             hasLoadedCheckpoint.current = true
 
             // 恢复 UI 状态
@@ -1266,20 +1552,32 @@ export default function Index() {
 
             // 恢复研究步骤 - 如果没有步骤数据，创建默认步骤
             let steps: ResearchStep[] = []
-            if (restored?.research_steps && restored.research_steps.length > 0) {
+            if (
+              restored?.research_steps &&
+              restored.research_steps.length > 0
+            ) {
               steps = restored.research_steps.map((s: any) => ({
                 id: s.type || `step_${Date.now()}`,
                 type: s.type as ResearchStep['type'],
                 title: s.type || '',
-                status: checkpoint.status === 'completed' ? 'completed' : s.status || 'completed',
+                status:
+                  checkpoint.status === 'completed'
+                    ? 'completed'
+                    : s.status || 'completed',
                 stats: s.stats,
               }))
             } else {
               // 创建默认研究步骤（基于可用数据推断）
               console.log('[恢复状态] 无步骤数据，创建默认步骤')
-              const defaultSteps: ResearchStep['type'][] = ['planning', 'researching', 'analyzing', 'writing']
-              if (checkpoint.phase === 'reviewing') defaultSteps.push('reviewing')
-              steps = defaultSteps.map(type => ({
+              const defaultSteps: ResearchStep['type'][] = [
+                'planning',
+                'researching',
+                'analyzing',
+                'writing',
+              ]
+              if (checkpoint.phase === 'reviewing')
+                defaultSteps.push('reviewing')
+              steps = defaultSteps.map((type) => ({
                 id: type,
                 type,
                 title: type,
@@ -1291,45 +1589,82 @@ export default function Index() {
             researchStepsRef.current = steps
 
             // 初始化详情数据 - 使用 stepType 作为 key
-            steps.forEach(step => {
+            steps.forEach((step) => {
               const detail: ResearchDetailData = {
-                stepId: step.type,  // 使用 type 作为 ID
+                stepId: step.type, // 使用 type 作为 ID
                 stepType: step.type,
                 title: step.title || step.type,
                 searchResults: [],
                 charts: [],
               }
-              researchDetailsRef.current.set(step.type, detail)  // 使用 type 作为 key
+              researchDetailsRef.current.set(step.type, detail) // 使用 type 作为 key
             })
-            console.log('[恢复状态] 已创建步骤详情:', researchDetailsRef.current.size, '个')
+            console.log(
+              '[恢复状态] 已创建步骤详情:',
+              researchDetailsRef.current.size,
+              '个',
+            )
 
             if (restored) {
-
               // 恢复搜索结果 - 使用 stepType 作为 key
-              if (restored.search_results && restored.search_results.length > 0) {
-                const searchingType = researchDetailsRef.current.has('searching') ? 'searching' : 'researching'
+              if (
+                restored.search_results &&
+                restored.search_results.length > 0
+              ) {
+                const searchingType = researchDetailsRef.current.has(
+                  'searching',
+                )
+                  ? 'searching'
+                  : 'researching'
                 const detail = researchDetailsRef.current.get(searchingType)
                 if (detail) {
-                  detail.searchResults = restored.search_results.map((r: any, i: number) => ({
-                    id: r.id || `sr_${i}`,
-                    title: r.title || r.source_name || '',
-                    source: r.source || 'web',
-                    url: r.url || r.source_url || '',
-                    snippet: r.snippet || r.content || '',
-                    date: r.date || '',
-                  }))
-                  console.log('[恢复状态] 恢复搜索结果:', detail.searchResults.length, '条')
+                  detail.searchResults = restored.search_results.map(
+                    (r: any, i: number) => ({
+                      id: r.id || `sr_${i}`,
+                      title: r.title || r.source_name || '',
+                      source: r.source || 'web',
+                      url: r.url || r.source_url || '',
+                      snippet: r.snippet || r.content || '',
+                      date: r.date || '',
+                    }),
+                  )
+                  console.log(
+                    '[恢复状态] 恢复搜索结果:',
+                    detail.searchResults.length,
+                    '条',
+                  )
                 }
               }
 
               // 恢复知识图谱 - 使用 stepType 作为 key
-              if (restored.knowledge_graph && (restored.knowledge_graph.nodes?.length > 0 || restored.knowledge_graph.edges?.length > 0)) {
-                const targetType = researchDetailsRef.current.has('analyzing') ? 'analyzing'
-                  : researchDetailsRef.current.has('researching') ? 'researching' : 'searching'
+              if (
+                restored.knowledge_graph &&
+                (restored.knowledge_graph.nodes?.length > 0 ||
+                  restored.knowledge_graph.edges?.length > 0)
+              ) {
+                const targetType = researchDetailsRef.current.has('analyzing')
+                  ? 'analyzing'
+                  : researchDetailsRef.current.has('researching')
+                    ? 'researching'
+                    : 'searching'
                 const detail = researchDetailsRef.current.get(targetType)
                 if (detail) {
                   detail.knowledgeGraph = restored.knowledge_graph
-                  console.log('[恢复状态] 恢复知识图谱:', restored.knowledge_graph.nodes?.length || 0, '节点')
+                  console.log(
+                    '[恢复状态] 恢复知识图谱:',
+                    restored.knowledge_graph.nodes?.length || 0,
+                    '节点',
+                  )
+                }
+              }
+
+              const restoredFigureManifest = normalizeFigureManifest(
+                restored.figure_manifest,
+              )
+              if (restoredFigureManifest !== undefined) {
+                const detail = researchDetailsRef.current.get('writing')
+                if (detail) {
+                  detail.figureManifest = restoredFigureManifest
                 }
               }
 
@@ -1338,7 +1673,11 @@ export default function Index() {
                 const detail = researchDetailsRef.current.get('analyzing')
                 if (detail) {
                   detail.charts = restored.charts
-                  console.log('[恢复状态] 恢复图表:', restored.charts.length, '个')
+                  console.log(
+                    '[恢复状态] 恢复图表:',
+                    restored.charts.length,
+                    '个',
+                  )
                 }
               }
 
@@ -1346,15 +1685,18 @@ export default function Index() {
               if (restored.final_report || checkpoint.final_report) {
                 const detail = researchDetailsRef.current.get('writing')
                 if (detail) {
-                  detail.streamingReport = restored.final_report || checkpoint.final_report || ''
-                  console.log('[恢复状态] 恢复报告长度:', detail.streamingReport.length)
+                  detail.streamingReport =
+                    restored.final_report || checkpoint.final_report || ''
+                  console.log(
+                    '[恢复状态] 恢复报告长度:',
+                    detail.streamingReport.length,
+                  )
                 }
               }
-
             }
 
             // 触发数据更新
-            setResearchDataVersion(v => v + 1)
+            setResearchDataVersion((v) => v + 1)
 
             // 恢复聊天记录（仅当消息列表为空时）
             if (restored && chat.list.length === 0) {
@@ -1371,9 +1713,13 @@ export default function Index() {
                 id: createChatId(),
                 role: ChatRole.Assistant,
                 type: ChatType.Deepsearch,
-                content: checkpoint.final_report || restored?.final_report || '',
+                content:
+                  checkpoint.final_report || restored?.final_report || '',
                 reactMode: true,
                 charts: restored.charts || [],
+                figureManifest: normalizeFigureManifest(
+                  restored.figure_manifest,
+                ),
               }
 
               // 恢复引用 - 优先使用 latest Graph state 中的 references
@@ -1394,15 +1740,23 @@ export default function Index() {
               console.log('[恢复状态] 已恢复聊天记录和研究状态')
             } else if (chat.list.length > 0) {
               // 消息已通过 loadSessionMessages 加载，只需设置 currentChatItem
-              const lastAssistant = chat.list.filter(m => m.role === ChatRole.Assistant).pop()
+              const lastAssistant = chat.list
+                .filter((m) => m.role === ChatRole.Assistant)
+                .pop()
               if (lastAssistant) {
                 // 补充图表数据到已加载的消息
                 lastAssistant.charts = restored.charts || []
+                lastAssistant.figureManifest = normalizeFigureManifest(
+                  restored.figure_manifest,
+                )
                 lastAssistant.reactMode = true
                 // 关键：设置类型为深度研究，否则 isDeepResearchMode 会是 false
                 lastAssistant.type = ChatType.Deepsearch
                 setCurrentChatItem(lastAssistant)
-                console.log('[恢复状态] 已设置消息类型为 Deepsearch, type=', lastAssistant.type)
+                console.log(
+                  '[恢复状态] 已设置消息类型为 Deepsearch, type=',
+                  lastAssistant.type,
+                )
               }
               console.log('[恢复状态] 消息已存在，仅恢复研究UI状态')
             }
@@ -1510,13 +1864,25 @@ export default function Index() {
   // 聚合所有研究步骤的数据，用于在tab中显示完整信息
   const aggregatedResearchData = useMemo(() => {
     console.log(`[前端] ========== 计算 aggregatedResearchData ==========`)
-    console.log(`[前端] isDeepResearchMode=${isDeepResearchMode}, detailsSize=${researchDetailsRef.current.size}, version=${researchDataVersion}`)
-    console.log(`[前端] currentChatItem?.type=${currentChatItem?.type}, ChatType.Deepsearch=${ChatType.Deepsearch}`)
-    console.log(`[前端] researchSteps=`, researchSteps.map(s => s.type))
-    console.log(`[前端] detail keys=`, Array.from(researchDetailsRef.current.keys()))
+    console.log(
+      `[前端] isDeepResearchMode=${isDeepResearchMode}, detailsSize=${researchDetailsRef.current.size}, version=${researchDataVersion}`,
+    )
+    console.log(
+      `[前端] currentChatItem?.type=${currentChatItem?.type}, ChatType.Deepsearch=${ChatType.Deepsearch}`,
+    )
+    console.log(
+      `[前端] researchSteps=`,
+      researchSteps.map((s) => s.type),
+    )
+    console.log(
+      `[前端] detail keys=`,
+      Array.from(researchDetailsRef.current.keys()),
+    )
 
     if (!isDeepResearchMode || researchDetailsRef.current.size === 0) {
-      console.log(`[前端] ⚠️ 跳过聚合: isDeepResearchMode=${isDeepResearchMode}, size=${researchDetailsRef.current.size}`)
+      console.log(
+        `[前端] ⚠️ 跳过聚合: isDeepResearchMode=${isDeepResearchMode}, size=${researchDetailsRef.current.size}`,
+      )
       return null
     }
 
@@ -1524,11 +1890,14 @@ export default function Index() {
     let allSearchResults: ResearchDetailData['searchResults'] = []
     let knowledgeGraph: ResearchDetailData['knowledgeGraph'] = undefined
     let allCharts: ResearchDetailData['charts'] = []
+    let figureManifest: ResearchDetailData['figureManifest'] = undefined
     let streamingReport = ''
     let allSections: ResearchDetailData['sections'] = []
 
     researchDetailsRef.current.forEach((detail, stepId) => {
-      console.log(`[前端] 聚合步骤 ${stepId}: searchResults=${detail.searchResults?.length || 0}, charts=${detail.charts?.length || 0}, hasGraph=${!!detail.knowledgeGraph}, hasReport=${!!detail.streamingReport}, sections=${detail.sections?.length || 0}`)
+      console.log(
+        `[前端] 聚合步骤 ${stepId}: searchResults=${detail.searchResults?.length || 0}, charts=${detail.charts?.length || 0}, hasGraph=${!!detail.knowledgeGraph}, hasReport=${!!detail.streamingReport}, sections=${detail.sections?.length || 0}`,
+      )
 
       // 收集搜索结果
       if (detail.searchResults && detail.searchResults.length > 0) {
@@ -1540,7 +1909,10 @@ export default function Index() {
       }
       // 收集图表
       if (detail.charts && detail.charts.length > 0) {
-        allCharts = [...allCharts!, ...detail.charts]
+        allCharts = mergeReportCharts(allCharts, detail.charts)
+      }
+      if (detail.figureManifest !== undefined) {
+        figureManifest = detail.figureManifest
       }
       // 取最新的流式报告
       if (detail.streamingReport) {
@@ -1552,7 +1924,9 @@ export default function Index() {
       }
     })
 
-    console.log(`[前端] 聚合结果: searchResults=${allSearchResults.length}, charts=${allCharts.length}, hasGraph=${!!knowledgeGraph}, hasReport=${!!streamingReport}, sections=${allSections.length}`)
+    console.log(
+      `[前端] 聚合结果: searchResults=${allSearchResults.length}, charts=${allCharts.length}, hasGraph=${!!knowledgeGraph}, hasReport=${!!streamingReport}, sections=${allSections.length}`,
+    )
 
     // 创建聚合的数据对象
     const aggregated: ResearchDetailData = {
@@ -1563,12 +1937,18 @@ export default function Index() {
       searchResults: allSearchResults,
       knowledgeGraph,
       charts: allCharts,
+      figureManifest,
       streamingReport,
       sections: allSections,
     }
 
     return aggregated
-  }, [isDeepResearchMode, selectedResearchDetail, researchSteps, researchDataVersion])  // researchSteps/version 变化时重新计算
+  }, [
+    isDeepResearchMode,
+    selectedResearchDetail,
+    researchSteps,
+    researchDataVersion,
+  ]) // researchSteps/version 变化时重新计算
 
   // 确定右侧面板显示内容
   const rightPanelContent = useMemo(() => {
@@ -1584,7 +1964,10 @@ export default function Index() {
       )
     }
     // 旧版: 如果当前在深度搜索模式且有步骤详情，显示旧的步骤详情面板
-    if (currentChatItem?.type === ChatType.Deepsearch && (selectedStepDetail || currentChatItem?.reactSteps?.length)) {
+    if (
+      currentChatItem?.type === ChatType.Deepsearch &&
+      (selectedStepDetail || currentChatItem?.reactSteps?.length)
+    ) {
       return <StepDetailPanel detail={selectedStepDetail} />
     }
     // 否则显示搜索来源
@@ -1596,7 +1979,14 @@ export default function Index() {
       )
     }
     return null
-  }, [currentChatItem, selectedStepDetail, isDeepResearchMode, aggregatedResearchData, researchSteps, handleResearchStepClick])
+  }, [
+    currentChatItem,
+    selectedStepDetail,
+    isDeepResearchMode,
+    aggregatedResearchData,
+    researchSteps,
+    handleResearchStepClick,
+  ])
 
   return (
     <ComPageLayout

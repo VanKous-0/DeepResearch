@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Mapping, MutableMapping, Sequence
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import quote, urlsplit, urlunsplit
 
+from .content_safety import sanitize_model_markdown
 from .transition_layer import current_transition_content
 
 
@@ -26,6 +28,10 @@ def normalize_url(url: str) -> str:
     """Canonicalize a real HTTP URL without filling in missing metadata."""
     value = (url or "").strip()
     if not value:
+        return ""
+    if any(character.isspace() for character in value) or re.search(
+        r"[<>\"'`()\[\]\\]", value
+    ):
         return ""
     try:
         parsed = urlsplit(value)
@@ -234,12 +240,25 @@ class CitationResolver:
     def __init__(self, state: Mapping[str, Any]):
         self.state = state
         self._evidence: Dict[str, Mapping[str, Any]] = {}
+        self._canonical_facts: Dict[str, Mapping[str, Any]] = {
+            evidence_id(item): item
+            for item in state.get("facts", [])
+            if isinstance(item, Mapping) and evidence_id(item)
+        }
         for field_name in (
-            "facts", "data_points", "insights", "insight_records", "derived_artifacts"
+            "facts",
+            "data_points",
+            "time_series",
+            "distributions",
+            "insights",
+            "insight_records",
+            "derived_artifacts",
         ):
             for item in state.get(field_name, []):
                 if isinstance(item, Mapping) and evidence_id(item):
-                    self._evidence[evidence_id(item)] = item
+                    # A transient analysis product must never shadow a
+                    # canonical fact that happens to reuse the same ID.
+                    self._evidence.setdefault(evidence_id(item), item)
 
     def evidence_by_id(self, item_id: str) -> Mapping[str, Any] | None:
         return self._evidence.get(item_id)
@@ -247,17 +266,23 @@ class CitationResolver:
     def source_for_evidence(
         self, item: Mapping[str, Any]
     ) -> Dict[str, Any] | None:
-        source_item = item
-        parent_ids = item.get("input_evidence_ids", []) or []
-        if not normalize_url(str(item.get("source_url", ""))) and not self._local_source(item):
-            for parent_id in parent_ids:
-                parent = self._evidence.get(str(parent_id))
-                if parent and (
-                    normalize_url(str(parent.get("source_url", "")))
-                    or self._local_source(parent)
-                ):
-                    source_item = parent
-                    break
+        """Return the first canonical source reachable from ``item``.
+
+        This compatibility helper intentionally delegates to the recursive
+        resolver. Only entries in ``state['facts']`` may originate a source;
+        data points, insights, charts, and derived artifacts merely inherit
+        citation authority through ``input_evidence_ids``.
+        """
+        sources = self.sources_for_evidence(item)
+        return sources[0] if sources else None
+
+    def _source_for_canonical_fact(
+        self, item: Mapping[str, Any]
+    ) -> Dict[str, Any] | None:
+        item_id = evidence_id(item)
+        source_item = self._canonical_facts.get(item_id)
+        if source_item is None:
+            return None
 
         local = self._local_source(source_item)
         if local:
@@ -266,10 +291,13 @@ class CitationResolver:
             chunk_id = str(local.get("chunk_id") or local.get("hit_chunk_id") or "")
             if not kb_id or not document_id or not chunk_id:
                 return None
-            locator = f"local://kb/{kb_id}/document/{document_id}?chunk={chunk_id}"
+            locator = (
+                f"local://kb/{quote(kb_id, safe='')}/document/"
+                f"{quote(document_id, safe='')}?chunk={quote(chunk_id, safe='')}"
+            )
             page = local.get("page_start")
             if page is not None:
-                locator += f"&page={page}"
+                locator += f"&page={quote(str(page), safe='')}"
             filename = str(local.get("filename") or source_item.get("source_name") or "本地文档")
             page_label = f" · 第{page}页" if page is not None else ""
             title = f"《{filename}》{page_label}"
@@ -296,7 +324,7 @@ class CitationResolver:
         institution = str(
             source_item.get("source_name")
             or source_item.get("institution")
-            or item.get("source")
+            or source_item.get("source")
             or "Unknown source"
         ).strip()
         source_id = str(source_item.get("source_id") or _stable_id("source", url))
@@ -309,6 +337,36 @@ class CitationResolver:
             "url": url,
             "date": source_item.get("source_date") or source_item.get("date"),
         }
+
+    def sources_for_evidence(
+        self,
+        item: Mapping[str, Any] | None,
+        _visited: set[str] | None = None,
+    ) -> List[Dict[str, Any]]:
+        """Return every canonical source reachable through evidence lineage.
+
+        Derived/data artifacts retain writing authority inside their section,
+        but never gain independent citation authority. Their citations resolve
+        recursively to canonical web/local evidence.
+        """
+        if not item:
+            return []
+        visited = set(_visited or ())
+        item_id = evidence_id(item)
+        if item_id and item_id in visited:
+            return []
+        if item_id:
+            visited.add(item_id)
+
+        sources: Dict[str, Dict[str, Any]] = {}
+        direct = self._source_for_canonical_fact(item)
+        if direct:
+            sources[direct["canonical_key"]] = direct
+        for parent_id in item.get("input_evidence_ids", []) or []:
+            parent = self._evidence.get(str(parent_id))
+            for source in self.sources_for_evidence(parent, visited):
+                sources.setdefault(source["canonical_key"], source)
+        return list(sources.values())
 
     @staticmethod
     def _local_source(item: Mapping[str, Any]) -> Dict[str, Any] | None:
@@ -332,20 +390,118 @@ class CitationResolver:
             )
         )
 
+    def marker_ids(self, content: str) -> List[str]:
+        """Extract marker IDs in document order without granting authority."""
+        return list(
+            dict.fromkeys(
+                (match.group(1) or match.group(2) or "").strip()
+                for match in self.EVIDENCE_MARKER.finditer(content or "")
+                if (match.group(1) or match.group(2) or "").strip()
+            )
+        )
+
+    def recover_legacy_citation_markers(
+        self, content: str, allowed_ids: Iterable[str]
+    ) -> str:
+        """Recover citations already bound by older Python composers.
+
+        Legacy checkpoints may contain the exact Markdown emitted by
+        ``render_markers`` instead of opaque evidence markers. Recovery is
+        deliberately narrow: the complete rendered source group must match,
+        its canonical-source signature must identify exactly one allowed
+        evidence item, and image/nested-link contexts are ignored. Everything
+        else remains model-authored markup for the sanitizer to remove.
+        """
+
+        candidates: Dict[tuple[str, ...], List[tuple[str, str]]] = {}
+        source_link_candidates: Dict[str, set[str]] = {}
+        for item_id in dict.fromkeys(str(value) for value in allowed_ids if value):
+            if not re.fullmatch(r"[A-Za-z0-9_.:-]+", item_id):
+                continue
+            item = self._evidence.get(item_id)
+            sources = self.sources_for_evidence(item)
+            signature = tuple(
+                sorted(
+                    str(source.get("canonical_key", ""))
+                    for source in sources
+                    if source.get("canonical_key")
+                )
+            )
+            if not signature:
+                continue
+            rendered = " ".join(
+                f"[{self._markdown_label(source['institution'])}]"
+                f"({source['url']})"
+                for source in sources
+            )
+            candidates.setdefault(signature, []).append((item_id, rendered))
+            for source in sources:
+                source_link = (
+                    f"[{self._markdown_label(source['institution'])}]"
+                    f"({source['url']})"
+                )
+                source_link_candidates.setdefault(source_link, set()).add(item_id)
+
+        replacements = [
+            (rendered, f"[[evidence:{entries[0][0]}]]")
+            for entries in candidates.values()
+            if len(entries) == 1
+            for rendered in [entries[0][1]]
+            if rendered
+            and (
+                rendered not in source_link_candidates
+                or len(source_link_candidates[rendered]) == 1
+            )
+        ]
+        replacements.extend(
+            (rendered, f"[[evidence:{next(iter(item_ids))}]]")
+            for rendered, item_ids in source_link_candidates.items()
+            if len(item_ids) == 1
+        )
+        replacements = list(dict.fromkeys(replacements))
+        # A multi-source rendering can contain a single-source rendering, so
+        # consume the longest exact token first.
+        replacements.sort(key=lambda item: (-len(item[0]), item[0], item[1]))
+
+        recovered = content or ""
+        for rendered, marker in replacements:
+            pattern = re.compile(re.escape(rendered))
+
+            def replace(match: re.Match[str]) -> str:
+                start, end = match.span()
+                preceding = recovered[start - 1] if start else ""
+                following = recovered[end : end + 2]
+                if preceding in {"!", "\\", "["} or following == "](":
+                    return match.group(0)
+                return marker
+
+            recovered = pattern.sub(replace, recovered)
+        return recovered
+
     def render_markers(self, content: str, allowed_ids: Iterable[str]) -> str:
         allowed = set(allowed_ids)
 
         def replace(match: re.Match[str]) -> str:
             item_id = (match.group(1) or match.group(2) or "").strip()
             if item_id not in allowed:
-                return f"[unresolved evidence: {item_id}]"
+                return "[unresolved evidence]"
             item = self._evidence.get(item_id)
-            source = self.source_for_evidence(item) if item else None
-            if not source:
-                return f"[evidence: {item_id}]"
-            return f"[{source['institution']}]({source['url']})"
+            sources = self.sources_for_evidence(item)
+            if not sources:
+                return "[unresolved evidence]"
+            return " ".join(
+                f"[{self._markdown_label(source['institution'])}]"
+                f"({source['url']})"
+                for source in sources
+            )
 
         return self.EVIDENCE_MARKER.sub(replace, content or "")
+
+    @staticmethod
+    def _markdown_label(value: Any) -> str:
+        return html.escape(str(value or "Unknown source"), quote=True).replace(
+            "[", "\\["
+        ).replace("]", "\\]")
 
     def references_for(self, evidence_ids: Iterable[str]) -> List[Dict[str, Any]]:
         references: Dict[str, Dict[str, Any]] = {}
@@ -353,13 +509,13 @@ class CitationResolver:
             item = self._evidence.get(str(item_id))
             if not item:
                 continue
-            source = self.source_for_evidence(item)
-            if not source:
-                continue
-            key = source["canonical_key"]
-            existing = references.setdefault(key, {**source, "evidence_ids": []})
-            if item_id not in existing["evidence_ids"]:
-                existing["evidence_ids"].append(item_id)
+            for source in self.sources_for_evidence(item):
+                key = source["canonical_key"]
+                existing = references.setdefault(
+                    key, {**source, "evidence_ids": []}
+                )
+                if item_id not in existing["evidence_ids"]:
+                    existing["evidence_ids"].append(item_id)
         return list(references.values())
 
     @staticmethod
@@ -374,7 +530,9 @@ class CitationResolver:
                 else ""
             )
             lines.append(
-                f"{index}. [{reference.get('title')}]({reference.get('url')}){suffix}"
+                f"{index}. [{CitationResolver._markdown_label(reference.get('title'))}]"
+                f"({reference.get('url')})"
+                f"{html.escape(suffix, quote=True)}"
             )
         return "\n".join(lines)
 
@@ -388,7 +546,56 @@ def collect_provenance_evidence_ids(state: Mapping[str, Any]) -> List[str]:
         value = components.get(key, {})
         if isinstance(value, Mapping):
             ids.extend(value.get("evidence_ids", []) or [])
+    drafts = state.get("draft_sections", {})
+    drafts = drafts if isinstance(drafts, Mapping) else {}
+    for figure in state.get("figure_manifest", []):
+        if not isinstance(figure, Mapping):
+            continue
+        chart_id = str(figure.get("chart_id", ""))
+        section_id = str(figure.get("section_id", ""))
+        if (
+            figure.get("eligible_for_report") is True
+            and chart_id
+            and f"[[chart:{chart_id}]]" in str(drafts.get(section_id, ""))
+        ):
+            ids.extend(figure.get("input_evidence_ids", []) or [])
     return list(dict.fromkeys(ids))
+
+
+CHART_MARKER = re.compile(r"\[\[chart:([^\]]+)\]\]")
+
+
+def render_chart_markers(
+    content: str,
+    state: Mapping[str, Any],
+    section_id: str,
+    seen_chart_ids: set[str] | None = None,
+) -> str:
+    """Keep only approved, section-bound chart references.
+
+    Markdown never carries an ECharts option.  It carries an opaque ID which
+    the UI may resolve exclusively through the approved figure manifest.
+    """
+    seen = seen_chart_ids if seen_chart_ids is not None else set()
+    approved = {
+        str(item.get("chart_id")): item
+        for item in state.get("figure_manifest", [])
+        if isinstance(item, Mapping)
+        and item.get("eligible_for_report") is True
+        and str(item.get("section_id")) == section_id
+        and item.get("chart_id")
+    }
+
+    def replace(match: re.Match[str]) -> str:
+        chart_id = match.group(1).strip()
+        if chart_id not in approved:
+            return f"[chart unavailable: {chart_id}]"
+        if chart_id in seen:
+            return f"[duplicate chart omitted: {chart_id}]"
+        seen.add(chart_id)
+        return f"[[chart:{chart_id}]]"
+
+    return CHART_MARKER.sub(replace, content or "")
 
 
 def assemble_report(state: MutableMapping[str, Any]) -> str:
@@ -404,6 +611,10 @@ def assemble_report(state: MutableMapping[str, Any]) -> str:
     summary_content = (
         summary.get("content", "") if isinstance(summary, Mapping) else str(summary)
     )
+    summary_ids = summary.get("evidence_ids", []) if isinstance(summary, Mapping) else []
+    summary_content = sanitize_model_markdown(summary_content)["content"]
+    summary_content = resolver.render_markers(summary_content, summary_ids)
+    summary_content = CHART_MARKER.sub("[unavailable chart]", summary_content)
     if summary_content:
         parts.extend(["## 执行摘要", summary_content.strip()])
 
@@ -413,9 +624,22 @@ def assemble_report(state: MutableMapping[str, Any]) -> str:
         for index, section in enumerate(state.get("outline", []), 1)
         if draft_sections.get(str(section.get("id", "")))
     ]
+    seen_chart_ids: set[str] = set()
     for position, (outline_index, section) in enumerate(published_sections):
         section_id = str(section.get("id", ""))
-        content = str(draft_sections[section_id])
+        allowed_ids = (
+            state.get("section_provenance", {})
+            .get(section_id, {})
+            .get("evidence_ids", [])
+        )
+        content = resolver.recover_legacy_citation_markers(
+            str(draft_sections[section_id]), allowed_ids
+        )
+        content = sanitize_model_markdown(content)["content"]
+        content = resolver.render_markers(content, allowed_ids)
+        content = render_chart_markers(
+            content, state, section_id, seen_chart_ids
+        )
         parts.extend(
             [f"## {outline_index} {section.get('title', section_id)}", content.strip()]
         )
@@ -434,10 +658,29 @@ def assemble_report(state: MutableMapping[str, Any]) -> str:
         if isinstance(conclusions, Mapping)
         else conclusions
     )
+    conclusion_ids = (
+        conclusions.get("evidence_ids", [])
+        if isinstance(conclusions, Mapping)
+        else []
+    )
+    conclusion_items = [
+        CHART_MARKER.sub(
+            "[unavailable chart]",
+            resolver.render_markers(
+                sanitize_model_markdown(str(item))["content"], conclusion_ids
+            ),
+        )
+        for item in conclusion_items or []
+        if isinstance(item, str)
+    ]
     outlook = components.get("outlook", {})
     outlook_content = (
         outlook.get("content", "") if isinstance(outlook, Mapping) else str(outlook)
     )
+    outlook_ids = outlook.get("evidence_ids", []) if isinstance(outlook, Mapping) else []
+    outlook_content = sanitize_model_markdown(outlook_content)["content"]
+    outlook_content = resolver.render_markers(outlook_content, outlook_ids)
+    outlook_content = CHART_MARKER.sub("[unavailable chart]", outlook_content)
     if conclusion_items or outlook_content:
         parts.append("## 结论与展望")
         if conclusion_items:

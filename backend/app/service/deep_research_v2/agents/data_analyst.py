@@ -17,6 +17,11 @@ from typing import Dict, Any, List
 from datetime import datetime
 
 from .base import BaseAgent
+from ..chart_safety import (
+    chart_data_matches_records,
+    has_structural_chart_data,
+    sanitize_echarts_option,
+)
 from ..state import ResearchState, ResearchPhase
 
 
@@ -61,7 +66,8 @@ class DataAnalyst(BaseAgent):
             "year": 2024,
             "source": "艾瑞咨询",
             "category": "market_size",
-            "confidence": 0.9
+            "confidence": 0.9,
+            "input_evidence_ids": ["fact_001"]
         }}
     ],
     "time_series": [
@@ -74,7 +80,8 @@ class DataAnalyst(BaseAgent):
                 {{"year": 2021, "value": 4100}},
                 {{"year": 2024, "value": 8500}}
             ],
-            "source": "艾瑞咨询"
+            "source": "艾瑞咨询",
+            "input_evidence_ids": ["fact_001"]
         }}
     ],
     "distributions": [
@@ -86,7 +93,8 @@ class DataAnalyst(BaseAgent):
                 {{"category": "计算机视觉", "value": 32, "unit": "%"}},
                 {{"category": "自然语言处理", "value": 28, "unit": "%"}}
             ],
-            "source": "IDC"
+            "source": "IDC",
+            "input_evidence_ids": ["fact_002"]
         }}
     ],
     "insights": [
@@ -98,6 +106,7 @@ class DataAnalyst(BaseAgent):
 
 注意：
 - 只提取有明确来源的数据
+- input_evidence_ids 只能使用搜索结果中真实存在的 evidence_id，不得创建 ID
 - confidence表示数据可信度(0-1)
 - 如果没有找到相关数据，返回空数组"""
 
@@ -165,6 +174,9 @@ class DataAnalyst(BaseAgent):
 2. existing_data_points 仅作补充参考，不要与本轮数据机械合并或重复统计
 3. 如果本轮数据和 existing_data_points 中存在同一业务数据，不要将其视为两份独立证据
 4. 输出 1-3 个最有价值的图表，不要为了凑数生成无意义图表
+5. input_data_ids 只能引用输入数据中真实存在的 id
+6. input_evidence_ids 只能来自所引用数据的 input_evidence_ids
+7. section_id 只能来自所引用数据的 related_sections；无法判定时返回 null
 
 ## 图表类型选择规则
 - 时间序列数据 → line (折线图)
@@ -190,6 +202,9 @@ class DataAnalyst(BaseAgent):
             "title": "中国AI市场规模",
             "subtitle": "2020-2024年市场规模（亿元）",
             "type": "line",
+            "input_data_ids": ["ts_001"],
+            "input_evidence_ids": ["fact_001"],
+            "section_id": "sec_1",
             "echarts_option": {{
                 "grid": {{"left": "3%", "right": "4%", "bottom": "3%", "containLabel": true}},
                 "xAxis": {{
@@ -286,6 +301,7 @@ class DataAnalyst(BaseAgent):
 
         # 1. 提取结构化数据
         extracted_data = await self._extract_data(state)
+        self._normalize_generated_data_provenance(state, extracted_data)
 
         # 2. 统一合并结构化数据到全局状态
         self._merge_extracted_data(state, extracted_data)
@@ -309,7 +325,7 @@ class DataAnalyst(BaseAgent):
             })
 
         if charts:
-            state["charts"].extend(charts)
+            self._state_list(state, "charts").extend(charts)
             self.logger.info(f"[DataAnalyst] 生成了 {len(charts)} 个 ECharts 图表，准备发送 charts 事件")
             for i, chart in enumerate(charts):
                 self.logger.info(f"[DataAnalyst] 图表 {i+1}: id={chart.get('id')}, title={chart.get('title')}, has_echarts_option={bool(chart.get('echarts_option'))}")
@@ -341,7 +357,13 @@ class DataAnalyst(BaseAgent):
         # 收集搜索结果
         search_results_text = []
         for fact in state.get("facts", [])[:20]:
-            search_results_text.append(f"- {fact.get('content', '')} (来源: {fact.get('source_name', '未知')})")
+            search_results_text.append(json.dumps({
+                "evidence_id": fact.get("id", ""),
+                "content": fact.get("content", ""),
+                "source_name": fact.get("source_name", "未知"),
+                "source_url": fact.get("source_url", ""),
+                "related_sections": fact.get("related_sections", []),
+            }, ensure_ascii=False, default=str))
 
         if not search_results_text:
             self.logger.info("No facts to extract data from")
@@ -376,6 +398,116 @@ class DataAnalyst(BaseAgent):
         )
 
         return result
+
+    @staticmethod
+    def _string_ids(value: Any) -> List[str]:
+        """Return stable, non-empty IDs from a JSON-style list."""
+        if not isinstance(value, (list, tuple)):
+            return []
+        return list(dict.fromkeys(
+            text
+            for item in value
+            if (text := str(item or "").strip())
+        ))
+
+    def _normalize_generated_data_provenance(
+        self,
+        state: ResearchState,
+        extracted_data: Any,
+    ) -> None:
+        """Bind LLM-extracted data only to canonical facts already in state.
+
+        The LLM may select IDs exposed in ``DATA_EXTRACTION_PROMPT``. Python
+        remains the authority: unknown IDs are removed, section routing is
+        inherited from canonical facts, and unbound records stay available to
+        legacy analysis/UI consumers but cannot become report evidence.
+        """
+        if not isinstance(extracted_data, dict):
+            return
+
+        facts_by_id = {
+            str(fact.get("id")): fact
+            for fact in state.get("facts", [])
+            if isinstance(fact, dict) and fact.get("id")
+        }
+        known_sections = {
+            str(section.get("id"))
+            for section in state.get("outline", [])
+            if isinstance(section, dict) and section.get("id")
+        }
+        facts_by_source_name: Dict[str, List[str]] = {}
+        facts_by_source_url: Dict[str, List[str]] = {}
+        for fact_id, fact in facts_by_id.items():
+            source_name = self._normalize_text(fact.get("source_name"))
+            source_url = str(fact.get("source_url", "")).strip()
+            if source_name:
+                facts_by_source_name.setdefault(source_name, []).append(fact_id)
+            if source_url:
+                facts_by_source_url.setdefault(source_url, []).append(fact_id)
+
+        prefixes = {
+            "data_points": "dp",
+            "time_series": "ts",
+            "distributions": "dist",
+        }
+        for field, prefix in prefixes.items():
+            items = extracted_data.get(field)
+            if not isinstance(items, list):
+                continue
+            for index, item in enumerate(items):
+                if not isinstance(item, dict):
+                    continue
+
+                if not str(item.get("id", "")).strip():
+                    try:
+                        suffix = self._fingerprint({
+                            "field": field,
+                            "index": index,
+                            "item": item,
+                        })[:12]
+                    except (TypeError, ValueError, RecursionError):
+                        suffix = uuid.uuid4().hex[:12]
+                    item["id"] = f"{prefix}_{suffix}"
+
+                evidence_ids = [
+                    evidence_id
+                    for evidence_id in self._string_ids(
+                        item.get("input_evidence_ids")
+                    )
+                    if evidence_id in facts_by_id
+                ]
+                if not evidence_ids:
+                    source_url = str(item.get("source_url", "")).strip()
+                    source_name = self._normalize_text(item.get("source"))
+                    candidates = (
+                        facts_by_source_url.get(source_url, [])
+                        if source_url else []
+                    )
+                    if not candidates and source_name:
+                        candidates = facts_by_source_name.get(source_name, [])
+                    # Legacy model output omitted IDs. A unique exact source
+                    # match is the only safe deterministic compatibility bind.
+                    if len(candidates) == 1:
+                        evidence_ids = list(candidates)
+
+                related_sections: List[str] = []
+                for evidence_id in evidence_ids:
+                    fact = facts_by_id[evidence_id]
+                    related_sections.extend(
+                        section_id
+                        for section_id in self._string_ids(
+                            fact.get("related_sections")
+                        )
+                        if section_id in known_sections
+                    )
+
+                item["input_evidence_ids"] = list(dict.fromkeys(evidence_ids))
+                item["related_sections"] = list(dict.fromkeys(related_sections))
+                item["provenance_status"] = (
+                    "verified" if evidence_ids else "missing"
+                )
+                item["eligible_for_report"] = bool(evidence_ids)
+                item.setdefault("origin", "data_analysis")
 
     @staticmethod
     def _normalize_text(value: Any) -> str:
@@ -729,8 +861,19 @@ class DataAnalyst(BaseAgent):
             ),
         }
 
-    def _validate_generated_charts(self, charts: Any) -> List[Dict[str, Any]]:
-        """对 LLM 图表结果做轻量结构校验并补齐 ID。"""
+    def _validate_generated_charts(
+        self,
+        charts: Any,
+        *,
+        state: ResearchState | None = None,
+        data_for_charts: Dict[str, List[Dict[str, Any]]] | None = None,
+    ) -> List[Dict[str, Any]]:
+        """Validate chart shape and bind provenance/section IDs in Python.
+
+        Legacy charts without lineage remain valid UI artifacts, but are
+        explicitly ineligible for report publication. This keeps rendering
+        compatibility without granting citation authority to an LLM object.
+        """
         if not isinstance(charts, list):
             self.logger.warning(
                 "Generated charts should be a list, got %s",
@@ -738,7 +881,40 @@ class DataAnalyst(BaseAgent):
             )
             return []
 
+        facts_by_id = {
+            str(fact.get("id")): fact
+            for fact in (state or {}).get("facts", [])
+            if isinstance(fact, dict) and fact.get("id")
+        }
+        known_sections = {
+            str(section.get("id"))
+            for section in (state or {}).get("outline", [])
+            if isinstance(section, dict) and section.get("id")
+        }
+        records_by_id: Dict[str, Dict[str, Any]] = {}
+        all_record_evidence_ids: List[str] = []
+        for field in (
+            "data_points",
+            "time_series",
+            "distributions",
+            "existing_data_points",
+        ):
+            for record in (data_for_charts or {}).get(field, []):
+                if not isinstance(record, dict):
+                    continue
+                record_id = str(record.get("id", "")).strip()
+                if record_id:
+                    records_by_id[record_id] = record
+                all_record_evidence_ids.extend(
+                    evidence_id
+                    for evidence_id in self._string_ids(
+                        record.get("input_evidence_ids")
+                    )
+                    if evidence_id in facts_by_id
+                )
+
         valid_charts = []
+        seen_chart_ids = set()
         for index, chart in enumerate(charts):
             if not isinstance(chart, dict):
                 self.logger.warning(
@@ -771,9 +947,134 @@ class DataAnalyst(BaseAgent):
                 )
                 continue
 
-            if not chart.get("id"):
-                chart["id"] = f"chart_{uuid.uuid4().hex[:8]}"
-            valid_charts.append(chart)
+            safe_option = sanitize_echarts_option(chart["echarts_option"])
+            try:
+                json.dumps(safe_option, ensure_ascii=False, allow_nan=False)
+            except (TypeError, ValueError, OverflowError):
+                self.logger.warning(
+                    "Ignoring generated charts[%s]: echarts_option is not "
+                    "checkpoint-safe JSON",
+                    index,
+                )
+                continue
+            if not safe_option or not has_structural_chart_data(
+                safe_option, chart_type
+            ):
+                self.logger.warning(
+                    "Generated charts[%s] has no supported renderable series",
+                    index,
+                )
+                continue
+
+            normalized = dict(chart)
+            chart_id = str(normalized.get("id", "")).strip()
+            if not chart_id:
+                chart_id = f"chart_{uuid.uuid4().hex[:8]}"
+            if chart_id in seen_chart_ids:
+                self.logger.warning(
+                    "Ignoring generated charts[%s]: duplicate id %s",
+                    index,
+                    chart_id,
+                )
+                continue
+            seen_chart_ids.add(chart_id)
+
+            requested_input_data_ids = self._string_ids(
+                normalized.get("input_data_ids")
+            )
+            input_data_ids = [
+                record_id
+                for record_id in requested_input_data_ids
+                if record_id in records_by_id
+            ]
+            selected_records = [records_by_id[item] for item in input_data_ids]
+            selected_evidence_ids = [
+                evidence_id
+                for record in selected_records
+                for evidence_id in self._string_ids(
+                    record.get("input_evidence_ids")
+                )
+                if evidence_id in facts_by_id
+            ]
+            allowed_record_evidence = set(
+                selected_evidence_ids
+                if requested_input_data_ids else all_record_evidence_ids
+            )
+            requested_evidence_ids = [
+                evidence_id
+                for evidence_id in self._string_ids(
+                    normalized.get("input_evidence_ids")
+                )
+                if evidence_id in facts_by_id
+                and (
+                    data_for_charts is None
+                    or evidence_id in allowed_record_evidence
+                )
+            ]
+            input_evidence_ids = list(dict.fromkeys(
+                selected_evidence_ids + requested_evidence_ids
+            ))
+            data_matches = bool(selected_records) and chart_data_matches_records(
+                safe_option, selected_records
+            )
+
+            related_sections = [
+                section_id
+                for section_id in self._string_ids(
+                    normalized.get("related_sections")
+                )
+                if state is None
+            ]
+            for record in selected_records:
+                related_sections.extend(
+                    section_id
+                    for section_id in self._string_ids(
+                        record.get("related_sections")
+                    )
+                    if state is None or section_id in known_sections
+                )
+            for evidence_id in input_evidence_ids:
+                related_sections.extend(
+                    section_id
+                    for section_id in self._string_ids(
+                        facts_by_id[evidence_id].get("related_sections")
+                    )
+                    if state is None or section_id in known_sections
+                )
+            related_sections = list(dict.fromkeys(related_sections))
+
+            requested_section = str(
+                normalized.get("section_id", "") or ""
+            ).strip()
+            section_id = (
+                requested_section
+                if requested_section
+                and (state is None or requested_section in related_sections)
+                else None
+            )
+            if section_id is None and len(related_sections) == 1:
+                section_id = related_sections[0]
+            if section_id and section_id not in related_sections:
+                related_sections.insert(0, section_id)
+
+            normalized.update({
+                "id": chart_id,
+                "input_data_ids": input_data_ids,
+                "input_evidence_ids": input_evidence_ids,
+                "related_sections": related_sections,
+                "section_id": section_id,
+                "provenance_status": (
+                    "verified" if input_evidence_ids else "missing"
+                ),
+                "echarts_option": safe_option,
+                "semantic_validation": (
+                    "passed" if data_matches else "failed"
+                ),
+                "eligible_for_report": bool(
+                    input_evidence_ids and data_matches
+                ),
+            })
+            valid_charts.append(normalized)
 
         return valid_charts
 
@@ -823,7 +1124,11 @@ class DataAnalyst(BaseAgent):
             )
             charts = []
         else:
-            charts = self._validate_generated_charts(result.get("charts"))
+            charts = self._validate_generated_charts(
+                result.get("charts"),
+                state=state,
+                data_for_charts=data_for_charts,
+            )
 
         self.logger.info(f"Generated {len(charts)} charts")
 

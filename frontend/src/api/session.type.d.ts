@@ -49,10 +49,11 @@ declare namespace API {
     // ReAct 相关字段
     reactMode?: boolean
     reactSteps?: ReactStep[]
-    researchPlan?: ResearchPlan  // 研究计划
+    researchPlan?: ResearchPlan // 研究计划
     charts?: ChartConfig[]
+    figureManifest?: FigureManifestItem[]
     insights?: string[]
-    stockQuote?: StockQuoteData  // 股票实时行情
+    stockQuote?: StockQuoteData // 股票实时行情
   }
 
   // 股票行情数据
@@ -92,19 +93,15 @@ declare namespace API {
     content: string
     tool?: string
     params?: Record<string, unknown>
-    queries?: string[]  // 并行搜索的查询列表
+    queries?: string[] // 并行搜索的查询列表
     success?: boolean
     timestamp?: number
-    stepId?: string  // 步骤ID，用于关联详情面板
+    stepId?: string // 步骤ID，用于关联详情面板
   }
 
   // 图表配置
-  interface ChartConfig {
-    type: 'line' | 'bar' | 'pie' | 'scatter' | 'table'
-    title: string
-    echarts_option?: Record<string, unknown>
-    data?: unknown
-  }
+  type ChartConfig = import('@/components/chart').ReportChart
+  type FigureManifestItem = import('@/components/chart').FigureManifestItem
 
   interface Document {
     document_id: string

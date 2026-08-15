@@ -142,6 +142,74 @@ class PostgresPersistenceTests(unittest.IsolatedAsyncioTestCase):
             await self.cleanup_thread(saver, thread_id)
             await pool.close()
 
+    async def test_writer_v2_fields_survive_postgres_checkpoint_round_trip(self):
+        thread_id = self.thread_id("writer-v2")
+        expected = {
+            "report_plan": {
+                "version": "writer_v2",
+                "thesis": "durable thesis",
+                "sections": [{"section_id": "sec_1"}],
+            },
+            "report_plan_digest": "plan-digest",
+            "report_editorial_actions": [{
+                "action_id": "action_1",
+                "target_section": "sec_1",
+                "type": "strengthen_bridge",
+            }],
+            "figure_manifest": [{
+                "figure_id": "figure_1",
+                "chart_id": "chart_1",
+                "section_id": "sec_1",
+                "input_evidence_ids": ["fact_1"],
+            }],
+            "report_section_summaries": {"sec_1": "compact summary"},
+            "report_composition_metadata": {
+                "version": "writer_v2",
+                "section_order": ["sec_1"],
+            },
+        }
+
+        pool_a, saver_a = await open_saver()
+        graph_a, calls_a = make_graph(saver_a, ["complete"])
+
+        async def persist_writer_v2_fields(state):
+            calls_a.append(("writer", state["phase"]))
+            state.update(expected)
+            state["charts"] = [{
+                "id": "chart_1",
+                "title": "durable chart",
+                "type": "bar",
+                "echarts_option": {"series": []},
+                "input_evidence_ids": ["fact_1"],
+            }]
+            return state
+
+        graph_a.writer.process = persist_writer_v2_fields
+        try:
+            await self._drain(graph_a.run("writer v2 query", thread_id))
+        finally:
+            await pool_a.close()
+
+        # A new pool/saver/compiled graph proves restoration is not in-memory.
+        pool_b, saver_b = await open_saver()
+        graph_b, _ = make_graph(saver_b, ["complete"])
+        try:
+            restored = await graph_b.get_latest_state(thread_id)
+            for field, value in expected.items():
+                self.assertEqual(restored[field], value)
+            json.dumps(
+                {field: restored[field] for field in expected},
+                ensure_ascii=False,
+                allow_nan=False,
+            )
+
+            dto = research_state_to_dto(restored)
+            self.assertEqual(dto["charts"], restored["charts"])
+            self.assertEqual(dto["figure_manifest"], expected["figure_manifest"])
+        finally:
+            await self.cleanup_thread(saver_b, thread_id)
+            await pool_b.close()
+
     async def test_incomplete_thread_resumes_after_pool_and_graph_recreation(self):
         thread_id = self.thread_id("restart")
         pool_a, saver_a = await open_saver()
@@ -362,4 +430,3 @@ if __name__ == "__main__":
         asyncio.run(restart_worker(sys.argv[2], sys.argv[3]))
     else:
         unittest.main()
-

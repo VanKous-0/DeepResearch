@@ -1,13 +1,16 @@
 """CriticMaster reviewing the complete publishable artifact."""
 
 import json
+import re
 from typing import Any, Dict, Iterable, List, Mapping, MutableMapping, Tuple
 
 from .base import BaseAgent
 from ..quality_pipeline import (
+    CitationResolver,
     SectionContextBuilder,
     assemble_report,
     artifact_digest,
+    evidence_id,
     issue_fingerprint,
     normalize_issue_text,
     transition_issue,
@@ -90,12 +93,25 @@ requires_new_search=false，且不得建议修改 section body。
 ## 章节顺序与 provenance 覆盖
 {artifact_map}
 
+## Writer V2 全局叙事计划
+{report_plan}
+
+## 已批准 Figure Manifest
+{figure_manifest}
+
 ## 最终可发布 Artifact（包含 transition）
 {publishable_artifact}
 
-所有单元已逐块检查。现在只检查跨章节一致性、重复、全局逻辑、transition 连贯性、
-摘要/结论与正文对齐。若问题仅存在于 transition，target_section 必须填写对应的
-transition:<from->to>，不得要求修改 section body。
+所有单元已逐块检查。现在检查：
+1. report_plan 的关键论证、研究问题与 hypothesis outcome 是否落到正文；
+2. SUPPORTED/REFUTED/CONTESTED/UNVERIFIED 是否使用了不同且审慎的语言，
+   尤其不得把 CONTESTED 写成确定事实；内部 score 不是概率；
+3. figure 是否出现在批准章节、是否被正文解释、是否与 evidence lineage 一致；
+4. 跨章节重复、全局逻辑、narrative arc、transition 连贯性；
+5. 摘要和结论是否确实由最终正文支撑。
+若问题仅存在于 transition，target_section 必须填写对应的
+transition:<from->to>，不得要求修改 section body。纯编辑、flow、重复和 chart
+placement 问题必须 requires_new_search=false。
 不要重复创建已经在单元审核中报告的问题，不要宣称做过外部来源验证。
 
 输出 JSON：
@@ -315,6 +331,10 @@ transition:<from->to>，不得要求修改 section body。
     def _evidence_for_unit(
         self, state: ResearchState, unit: Mapping[str, Any]
     ) -> List[Dict[str, Any]]:
+        allowed = {
+            str(item_id) for item_id in unit.get("evidence_ids", [])
+        }
+        resolver = CitationResolver(state)
         section = unit.get("section")
         if section:
             context = self.context_builder.build(
@@ -327,7 +347,6 @@ transition:<from->to>，不得要求修改 section body。
                 + context.derived_artifacts
             )
         else:
-            allowed = set(unit.get("evidence_ids", []))
             records = [
                 item
                 for field in (
@@ -340,6 +359,12 @@ transition:<from->to>，不得要求修改 section body。
                 if isinstance(item, Mapping)
                 and str(item.get("id") or item.get("evidence_id")) in allowed
             ]
+        records = [
+            item
+            for item in records
+            if evidence_id(item) in allowed
+            and resolver.sources_for_evidence(item)
+        ]
         return [
             {
                 "id": item.get("id") or item.get("evidence_id"),
@@ -437,12 +462,32 @@ transition:<from->to>，不得要求修改 section body。
             }
             for unit in units
         ]
+        plan_sections = {
+            str(item.get("section_id")): item
+            for item in state.get("report_plan", {}).get("sections", [])
+            if isinstance(item, Mapping)
+        }
+        for item in artifact_map:
+            planned = plan_sections.get(str(item["id"]), {})
+            item["purpose"] = planned.get("purpose", "")
+            item["planned_claim_ids"] = [
+                claim.get("claim_id")
+                for claim in planned.get("planned_claims", [])
+                if isinstance(claim, Mapping)
+            ]
+            item["planned_figure_ids"] = planned.get("figure_ids", [])
         global_response = await self.call_llm(
             system_prompt="你检查最终 artifact 的跨章节一致性。",
             user_prompt=self.GLOBAL_REVIEW_PROMPT.format(
                 query=state.get("query", ""),
                 unit_reviews=json.dumps(unit_results, ensure_ascii=False),
                 artifact_map=json.dumps(artifact_map, ensure_ascii=False),
+                report_plan=json.dumps(
+                    state.get("report_plan", {}), ensure_ascii=False
+                ),
+                figure_manifest=json.dumps(
+                    state.get("figure_manifest", []), ensure_ascii=False
+                ),
                 publishable_artifact=state.get("final_report", ""),
             ),
             json_mode=True,
@@ -456,6 +501,7 @@ transition:<from->to>，不得要求修改 section body。
         all_issues.extend(global_result.get("issues", []))
 
         self._inject_evidence_gap_issues(state, all_issues)
+        self._inject_writer_v2_artifact_issues(state, all_issues)
         severe = any(
             issue.get("severity") in {"critical", "major"}
             for issue in all_issues
@@ -527,6 +573,140 @@ transition:<from->to>，不得要求修改 section body。
                     "evidence_gap_id": gap.get("id"),
                 }
             )
+
+    @staticmethod
+    def _inject_writer_v2_artifact_issues(
+        state: ResearchState, issues: List[Dict[str, Any]]
+    ) -> None:
+        """Add deterministic coverage issues without pretending to fact-check."""
+        plan_sections = {
+            str(item.get("section_id")): item
+            for item in state.get("report_plan", {}).get("sections", [])
+            if isinstance(item, Mapping) and item.get("section_id")
+        }
+        approved_figures = {
+            str(item.get("chart_id")): item
+            for item in state.get("figure_manifest", [])
+            if isinstance(item, Mapping)
+            and item.get("eligible_for_report") is True
+            and item.get("chart_id")
+        }
+        existing_keys = {
+            (
+                str(issue.get("target_section")),
+                str(issue.get("location")),
+                str(issue.get("description")),
+            )
+            for issue in issues
+        }
+
+        def append(issue: Dict[str, Any]) -> None:
+            key = (
+                str(issue.get("target_section")),
+                str(issue.get("location")),
+                str(issue.get("description")),
+            )
+            if key not in existing_keys:
+                issues.append(issue)
+                existing_keys.add(key)
+
+        for section_id, planned in plan_sections.items():
+            content = str(state.get("draft_sections", {}).get(section_id, ""))
+            provenance_ids = set(
+                state.get("section_provenance", {})
+                .get(section_id, {})
+                .get("evidence_ids", [])
+            )
+            for claim in planned.get("planned_claims", []):
+                if not isinstance(claim, Mapping):
+                    continue
+                claim_ids = set(claim.get("evidence_ids", []) or [])
+                if claim_ids and not claim_ids.intersection(provenance_ids):
+                    append(
+                        {
+                            "target_section": section_id,
+                            "issue_type": "incomplete",
+                            "severity": "major",
+                            "location": str(
+                                claim.get("claim_id", "planned claim")
+                            ),
+                            "description": (
+                                "Narrative plan claim is not represented in "
+                                "the section provenance"
+                            ),
+                            "evidence": "internal report_plan coverage check",
+                            "suggestion": (
+                                "Revise this section within its existing "
+                                "evidence scope"
+                            ),
+                            "requires_new_search": False,
+                            "search_query": "",
+                        }
+                    )
+
+            planned_chart_ids = [
+                str(chart_id)
+                for chart_id in planned.get("figure_ids", [])
+                if chart_id
+                and str(chart_id) in approved_figures
+                and str(
+                    approved_figures[str(chart_id)].get("section_id", "")
+                )
+                == section_id
+            ]
+            assigned_chart_ids = [
+                chart_id
+                for chart_id, figure in approved_figures.items()
+                if str(figure.get("section_id")) == section_id
+            ]
+            for chart_id in dict.fromkeys(
+                planned_chart_ids + assigned_chart_ids
+            ):
+                marker = f"[[chart:{chart_id}]]"
+                if marker not in content:
+                    append(
+                        {
+                            "target_section": section_id,
+                            "issue_type": "incomplete",
+                            "severity": "major",
+                            "location": f"figure:{chart_id}",
+                            "description": (
+                                "Planned approved figure is missing from its "
+                                "assigned section"
+                            ),
+                            "evidence": "internal figure manifest check",
+                            "suggestion": (
+                                "Integrate and explain the approved figure "
+                                "without adding new facts"
+                            ),
+                            "requires_new_search": False,
+                            "search_query": "",
+                        }
+                    )
+                    continue
+                before, after = content.split(marker, 1)
+                context = (before[-240:] + after[:240]).strip()
+                context = re.sub(r"[^\w\u4e00-\u9fff]+", "", context)
+                if len(context) < 30:
+                    append(
+                        {
+                            "target_section": section_id,
+                            "issue_type": "incomplete",
+                            "severity": "major",
+                            "location": f"figure:{chart_id}",
+                            "description": (
+                                "Figure is present but lacks nearby analytical "
+                                "explanation"
+                            ),
+                            "evidence": "internal figure context check",
+                            "suggestion": (
+                                "Explain what the figure contributes using "
+                                "only section-allowed evidence"
+                            ),
+                            "requires_new_search": False,
+                            "search_query": "",
+                        }
+                    )
 
     def _merge_issue_lifecycle(
         self, state: ResearchState, detected_issues: Iterable[Dict[str, Any]]

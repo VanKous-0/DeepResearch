@@ -39,6 +39,13 @@
   min-height: 300px;
 }
 
+.chartImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: contain;
+}
 .chartLoading {
   position: absolute;
   top: 50%;

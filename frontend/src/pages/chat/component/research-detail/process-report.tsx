@@ -3,9 +3,13 @@
  * 未经授权，禁止转售或仿制。
  */
 
-import { useState, useMemo } from 'react'
+import Chart, {
+  type FigureManifestItem,
+  type ReportChart,
+} from '@/components/chart'
 import Markdown from '@/components/markdown'
-import ReactECharts from 'echarts-for-react'
+import ReportContent from '@/components/report-content'
+import { useMemo, useState } from 'react'
 import styles from './process-report.module.scss'
 
 export interface SectionDraft {
@@ -15,14 +19,7 @@ export interface SectionDraft {
   wordCount?: number
 }
 
-export interface ChartData {
-  id: string
-  title: string
-  subtitle?: string
-  type?: string
-  echarts_option?: Record<string, unknown>
-  image_base64?: string
-}
+export type ChartData = ReportChart
 
 export interface KnowledgeGraphData {
   nodes: Array<{ id: string; name: string; type: string }>
@@ -30,35 +27,33 @@ export interface KnowledgeGraphData {
 }
 
 interface ProcessReportProps {
-  content?: string  // 最终报告
-  sections?: SectionDraft[]  // 章节草稿
-  charts?: ChartData[]  // 图表数据
-  knowledgeGraph?: KnowledgeGraphData  // 知识图谱
+  content?: string // 最终报告
+  sections?: SectionDraft[] // 章节草稿
+  charts?: ReportChart[] // 图表数据
+  figureManifest?: FigureManifestItem[] // 经后端批准的正文图表绑定
+  knowledgeGraph?: KnowledgeGraphData // 知识图谱
 }
 
 // 渲染单个图表
-function ChartRenderer({ chart, inline = false }: { chart: ChartData; inline?: boolean }) {
-  if (chart.image_base64) {
+function ChartRenderer({
+  chart,
+  inline = false,
+}: {
+  chart: ChartData
+  inline?: boolean
+}) {
+  if (chart.image_base64 || chart.echarts_option) {
     return (
-      <div className={`${styles.chartCard} ${inline ? styles.inlineChart : ''}`}>
-        <div className={styles.chartTitle}>📊 {chart.title}</div>
-        <img
-          src={`data:image/png;base64,${chart.image_base64}`}
-          alt={chart.title}
-          className={styles.chartImage}
-        />
-      </div>
-    )
-  }
-  if (chart.echarts_option) {
-    return (
-      <div className={`${styles.chartCard} ${inline ? styles.inlineChart : ''}`}>
+      <div
+        className={`${styles.chartCard} ${inline ? styles.inlineChart : ''}`}
+      >
         <div className={styles.chartTitle}>📊 {chart.title}</div>
         <div className={styles.echartsWrapper}>
-          <ReactECharts
-            option={chart.echarts_option}
-            style={{ height: '300px', width: '100%' }}
-            opts={{ renderer: 'canvas' }}
+          <Chart
+            config={chart}
+            width="100%"
+            height={300}
+            showTitle={false}
           />
         </div>
       </div>
@@ -76,12 +71,15 @@ function textSimilarity(text1: string, text2: string): number {
   // 计算共同字符比例
   const chars1 = new Set(s1.split(''))
   const chars2 = new Set(s2.split(''))
-  const common = [...chars1].filter(c => chars2.has(c)).length
+  const common = [...chars1].filter((c) => chars2.has(c)).length
   return common / Math.max(chars1.size, chars2.size)
 }
 
 // 查找最匹配的图表
-function findMatchingChart(altText: string, charts: ChartData[]): ChartData | null {
+function findMatchingChart(
+  altText: string,
+  charts: ChartData[],
+): ChartData | null {
   if (!charts || charts.length === 0) return null
 
   let bestMatch: ChartData | null = null
@@ -105,7 +103,10 @@ type ContentBlock =
   | { type: 'knowledgeGraph'; data: KnowledgeGraphData }
 
 // 查找图表最匹配的章节标题
-function findBestSectionForChart(chartTitle: string, sectionTitles: string[]): number {
+function findBestSectionForChart(
+  chartTitle: string,
+  sectionTitles: string[],
+): number {
   let bestIndex = -1
   let bestScore = 0.2 // 降低相似度阈值，让更多图表能匹配到章节
 
@@ -119,7 +120,10 @@ function findBestSectionForChart(chartTitle: string, sectionTitles: string[]): n
 
   // 如果没有找到好的匹配，尝试关键词匹配
   if (bestIndex === -1) {
-    const chartKeywords = chartTitle.toLowerCase().split(/[,，、\s]+/).filter(k => k.length > 1)
+    const chartKeywords = chartTitle
+      .toLowerCase()
+      .split(/[,，、\s]+/)
+      .filter((k) => k.length > 1)
     for (let i = 0; i < sectionTitles.length; i++) {
       const sectionLower = sectionTitles[i].toLowerCase()
       for (const keyword of chartKeywords) {
@@ -137,7 +141,7 @@ function findBestSectionForChart(chartTitle: string, sectionTitles: string[]): n
 function parseContentWithCharts(
   content: string,
   charts: ChartData[],
-  knowledgeGraph?: KnowledgeGraphData
+  knowledgeGraph?: KnowledgeGraphData,
 ): ContentBlock[] {
   const blocks: ContentBlock[] = []
   const usedCharts = new Set<string>()
@@ -149,7 +153,6 @@ function parseContentWithCharts(
   let lastIndex = 0
   let match
   let graphInserted = false
-  let firstH2Passed = false
 
   while ((match = imageRegex.exec(content)) !== null) {
     const altText = match[1]
@@ -168,13 +171,15 @@ function parseContentWithCharts(
         if (h2Count >= 1) {
           blocks.push({ type: 'knowledgeGraph', data: knowledgeGraph })
           graphInserted = true
-          firstH2Passed = true
         }
       }
     }
 
     // 尝试匹配图表
-    const matchedChart = findMatchingChart(altText, charts.filter(c => !usedCharts.has(c.id)))
+    const matchedChart = findMatchingChart(
+      altText,
+      charts.filter((c) => !usedCharts.has(c.id)),
+    )
     if (matchedChart) {
       blocks.push({ type: 'chart', chart: matchedChart })
       usedCharts.add(matchedChart.id)
@@ -192,7 +197,7 @@ function parseContentWithCharts(
   }
 
   // 第二步：如果有未使用的图表，尝试根据章节标题匹配并插入
-  let unusedCharts = charts.filter(c => !usedCharts.has(c.id))
+  let unusedCharts = charts.filter((c) => !usedCharts.has(c.id))
 
   if (unusedCharts.length > 0) {
     // 提取所有章节标题及其在 blocks 中的位置
@@ -218,7 +223,7 @@ function parseContentWithCharts(
     for (const chart of unusedCharts) {
       const bestSectionIdx = findBestSectionForChart(
         chart.title,
-        sectionPositions.map(s => s.title)
+        sectionPositions.map((s) => s.title),
       )
       if (bestSectionIdx >= 0) {
         chartInsertions.push({
@@ -234,12 +239,20 @@ function parseContentWithCharts(
 
     for (const insertion of chartInsertions) {
       // 在匹配的章节 block 之后插入图表
-      blocks.splice(insertion.afterBlockIndex + 1, 0, { type: 'chart', chart: insertion.chart })
+      blocks.splice(insertion.afterBlockIndex + 1, 0, {
+        type: 'chart',
+        chart: insertion.chart,
+      })
     }
   }
 
   // 第三步：处理知识图谱 - 在执行摘要后或第一个主要章节后插入
-  if (!graphInserted && knowledgeGraph && knowledgeGraph.nodes.length > 0 && blocks.length > 0) {
+  if (
+    !graphInserted &&
+    knowledgeGraph &&
+    knowledgeGraph.nodes.length > 0 &&
+    blocks.length > 0
+  ) {
     let insertAfterIdx = -1
 
     // 优先查找"执行摘要"或"摘要"章节之后
@@ -277,13 +290,16 @@ function parseContentWithCharts(
 
     // 插入知识图谱
     if (insertAfterIdx >= 0) {
-      blocks.splice(insertAfterIdx + 1, 0, { type: 'knowledgeGraph', data: knowledgeGraph })
+      blocks.splice(insertAfterIdx + 1, 0, {
+        type: 'knowledgeGraph',
+        data: knowledgeGraph,
+      })
       graphInserted = true
     }
   }
 
   // 第四步：处理仍未使用的图表 - 均匀分布到各章节中，而不是全部放到末尾
-  unusedCharts = charts.filter(c => !usedCharts.has(c.id))
+  unusedCharts = charts.filter((c) => !usedCharts.has(c.id))
   if (unusedCharts.length > 0) {
     // 找到所有章节标题的位置（markdown blocks 中包含 ## 的）
     const sectionBlockIndices: number[] = []
@@ -295,17 +311,29 @@ function parseContentWithCharts(
 
     if (sectionBlockIndices.length > 0) {
       // 均匀分配图表到各章节
-      const chartsPerSection = Math.ceil(unusedCharts.length / sectionBlockIndices.length)
+      const chartsPerSection = Math.ceil(
+        unusedCharts.length / sectionBlockIndices.length,
+      )
       let chartIdx = 0
 
       // 从后往前插入，避免索引偏移问题
-      for (let i = sectionBlockIndices.length - 1; i >= 0 && chartIdx < unusedCharts.length; i--) {
+      for (
+        let i = sectionBlockIndices.length - 1;
+        i >= 0 && chartIdx < unusedCharts.length;
+        i--
+      ) {
         const insertPos = sectionBlockIndices[i] + 1
-        const chartsToInsert = unusedCharts.slice(chartIdx, Math.min(chartIdx + chartsPerSection, unusedCharts.length))
+        const chartsToInsert = unusedCharts.slice(
+          chartIdx,
+          Math.min(chartIdx + chartsPerSection, unusedCharts.length),
+        )
 
         // 反向插入这批图表
         for (let j = chartsToInsert.length - 1; j >= 0; j--) {
-          blocks.splice(insertPos, 0, { type: 'chart', chart: chartsToInsert[j] })
+          blocks.splice(insertPos, 0, {
+            type: 'chart',
+            chart: chartsToInsert[j],
+          })
         }
         chartIdx += chartsToInsert.length
       }
@@ -314,7 +342,10 @@ function parseContentWithCharts(
       let refIndex = blocks.length
       for (let i = blocks.length - 1; i >= 0; i--) {
         const block = blocks[i]
-        if (block.type === 'markdown' && /^##\s*(参考文献|参考资料|References)/m.test(block.content)) {
+        if (
+          block.type === 'markdown' &&
+          /^##\s*(参考文献|参考资料|References)/m.test(block.content)
+        ) {
           refIndex = i
           break
         }
@@ -336,7 +367,7 @@ function InlineKnowledgeGraph({ data }: { data: KnowledgeGraphData }) {
 
   // 按类型分组节点
   const nodesByType: Record<string, string[]> = {}
-  data.nodes.forEach(node => {
+  data.nodes.forEach((node) => {
     const type = node.type || 'other'
     if (!nodesByType[type]) nodesByType[type] = []
     nodesByType[type].push(node.name)
@@ -358,7 +389,9 @@ function InlineKnowledgeGraph({ data }: { data: KnowledgeGraphData }) {
       <div className={styles.graphContent}>
         {Object.entries(nodesByType).map(([type, names]) => (
           <div key={type} className={styles.graphCategory}>
-            <span className={styles.categoryLabel}>{typeLabels[type] || type}:</span>
+            <span className={styles.categoryLabel}>
+              {typeLabels[type] || type}:
+            </span>
             <span className={styles.categoryItems}>
               {names.slice(0, 8).join('、')}
               {names.length > 8 && ` 等${names.length}项`}
@@ -375,23 +408,38 @@ function InlineKnowledgeGraph({ data }: { data: KnowledgeGraphData }) {
   )
 }
 
-export default function ProcessReport({ content, sections, charts, knowledgeGraph }: ProcessReportProps) {
+export default function ProcessReport({
+  content,
+  sections,
+  charts,
+  figureManifest,
+  knowledgeGraph,
+}: ProcessReportProps) {
   const [activeView, setActiveView] = useState<'sections' | 'final'>('final')
 
   const hasSections = sections && sections.length > 0
   const hasContent = !!content
+  const usesFigureRenderer =
+    figureManifest !== undefined || !!content?.includes('[[chart:')
 
   // 解析内容块（将图表插入到合适位置）
   const contentBlocks = useMemo(() => {
-    if (!content) return []
+    if (!content || usesFigureRenderer) return []
     return parseContentWithCharts(content, charts || [], knowledgeGraph)
-  }, [content, charts, knowledgeGraph])
+  }, [content, charts, knowledgeGraph, usesFigureRenderer])
 
   if (!hasSections && !hasContent) {
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyIcon}>
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <svg
+            viewBox="0 0 24 24"
+            width="48"
+            height="48"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
             <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
@@ -410,7 +458,10 @@ export default function ProcessReport({ content, sections, charts, knowledgeGrap
             onClick={() => setActiveView('sections')}
             disabled={!hasSections}
           >
-            章节草稿 {hasSections && <span className={styles.count}>{sections.length}</span>}
+            章节草稿{' '}
+            {hasSections && (
+              <span className={styles.count}>{sections.length}</span>
+            )}
           </button>
           <button
             className={`${styles.switchBtn} ${activeView === 'final' ? styles.active : ''}`}
@@ -432,29 +483,50 @@ export default function ProcessReport({ content, sections, charts, knowledgeGrap
                   <span className={styles.sectionIndex}>{index + 1}</span>
                   <span className={styles.sectionTitle}>{section.title}</span>
                   {section.wordCount && (
-                    <span className={styles.wordCount}>{section.wordCount} 字</span>
+                    <span className={styles.wordCount}>
+                      {section.wordCount} 字
+                    </span>
                   )}
                 </div>
                 <div className={styles.sectionContent}>
-                  <Markdown value={section.content} />
+                  {figureManifest !== undefined ||
+                  section.content.includes('[[chart:') ? (
+                    <ReportContent
+                      content={section.content}
+                      charts={charts}
+                      figureManifest={figureManifest}
+                    />
+                  ) : (
+                    <Markdown value={section.content} secure />
+                  )}
                 </div>
               </div>
             ))}
           </div>
         ) : hasContent ? (
           <div className={styles.finalReport}>
-            {contentBlocks.map((block, index) => {
-              if (block.type === 'markdown') {
-                return <Markdown key={index} value={block.content} />
-              }
-              if (block.type === 'chart') {
-                return <ChartRenderer key={index} chart={block.chart} inline />
-              }
-              if (block.type === 'knowledgeGraph') {
-                return <InlineKnowledgeGraph key={index} data={block.data} />
-              }
-              return null
-            })}
+            {usesFigureRenderer ? (
+              <ReportContent
+                content={content}
+                charts={charts}
+                figureManifest={figureManifest}
+              />
+            ) : (
+              contentBlocks.map((block, index) => {
+                if (block.type === 'markdown') {
+                  return <Markdown key={index} value={block.content} secure />
+                }
+                if (block.type === 'chart') {
+                  return (
+                    <ChartRenderer key={index} chart={block.chart} inline />
+                  )
+                }
+                if (block.type === 'knowledgeGraph') {
+                  return <InlineKnowledgeGraph key={index} data={block.data} />
+                }
+                return null
+              })
+            )}
           </div>
         ) : (
           <div className={styles.emptyState}>

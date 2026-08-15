@@ -77,14 +77,39 @@ class DataPoint:
 
 @dataclass
 class Chart:
-    """图表配置"""
+    """Checkpoint-safe chart metadata.
+
+    Runtime charts are serialized dictionaries using ``type`` and
+    ``echarts_option``.  The older ``chart_type``/``data``/``code`` fields are
+    retained as constructor aliases because legacy checkpoints or callers may
+    still materialize this dataclass.
+    """
     id: str
     title: str
-    chart_type: Literal["line", "bar", "pie", "scatter", "table", "heatmap"]
-    data: Dict[str, Any]
-    code: str  # 生成图表的Python代码
+    chart_type: Optional[str] = None
+    data: Dict[str, Any] = field(default_factory=dict)
+    code: str = ""  # legacy Python-chart field; DataAnalyst emits ECharts
     image_path: Optional[str] = None
     section_id: Optional[str] = None
+    subtitle: str = ""
+    type: str = ""
+    echarts_option: Dict[str, Any] = field(default_factory=dict)
+    input_data_ids: List[str] = field(default_factory=list)
+    input_evidence_ids: List[str] = field(default_factory=list)
+    related_sections: List[str] = field(default_factory=list)
+    provenance_status: str = "missing"
+    eligible_for_report: bool = False
+
+    def __post_init__(self) -> None:
+        """Synchronize current and legacy aliases without dropping fields."""
+        if not self.type and self.chart_type:
+            self.type = self.chart_type
+        elif self.type and not self.chart_type:
+            self.chart_type = self.type
+        if not self.echarts_option and self.data:
+            self.echarts_option = dict(self.data)
+        elif self.echarts_option and not self.data:
+            self.data = dict(self.echarts_option)
 
 
 @dataclass
@@ -166,6 +191,15 @@ class ResearchState(TypedDict):
     report_components: Dict[str, Any]
     report_transitions: Dict[str, Dict[str, Any]]  # 非证据型相邻章节过渡
     evidence_gaps: List[Dict[str, Any]]
+    # Writer V2 durable publication metadata. Keep these structures compact:
+    # section packets contain runtime evidence views and are intentionally not
+    # checkpointed a second time.
+    report_plan: Dict[str, Any]
+    report_plan_digest: str
+    report_editorial_actions: List[Dict[str, Any]]
+    figure_manifest: List[Dict[str, Any]]
+    report_section_summaries: Dict[str, Any]
+    report_composition_metadata: Dict[str, Any]
 
     # 审核反馈
     critic_feedback: List[Dict[str, Any]]   # 评论家反馈  <-Critic
@@ -234,6 +268,12 @@ def create_initial_state(
         report_components={},
         report_transitions={},
         evidence_gaps=[],
+        report_plan={},
+        report_plan_digest="",
+        report_editorial_actions=[],
+        figure_manifest=[],
+        report_section_summaries={},
+        report_composition_metadata={},
         critic_feedback=[],
         unresolved_issues=0,
         quality_score=0.0,

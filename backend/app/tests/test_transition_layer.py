@@ -164,6 +164,14 @@ class TransitionLayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(positions, sorted(positions))
 
     async def test_c_transition_has_no_factual_authority(self):
+        for unsafe in (
+            "<script>alert(x)</script>",
+            "<a href=javascript:alert(x)>click</a>",
+            "file:///etc/passwd",
+            "随后讨论这一趋势 [[chart:abc]]。",
+        ):
+            self.assertIsNone(LAYER.validate_transition_content(unsafe))
+
         state = self.make_state(3)
         state["references"] = [{"id": "source_keep", "url": "https://real.example"}]
         state["facts"] = [{"id": "fact_keep", "content": "keep"}]

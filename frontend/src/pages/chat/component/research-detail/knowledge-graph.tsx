@@ -34,6 +34,17 @@ interface KnowledgeGraphProps {
   data?: KnowledgeGraphData
 }
 
+interface TooltipParams {
+  dataType?: 'node' | 'edge' | string
+  data: {
+    name?: string
+    nodeType?: string
+    source?: string
+    target?: string
+    relation?: string
+  }
+}
+
 const typeConfig: Record<string, { color: string; label: string }> = {
   core: { color: '#1677ff', label: '核心' },
   tech: { color: '#722ed1', label: '技术' },
@@ -60,7 +71,10 @@ export default function KnowledgeGraph({ data }: KnowledgeGraphProps) {
   const option = {
     tooltip: {
       trigger: 'item',
-      formatter: (params: any) => {
+      renderMode: 'richText',
+      enterable: false,
+      appendToBody: false,
+      formatter: (params: TooltipParams) => {
         if (params.dataType === 'node') {
           const typeLabel = typeConfig[params.data.nodeType]?.label || params.data.nodeType
           return `<strong>${params.data.name}</strong><br/>类型: ${typeLabel}`

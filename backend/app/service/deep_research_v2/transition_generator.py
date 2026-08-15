@@ -41,8 +41,9 @@ async def refresh_transitions(
     state: MutableMapping[str, Any],
     *,
     force_keys: set[str] | None = None,
+    only_keys: set[str] | None = None,
 ) -> set[str]:
-    """Generate only missing, stale or explicitly invalidated transitions."""
+    """Generate stale transitions, optionally only explicit fallback keys."""
     force = force_keys or set()
     transitions = state.setdefault("report_transitions", {})
     prune_non_adjacent_transitions(state)
@@ -53,6 +54,8 @@ async def refresh_transitions(
         from_id = str(from_section.get("id", ""))
         to_id = str(to_section.get("id", ""))
         key = transition_key(from_id, to_id)
+        if only_keys is not None and key not in only_keys:
+            continue
         from_content = str(drafts.get(from_id, ""))
         to_content = str(drafts.get(to_id, ""))
         existing = transitions.get(key)

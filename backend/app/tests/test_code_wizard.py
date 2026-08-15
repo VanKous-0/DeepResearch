@@ -168,6 +168,7 @@ class CodeWizardProcessTests(unittest.IsolatedAsyncioTestCase):
         state["phase"] = STATE.ResearchPhase.ANALYZING.value
         state["data_points"] = [
             {
+                "id": "dp1",
                 "name": "市场规模",
                 "value": 100,
                 "unit": "亿元",
@@ -175,8 +176,11 @@ class CodeWizardProcessTests(unittest.IsolatedAsyncioTestCase):
                 "source": "IDC",
                 "category": "market_size",
                 "confidence": 0.9,
+                "input_evidence_ids": ["f1"],
+                "related_sections": ["s1"],
             },
             {
+                "id": "dp2",
                 "name": "市场规模",
                 "value": 120,
                 "unit": "亿元",
@@ -184,9 +188,12 @@ class CodeWizardProcessTests(unittest.IsolatedAsyncioTestCase):
                 "source": "IDC",
                 "category": "market_size",
                 "confidence": 0.9,
+                "input_evidence_ids": ["f2"],
+                "related_sections": ["s1"],
             },
         ]
         state["time_series"] = [{
+            "id": "ts1",
             "metric": "市场规模",
             "unit": "亿元",
             "source": "IDC",
@@ -194,8 +201,11 @@ class CodeWizardProcessTests(unittest.IsolatedAsyncioTestCase):
                 {"year": 2023, "value": 100},
                 {"year": 2024, "value": 120},
             ],
+            "input_evidence_ids": ["f1", "f2"],
+            "related_sections": ["s1"],
         }]
         state["distributions"] = [{
+            "id": "dist1",
             "name": "市场份额",
             "year": 2024,
             "source": "IDC",
@@ -203,6 +213,8 @@ class CodeWizardProcessTests(unittest.IsolatedAsyncioTestCase):
                 {"category": "A", "value": 60},
                 {"category": "B", "value": 40},
             ],
+            "input_evidence_ids": ["f2"],
+            "related_sections": ["s1"],
         }]
         state["charts"] = [{"id": "data_analyst_chart"}]
         original_charts = copy.deepcopy(state["charts"])
@@ -260,6 +272,12 @@ class CodeWizardProcessTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(execution["output"], "均值: 123.33")
         self.assertEqual(execution["retries"], 1)
         self.assertEqual(execution["charts"], [])
+        self.assertEqual(len(state["derived_artifacts"]), 1)
+        derived = state["derived_artifacts"][0]
+        self.assertEqual(derived["input_evidence_ids"], ["f1", "f2"])
+        self.assertEqual(derived["related_sections"], ["s1"])
+        self.assertEqual(derived["semantic_validation"], "not_performed")
+        self.assertFalse(derived["eligible_for_report"])
 
         prompt_data = captured["user_prompt"].split(
             "## 可用结构化数据（JSON）\n", 1
@@ -288,4 +306,3 @@ class CodeWizardProcessTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

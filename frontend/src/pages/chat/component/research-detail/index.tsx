@@ -3,14 +3,22 @@
  * 未经授权，禁止转售或仿制。
  */
 
-import { FileTextOutlined, ShareAltOutlined, BarChartOutlined, CheckOutlined, LoadingOutlined, FileMarkdownOutlined } from '@ant-design/icons'
-import { useState } from 'react'
+import type { FigureManifestItem, ReportChart } from '@/components/chart'
+import {
+  BarChartOutlined,
+  CheckOutlined,
+  FileMarkdownOutlined,
+  FileTextOutlined,
+  LoadingOutlined,
+  ShareAltOutlined,
+} from '@ant-design/icons'
 import classNames from 'classnames'
-import SearchResults from './search-results'
-import KnowledgeGraph from './knowledge-graph'
-import Visualization from './visualization'
-import ProcessReport, { SectionDraft } from './process-report'
+import { useState } from 'react'
 import styles from './index.module.scss'
+import KnowledgeGraph from './knowledge-graph'
+import ProcessReport, { SectionDraft } from './process-report'
+import SearchResults from './search-results'
+import Visualization from './visualization'
 
 export interface SearchResult {
   id: string
@@ -44,15 +52,6 @@ export interface KnowledgeGraphData {
   }
 }
 
-export interface ChartConfig {
-  id: string
-  title: string
-  subtitle?: string
-  type: 'line' | 'bar' | 'pie' | 'horizontal_bar' | 'radar' | 'sankey' | 'wordcloud' | 'graph'
-  echarts_option?: Record<string, unknown>
-  image_base64?: string  // matplotlib 生成的 base64 图片
-}
-
 export interface ResearchDetailData {
   stepId: string
   stepType: string
@@ -60,14 +59,23 @@ export interface ResearchDetailData {
   subtitle?: string
   searchResults?: SearchResult[]
   knowledgeGraph?: KnowledgeGraphData
-  charts?: ChartConfig[]
-  streamingReport?: string  // 最终报告
-  sections?: SectionDraft[]  // 章节草稿
+  charts?: ReportChart[]
+  figureManifest?: FigureManifestItem[]
+  streamingReport?: string // 最终报告
+  sections?: SectionDraft[] // 章节草稿
 }
 
 export interface ResearchStep {
   id: string
-  type: 'planning' | 'searching' | 'analyzing' | 'generating' | 'writing' | 'reviewing' | 're_researching' | 'revising'
+  type:
+    | 'planning'
+    | 'searching'
+    | 'analyzing'
+    | 'generating'
+    | 'writing'
+    | 'reviewing'
+    | 're_researching'
+    | 'revising'
   title: string
   subtitle: string
   status: 'pending' | 'running' | 'completed'
@@ -94,12 +102,21 @@ const stepLabels: Record<ResearchStep['type'], string> = {
   revising: '内容修订',
 }
 
-export default function ResearchDetail({ data, steps = [], onStepClick, onClose }: ResearchDetailProps) {
+export default function ResearchDetail({
+  data,
+  steps = [],
+  onStepClick,
+  onClose,
+}: ResearchDetailProps) {
   const [activeTab, setActiveTab] = useState<TabKey>('results')
 
-  console.log(`[ResearchDetail] 渲染，data=${data ? 'exists' : 'null'}, steps=${steps.length}`)
+  console.log(
+    `[ResearchDetail] 渲染，data=${data ? 'exists' : 'null'}, steps=${steps.length}`,
+  )
   if (data) {
-    console.log(`[ResearchDetail] data 详情: searchResults=${data.searchResults?.length || 0}, charts=${data.charts?.length || 0}, hasGraph=${!!data.knowledgeGraph}, hasReport=${!!data.streamingReport}`)
+    console.log(
+      `[ResearchDetail] data 详情: searchResults=${data.searchResults?.length || 0}, charts=${data.charts?.length || 0}, hasGraph=${!!data.knowledgeGraph}, hasReport=${!!data.streamingReport}`,
+    )
   }
 
   // 空状态
@@ -118,9 +135,15 @@ export default function ResearchDetail({ data, steps = [], onStepClick, onClose 
   }
 
   // 计算过程报告数量：章节数 + 最终报告(如果有)
-  const reportCount = (data?.sections?.length || 0) + (data?.streamingReport ? 1 : 0)
+  const reportCount =
+    (data?.sections?.length || 0) + (data?.streamingReport ? 1 : 0)
 
-  const tabs: { key: TabKey; label: string; icon: React.ReactNode; count?: number }[] = [
+  const tabs: {
+    key: TabKey
+    label: string
+    icon: React.ReactNode
+    count?: number
+  }[] = [
     {
       key: 'results',
       label: '搜索结果',
@@ -161,7 +184,9 @@ export default function ResearchDetail({ data, steps = [], onStepClick, onClose 
                 [styles.running]: step.status === 'running',
                 [styles.clickable]: step.status === 'completed',
               })}
-              onClick={() => step.status === 'completed' && onStepClick?.(step.id)}
+              onClick={() =>
+                step.status === 'completed' && onStepClick?.(step.id)
+              }
             >
               <div className={styles.stepIcon}>
                 {step.status === 'completed' ? (
@@ -172,7 +197,9 @@ export default function ResearchDetail({ data, steps = [], onStepClick, onClose 
                   <span>{index + 1}</span>
                 )}
               </div>
-              <div className={styles.stepLabel}>{stepLabels[step.type] || step.title}</div>
+              <div className={styles.stepLabel}>
+                {stepLabels[step.type] || step.title}
+              </div>
               {index < steps.length - 1 && <div className={styles.stepLine} />}
             </div>
           ))}
@@ -184,7 +211,9 @@ export default function ResearchDetail({ data, steps = [], onStepClick, onClose 
         {tabs.map((tab) => (
           <button
             key={tab.key}
-            className={classNames(styles.tab, { [styles.active]: activeTab === tab.key })}
+            className={classNames(styles.tab, {
+              [styles.active]: activeTab === tab.key,
+            })}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.icon}
@@ -198,10 +227,22 @@ export default function ResearchDetail({ data, steps = [], onStepClick, onClose 
 
       {/* 内容区 */}
       <div className={styles.content}>
-        {activeTab === 'results' && <SearchResults data={data?.searchResults} />}
-        {activeTab === 'graph' && <KnowledgeGraph data={data?.knowledgeGraph} />}
+        {activeTab === 'results' && (
+          <SearchResults data={data?.searchResults} />
+        )}
+        {activeTab === 'graph' && (
+          <KnowledgeGraph data={data?.knowledgeGraph} />
+        )}
         {activeTab === 'charts' && <Visualization charts={data?.charts} />}
-        {activeTab === 'report' && <ProcessReport content={data?.streamingReport} sections={data?.sections} charts={data?.charts} knowledgeGraph={data?.knowledgeGraph} />}
+        {activeTab === 'report' && (
+          <ProcessReport
+            content={data?.streamingReport}
+            sections={data?.sections}
+            charts={data?.charts}
+            figureManifest={data?.figureManifest}
+            knowledgeGraph={data?.knowledgeGraph}
+          />
+        )}
       </div>
     </div>
   )

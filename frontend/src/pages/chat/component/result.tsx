@@ -7,9 +7,16 @@ import IconImage from '@/assets/chat/image.svg'
 import IconSource from '@/assets/chat/source.svg'
 import IconThink from '@/assets/chat/think.svg'
 import Markdown from '@/components/markdown'
+import { renderSafeCitationLink } from '@/components/markdown/renderer'
+import ReportContent from '@/components/report-content'
 import StockCard from '@/components/stock-card'
 import host from '@/configs/data/host'
-import { CheckOutlined, BulbOutlined, ThunderboltOutlined, EyeOutlined } from '@ant-design/icons'
+import {
+  BulbOutlined,
+  CheckOutlined,
+  EyeOutlined,
+  ThunderboltOutlined,
+} from '@ant-design/icons'
 import classNames from 'classnames'
 import { TokenizerAndRendererExtension } from 'marked'
 import { useMemo } from 'react'
@@ -65,11 +72,21 @@ const 来源 = (props: { item: API.ChatItem }) => {
           <div className={styles['chat-message-result__source']}>
             {source.knowledge?.map((item, index) => {
               // 截断标题，保留合理长度
-              const displayTitle = item.title && item.title !== '来源' && !item.title.startsWith('来源 ')
-                ? (item.title.length > 40 ? item.title.slice(0, 40) + '...' : item.title)
-                : (item.content ? (item.content.slice(0, 40) + '...') : (item.hostname || '知识库来源'))
+              const displayTitle =
+                item.title &&
+                item.title !== '来源' &&
+                !item.title.startsWith('来源 ')
+                  ? item.title.length > 40
+                    ? item.title.slice(0, 40) + '...'
+                    : item.title
+                  : item.content
+                    ? item.content.slice(0, 40) + '...'
+                    : item.hostname || '知识库来源'
               // 确保链接有效
-              const validLink = item.link && item.link.startsWith('http') ? item.link : undefined
+              const validLink =
+                item.link && item.link.startsWith('http')
+                  ? item.link
+                  : undefined
               return (
                 <div
                   key={`knowledge-${index}-${item.id}`}
@@ -81,7 +98,9 @@ const 来源 = (props: { item: API.ChatItem }) => {
                     <div className={styles.id}>[{item.id}]</div>
                     <div className={styles.title}>{displayTitle}</div>
                   </div>
-                  <div className={styles.sourceUrl}>{item.hostname || '知识库'}</div>
+                  <div className={styles.sourceUrl}>
+                    {item.hostname || '知识库'}
+                  </div>
                 </div>
               )
             })}
@@ -104,11 +123,21 @@ const 来源 = (props: { item: API.ChatItem }) => {
                 domainName = item.link || ''
               }
               // 截断标题，保留合理长度
-              const displayTitle = item.title && item.title !== '来源' && !item.title.startsWith('来源 ')
-                ? (item.title.length > 40 ? item.title.slice(0, 40) + '...' : item.title)
-                : (item.content ? (item.content.slice(0, 40) + '...') : (domainName || '网络来源'))
+              const displayTitle =
+                item.title &&
+                item.title !== '来源' &&
+                !item.title.startsWith('来源 ')
+                  ? item.title.length > 40
+                    ? item.title.slice(0, 40) + '...'
+                    : item.title
+                  : item.content
+                    ? item.content.slice(0, 40) + '...'
+                    : domainName || '网络来源'
               // 确保链接有效
-              const validLink = item.link && item.link.startsWith('http') ? item.link : undefined
+              const validLink =
+                item.link && item.link.startsWith('http')
+                  ? item.link
+                  : undefined
               return (
                 <div
                   key={`web-${index}-${item.id}`}
@@ -120,7 +149,9 @@ const 来源 = (props: { item: API.ChatItem }) => {
                     <div className={styles.id}>[{item.id}]</div>
                     <div className={styles.title}>{displayTitle}</div>
                   </div>
-                  <div className={styles.sourceUrl}>{domainName || '未知来源'}</div>
+                  <div className={styles.sourceUrl}>
+                    {domainName || '未知来源'}
+                  </div>
                 </div>
               )
             })}
@@ -262,7 +293,9 @@ const renderObservationContent = (content: string) => {
     }
     if (insightsMatch) {
       return (
-        <div key={i} className={styles['obs-insights-title']}>洞察</div>
+        <div key={i} className={styles['obs-insights-title']}>
+          洞察
+        </div>
       )
     }
     if (insightItemMatch) {
@@ -279,7 +312,10 @@ const renderObservationContent = (content: string) => {
 }
 
 // ReAct 智能推理过程组件
-const ReAct过程 = (props: { item: API.ChatItem; onStepClick?: (stepId: string) => void }) => {
+const ReAct过程 = (props: {
+  item: API.ChatItem
+  onStepClick?: (stepId: string) => void
+}) => {
   const { item, onStepClick } = props
 
   if (!item.reactSteps?.length) return null
@@ -327,7 +363,7 @@ const ReAct过程 = (props: { item: API.ChatItem; onStepClick?: (stepId: string)
             className={classNames(
               styles['react-step'],
               styles[`react-step--${step.type}`],
-              { [styles['react-step--clickable']]: isClickable }
+              { [styles['react-step--clickable']]: isClickable },
             )}
             onClick={() => {
               if (isClickable && onStepClick) {
@@ -337,10 +373,16 @@ const ReAct过程 = (props: { item: API.ChatItem; onStepClick?: (stepId: string)
           >
             <div className={styles['react-step-header']}>
               {step.type !== 'plan' && (
-                <span className={styles['react-step-badge']}>Step {step.step}</span>
+                <span className={styles['react-step-badge']}>
+                  Step {step.step}
+                </span>
               )}
-              <span className={styles['react-step-icon']}>{getStepIcon(step.type)}</span>
-              <span className={styles['react-step-label']}>{getStepLabel(step.type)}</span>
+              <span className={styles['react-step-icon']}>
+                {getStepIcon(step.type)}
+              </span>
+              <span className={styles['react-step-label']}>
+                {getStepLabel(step.type)}
+              </span>
               {step.tool && step.tool !== 'parallel_search' && (
                 <span className={styles['react-step-tool']}>{step.tool}</span>
               )}
@@ -348,24 +390,31 @@ const ReAct过程 = (props: { item: API.ChatItem; onStepClick?: (stepId: string)
                 <span className={styles['react-step-tool']}>并行搜索</span>
               )}
               {isClickable && (
-                <span className={styles['react-step-detail-hint']}>点击查看详情 →</span>
+                <span className={styles['react-step-detail-hint']}>
+                  点击查看详情 →
+                </span>
               )}
             </div>
             <div className={styles['react-step-content']}>
-              {step.content != null && (
-                typeof step.content === 'string' && step.content
-                  ? (step.type === 'plan'
-                      ? <Markdown className={styles['react-step-markdown']} value={step.content} />
-                      : step.type === 'observation'
-                        ? renderObservationContent(step.content)
-                        : step.content.split('\n').map((line, i) => (
-                            <div key={i}>{line}</div>
-                          ))
-                    )
-                  : typeof step.content === 'object'
-                    ? <pre>{JSON.stringify(step.content, null, 2)}</pre>
-                    : <div>{String(step.content)}</div>
-              )}
+              {step.content != null &&
+                (typeof step.content === 'string' && step.content ? (
+                  step.type === 'plan' ? (
+                    <Markdown
+                      className={styles['react-step-markdown']}
+                      value={step.content}
+                    />
+                  ) : step.type === 'observation' ? (
+                    renderObservationContent(step.content)
+                  ) : (
+                    step.content
+                      .split('\n')
+                      .map((line, i) => <div key={i}>{line}</div>)
+                  )
+                ) : typeof step.content === 'object' ? (
+                  <pre>{JSON.stringify(step.content, null, 2)}</pre>
+                ) : (
+                  <div>{String(step.content)}</div>
+                ))}
               {step.params && step.tool !== 'parallel_search' && (
                 <pre className={styles['react-step-params']}>
                   {JSON.stringify(step.params, null, 2)}
@@ -432,7 +481,8 @@ export function Result(props: {
           const index = this.parser.parseInline(token.index)
           const id = Number(index) + 1
           const target = item.reference?.find((item) => item.id === id)
-          return `<a class="refrence-token" href="${target?.link || 'javascript: void 0'}" target="${target?.link ? '_blank' : '_self'}">[${Number(index) + 1}]</a>`
+          const label = `[${Number(index) + 1}]`
+          return renderSafeCitationLink(label, target?.link)
         },
       },
     ],
@@ -443,10 +493,14 @@ export function Result(props: {
     <div className={styles['chat-message-result']}>
       <Section title="智能回答" icon={IconThink} defaultOpen>
         {/* ReAct 智能推理过程 */}
-        {item.reactSteps?.length ? <ReAct过程 item={item} onStepClick={onStepClick} /> : null}
+        {item.reactSteps?.length ? (
+          <ReAct过程 item={item} onStepClick={onStepClick} />
+        ) : null}
 
         {/* 传统思考过程 */}
-        {item.thinks && !item.reactSteps?.length ? <思考过程 item={item} /> : null}
+        {item.thinks && !item.reactSteps?.length ? (
+          <思考过程 item={item} />
+        ) : null}
 
         {/* 数据洞察 */}
         {item.insights?.length ? <数据洞察 item={item} /> : null}
@@ -465,9 +519,11 @@ export function Result(props: {
           />
         ) : null}
 
-        <Markdown
-          className={styles['chat-message-result__md']}
-          value={item.content}
+        <ReportContent
+          content={item.content}
+          charts={item.charts}
+          figureManifest={item.figureManifest}
+          markdownClassName={styles['chat-message-result__md']}
           extensions={extensions}
         />
       </Section>

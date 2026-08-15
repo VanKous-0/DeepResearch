@@ -59,6 +59,7 @@ def load_modules():
     loaded = {}
     for module_name, filename in [
         ("service.deep_research_v2.state", "state.py"),
+        ("service.deep_research_v2.presentation", "presentation.py"),
         ("service.deep_research_v2.graph", "graph.py"),
     ]:
         spec = importlib.util.spec_from_file_location(module_name, ROOT / filename)
@@ -66,10 +67,15 @@ def load_modules():
         sys.modules[module_name] = module
         spec.loader.exec_module(module)
         loaded[filename] = module
-    return loaded["graph.py"], loaded["state.py"], cancellation
+    return (
+        loaded["graph.py"],
+        loaded["state.py"],
+        loaded["presentation.py"],
+        cancellation,
+    )
 
 
-GRAPH, STATE, ROUTER = load_modules()
+GRAPH, STATE, PRESENTATION, ROUTER = load_modules()
 
 
 class FakeAgent:
@@ -136,6 +142,41 @@ class DeepResearchGraphTests(unittest.IsolatedAsyncioTestCase):
         ).values
         self.assertTrue(state["search_web"])
         self.assertFalse(state["search_local"])
+
+    def test_completion_event_adds_figure_manifest_without_changing_chart_field(self):
+        state = STATE.create_initial_state("query", "report-event")
+        state["charts"] = [{"id": "chart_1", "echarts_option": {}}]
+        state["figure_manifest"] = [{
+            "figure_id": "figure_1",
+            "chart_id": "chart_1",
+            "section_id": "sec_1",
+        }]
+
+        event = GRAPH.DeepResearchGraph._research_complete_event(
+            state,
+            "report-event",
+        )
+
+        self.assertEqual(event["type"], "research_complete")
+        self.assertIs(event["charts"], state["charts"])
+        self.assertIs(event["figure_manifest"], state["figure_manifest"])
+
+    def test_legacy_checkpoint_preserves_missing_manifest_version_signal(self):
+        legacy = STATE.create_initial_state("query", "legacy-report")
+        legacy.pop("figure_manifest")
+
+        event = GRAPH.DeepResearchGraph._research_complete_event(
+            legacy, "legacy-report"
+        )
+        dto = PRESENTATION.research_state_to_dto(legacy)
+
+        self.assertNotIn("figure_manifest", event)
+        self.assertNotIn("figure_manifest", dto)
+
+        current = STATE.create_initial_state("query", "current-report")
+        self.assertEqual(
+            PRESENTATION.research_state_to_dto(current)["figure_manifest"], []
+        )
 
     async def test_revise_route_returns_to_review(self):
         graph, calls = make_graph(["revise", "complete"])
@@ -299,4 +340,3 @@ class DeepResearchGraphTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

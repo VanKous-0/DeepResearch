@@ -69,7 +69,7 @@ def research_state_to_dto(
     """Build UI data without persisting a second presentation snapshot."""
 
     metadata = metadata or {}
-    return {
+    dto = {
         **metadata,
         "thread_id": state.get("session_id"),
         "session_id": state.get("session_id"),
@@ -94,4 +94,9 @@ def research_state_to_dto(
         "research_steps": _research_steps(state),
         "search_results": _search_results(state),
     }
-
+    # Field presence is the compatibility/version signal. Old checkpoints did
+    # not have a manifest and must retain the legacy report renderer; a Writer
+    # V2 checkpoint deliberately exposes the key even when the list is empty.
+    if "figure_manifest" in state:
+        dto["figure_manifest"] = state.get("figure_manifest", [])
+    return dto

@@ -6,6 +6,8 @@ import hashlib
 import re
 from typing import Any, Dict, List, Mapping, MutableMapping, Tuple
 
+from .content_safety import sanitize_model_markdown
+
 
 MAX_TRANSITION_CHARS = 500
 PREVIOUS_SECTION_TAIL_CHARS = 800
@@ -18,6 +20,7 @@ _CITATION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _STRUCTURAL_PATTERN = re.compile(r"(?m)^\s*(?:#{1,6}\s|[-*+]\s|\|)")
+_CUSTOM_MARKER_PATTERN = re.compile(r"\[\[[^\]\n]*(?:\]\]|$)")
 _SENTENCE_END_PATTERN = re.compile(r"[。！？!?]+")
 
 
@@ -84,10 +87,14 @@ def validate_transition_content(content: Any) -> str | None:
     value = content.strip()
     if not value or len(value) > MAX_TRANSITION_CHARS:
         return None
+    safety = sanitize_model_markdown(value)
     if (
-        _URL_PATTERN.search(value)
+        not safety["valid"]
+        or safety["content"] != value
+        or _URL_PATTERN.search(value)
         or _DIGIT_PATTERN.search(value)
         or _CITATION_PATTERN.search(value)
+        or _CUSTOM_MARKER_PATTERN.search(value)
         or _STRUCTURAL_PATTERN.search(value)
     ):
         return None

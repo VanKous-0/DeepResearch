@@ -405,11 +405,19 @@ class CodeWizard(BaseAgent):
                 for field in ("data_points", "time_series", "distributions")
                 for item in analysis_input[field]
             ]
-            input_evidence_ids = [
-                str(item.get("id"))
+            # A derived artifact is not a new external source. Prefer the
+            # canonical evidence lineage carried by structured inputs over
+            # their transient dp_/ts_/dist_ identifiers so CitationResolver
+            # can always walk back to a real source.
+            input_evidence_ids = list(dict.fromkeys(
+                str(parent_id)
                 for item in input_records
-                if item.get("id")
-            ]
+                for parent_id in (
+                    item.get("input_evidence_ids")
+                    or ([item.get("id")] if item.get("id") else [])
+                )
+                if parent_id
+            ))
             related_sections = list(dict.fromkeys(
                 section_id
                 for item in input_records
@@ -426,7 +434,12 @@ class CodeWizard(BaseAgent):
                     "code": execution_result.get("final_code", result["code"]),
                 },
                 "execution_success": True,
-                "semantic_validation": "unreviewed",
+                # Successful sandbox execution proves reproducibility, not
+                # semantic correctness or external truth. Keep the artifact
+                # unavailable to Writer until a separate semantic validator
+                # explicitly promotes it; its canonical lineage is retained
+                # so that promotion can remain citation-safe.
+                "semantic_validation": "not_performed",
                 "eligible_for_report": False,
                 "related_sections": related_sections,
                 "created_at": datetime.now().isoformat(),
@@ -886,4 +899,3 @@ class CodeWizard(BaseAgent):
                 return False
 
         return True
-

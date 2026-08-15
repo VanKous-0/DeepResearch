@@ -3,28 +3,21 @@
  * 未经授权，禁止转售或仿制。
  */
 
+import Chart, { type ReportChart } from '@/components/chart'
 import { BarChartOutlined, PictureOutlined } from '@ant-design/icons'
-import ReactECharts from 'echarts-for-react'
 import styles from './visualization.module.scss'
 
-interface ChartConfig {
-  id: string
-  title: string
-  subtitle?: string
-  type: 'line' | 'bar' | 'pie' | 'horizontal_bar' | 'radar' | 'sankey' | 'wordcloud' | 'graph'
-  echarts_option?: Record<string, unknown>
-  image_base64?: string  // 支持 matplotlib 生成的图片
-}
-
 interface VisualizationProps {
-  charts?: ChartConfig[]
+  charts?: ReportChart[]
 }
 
 export default function Visualization({ charts }: VisualizationProps) {
   console.log(`[Visualization] 渲染，charts 数量: ${charts?.length || 0}`)
   if (charts?.length) {
     charts.forEach((c, i) => {
-      console.log(`[Visualization] 图表 ${i+1}: id=${c.id}, title=${c.title}, type=${c.type}, has_echarts=${!!c.echarts_option}, has_image=${!!c.image_base64}`)
+      console.log(
+        `[Visualization] 图表 ${i + 1}: id=${c.id}, title=${c.title}, type=${c.type}, has_echarts=${!!c.echarts_option}, has_image=${!!c.image_base64}`,
+      )
     })
   }
 
@@ -44,7 +37,9 @@ export default function Visualization({ charts }: VisualizationProps) {
         <div key={chart.id} className={styles.card}>
           <div className={styles.cardHeader}>
             <h3 className={styles.cardTitle}>{chart.title}</h3>
-            {chart.subtitle && <p className={styles.cardSubtitle}>{chart.subtitle}</p>}
+            {chart.subtitle && (
+              <p className={styles.cardSubtitle}>{chart.subtitle}</p>
+            )}
           </div>
           <div className={styles.chartContainer}>
             {chart.image_base64 ? (
@@ -57,11 +52,11 @@ export default function Visualization({ charts }: VisualizationProps) {
                 />
               </div>
             ) : chart.echarts_option ? (
-              // 渲染 ECharts 图表
-              <ReactECharts
-                option={chart.echarts_option}
-                style={{ height: '100%', width: '100%' }}
-                opts={{ renderer: 'canvas' }}
+              <Chart
+                config={chart}
+                width="100%"
+                height="100%"
+                showTitle={false}
               />
             ) : (
               // 无数据占位
