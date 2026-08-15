@@ -64,7 +64,7 @@ docker compose ps
 - Redis: `localhost:6379`
 - Milvus: `localhost:19530`
 - Elasticsearch: `localhost:1200`
-- MinIO Console: `localhost:9001` (admin/minioadmin)
+- MinIO Console: `localhost:19001` (admin/minioadmin)
 
 ### 3. 配置环境变量
 

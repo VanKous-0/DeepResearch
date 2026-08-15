@@ -378,6 +378,15 @@ class PipelineDeterminismTests(unittest.IsolatedAsyncioTestCase):
         state = self.make_state([section("s3", "第三章")])
         state["phase"] = STATE.ResearchPhase.RE_RESEARCHING.value
         state["iteration"] = 2
+        state["hypotheses"] = [
+            {
+                "id": "h_1",
+                "content": "新增事实支持假设",
+                "status": "unverified",
+                "evidence_for": ["legacy summary retained for display only"],
+                "evidence_against": [],
+            }
+        ]
         state["pending_search_requests"] = [
             {
                 "query": "target query",
@@ -398,10 +407,13 @@ class PipelineDeterminismTests(unittest.IsolatedAsyncioTestCase):
                     "url": "https://real.example/new",
                     "site_name": "Official",
                     "title": "Real source",
+                    "date": "2026-08-01",
+                    "author": "Official Author",
+                    "doi": "10.1234/example.7",
                 }
             ]
 
-        async def fake_analysis(_topic, _query, _results):
+        async def fake_analysis(_topic, _query, _results, _hypotheses=None):
             return {
                 "extracted_facts": [
                     {
@@ -409,7 +421,19 @@ class PipelineDeterminismTests(unittest.IsolatedAsyncioTestCase):
                         "source_result_index": 1,
                         "source_url": "https://evil.example/invented",
                         "source_name": "Invented",
-                        "credibility_score": 0.9,
+                        "source_type": "official",
+                        "credibility_score": 0.01,
+                        "credibility_features": {
+                            "is_primary_source": True,
+                            "claim_is_directly_attributed": True,
+                        },
+                        "related_hypothesis": "h_1",
+                        "evidence_assessment": {
+                            "stance": "supports",
+                            "strength": "MODERATE",
+                            "evidence_span": "新增事实",
+                            "reason": "直接关联但只覆盖假设的一部分",
+                        },
                     }
                 ]
             }
@@ -423,6 +447,25 @@ class PipelineDeterminismTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(added["trigger_issue_ids"], ["issue_gap"])
         self.assertEqual(added["related_sections"], ["s3"])
         self.assertEqual(state["new_evidence_ids"], [added["id"]])
+        self.assertNotEqual(added["credibility_score"], 0.01)
+        self.assertIn("credibility_features", added)
+        self.assertIn("canonical_source_id", added["metadata"])
+        self.assertTrue(added["credibility_features"]["has_publication_date"])
+        self.assertTrue(added["credibility_features"]["has_author_metadata"])
+        self.assertTrue(added["credibility_features"]["has_doi"])
+        self.assertEqual(added["metadata"]["date"], "2026-08-01")
+        self.assertEqual(added["metadata"]["author"], "Official Author")
+        self.assertEqual(added["metadata"]["doi"], "10.1234/example.7")
+        self.assertEqual(added["related_hypothesis"], "h_1")
+        self.assertEqual(added["hypothesis_stance"], "supports")
+        self.assertEqual(added["evidence_strength"], "MODERATE")
+        self.assertEqual(added["evidence_span"], "新增事实")
+        self.assertEqual(state["hypotheses"][0]["supporting_fact_ids"], [added["id"]])
+        self.assertEqual(state["hypotheses"][0]["status"], "unverified")
+        self.assertEqual(
+            state["hypotheses"][0]["evidence_for"],
+            ["legacy summary retained for display only"],
+        )
 
     def test_dead_final_check_is_removed(self):
         self.assertFalse(hasattr(CRITIC.CriticMaster, "final_check"))

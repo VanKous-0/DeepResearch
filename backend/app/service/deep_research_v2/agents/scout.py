@@ -16,6 +16,13 @@ from typing import Dict, Any, List, Optional
 from datetime import datetime
 
 from .base import BaseAgent
+from ..evidence import (
+    aggregate_all_hypotheses,
+    build_credibility_features,
+    canonical_source_id,
+    normalize_llm_fact,
+    score_credibility,
+)
 from ..state import ResearchState, ResearchPhase
 
 # 网页文本提取库（可选依赖）
@@ -84,21 +91,26 @@ class DeepScout(BaseAgent):
             "content": "提取的事实陈述（要具体、可验证）",
             "used_candidate_id": "必须来自搜索结果中的 Candidate ID",
             "source_type": "official/academic/news/report/self_media",
-            "credibility_score": 0.0-1.0,
+            "credibility_features": {{
+                "is_primary_source": true或false,
+                "contains_original_data": true或false,
+                "has_clear_methodology": true或false,
+                "is_opinion_or_commentary": true或false,
+                "claim_is_directly_attributed": true或false,
+                "evidence_spans": {{"feature_name": "支持该特征判断的原文片段"}}
+            }},
             "data_points": [
                 {{"name": "指标名", "value": "数值", "unit": "单位", "year": 2024}}
             ],
             "needs_verification": true或false,
             "importance": "high/medium/low",
             "related_hypothesis": "h_1或h_2或null",
-            "hypothesis_support": "supports/refutes/neutral"
-        }}
-    ],
-    "hypothesis_evidence": [
-        {{
-            "hypothesis_id": "h_1",
-            "evidence_type": "supports/refutes/inconclusive",
-            "evidence_summary": "证据摘要"
+            "evidence_assessment": {{
+                "stance": "supports/refutes/neutral",
+                "strength": "NONE/WEAK/MODERATE/STRONG",
+                "evidence_span": "直接用于判断的原文片段",
+                "reason": "为何该片段以该力度支持或反驳指定假设"
+            }}
         }}
     ],
     "entities_discovered": [
@@ -112,13 +124,23 @@ class DeepScout(BaseAgent):
 }}
 ```
 
-## 评分标准
-- 官方来源（政府、央企）: 0.9-1.0
-- 学术来源（论文、研究机构）: 0.8-0.95
-- 权威媒体（央媒、财经媒体）: 0.7-0.85
-- 行业报告（券商、咨询）: 0.7-0.9
-- 一般新闻: 0.5-0.7
-- 自媒体: 0.2-0.5
+## Evidence strength rubric（只判断证明力）
+- STRONG：直接测量、观察、实验、统计或明确报告假设的核心 claim，几乎不需要额外关键推理。
+- MODERATE：明显相关并有实质支持/反驳，但需要一层合理推理、只覆盖部分 claim，或有明显范围限制。
+- WEAK：只有方向性关联，属于间接证据、背景、上游条件或弱相关信号，不能独立形成有力结论。
+- NONE：不能实质支持或反驳。neutral 必须搭配 NONE。
+
+评估 strength 时必须忽略来源可信度。请回答“假设这条信息是真的，它对该 Hypothesis 的证明/反驳力度有多强？”。
+权威来源中的泛泛表态可以 credibility 高但 strength 弱；来源权威不得自动提高 strength。
+
+## Credibility feature rubric（只判断信息本身是否可信）
+只提取需要语义理解的 feature，不要输出 credibility_score：
+- is_primary_source：是否为该事实的原始发布/责任主体；
+- contains_original_data：是否包含原创测量、统计或实验数据；
+- has_clear_methodology：是否清楚说明数据口径或方法；
+- is_opinion_or_commentary：是否主要是观点或评论；
+- claim_is_directly_attributed：事实是否明确归属于可识别主体。
+URL、日期、作者、DOI 等由程序提取，不要猜测。Python 将根据固定权重计算最终 credibility_score。
 
 请开始分析："""
 
@@ -189,6 +211,104 @@ URL: {url}
             except Exception as e:
                 self.logger.warning(f"Failed to initialize Milvus service: {e}")
 
+    def _build_fact_entry(
+        self,
+        raw_fact: Dict[str, Any],
+        candidate: Dict[str, Any],
+        source_url: str,
+        source_name: str,
+        related_sections: List[str],
+        hypothesis_ids: set[str],
+        *,
+        metadata: Optional[Dict[str, Any]] = None,
+        extra: Optional[Dict[str, Any]] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Create one canonical Fact from validated structured LLM output."""
+
+        normalized = normalize_llm_fact(raw_fact)
+        if normalized is None:
+            self.logger.warning("Ignoring malformed structured fact output")
+            return None
+
+        source_kind = str(candidate.get("source_kind", "web"))
+        source_type = (
+            "report"
+            if source_kind == "local"
+            else str(normalized.get("source_type", "news")).lower()
+        )
+        credibility_features = build_credibility_features(
+            normalized.get("credibility_features", {}),
+            candidate,
+            source_url,
+            source_type,
+        )
+
+        related_hypothesis = normalized.get("related_hypothesis")
+        if related_hypothesis not in hypothesis_ids:
+            related_hypothesis = None
+        assessment = normalized.get("evidence_assessment", {})
+        stance = str(assessment.get("stance", "neutral"))
+        strength = str(assessment.get("strength", "NONE"))
+        if related_hypothesis is None:
+            stance = "neutral"
+            strength = "NONE"
+
+        fact_id = f"fact_{uuid.uuid4().hex[:8]}"
+        fact_metadata = dict(metadata or {})
+        for key in (
+            "candidate_id",
+            "date",
+            "publication_date",
+            "published_at",
+            "author",
+            "authors",
+            "byline",
+            "doi",
+            "identifier",
+        ):
+            value = candidate.get(key)
+            if value not in (None, "", []):
+                fact_metadata.setdefault(key, value)
+
+        source_seed = {
+            "id": fact_id,
+            "source_url": source_url,
+            "metadata": fact_metadata,
+        }
+        fact_metadata["canonical_source_id"] = canonical_source_id(
+            source_seed, candidate
+        )
+        fact_entry = {
+            "id": fact_id,
+            "content": normalized["content"],
+            "source_url": source_url,
+            "source_name": source_name,
+            "source_kind": source_kind,
+            "source_type": source_type,
+            "credibility_features": credibility_features,
+            "credibility_score": score_credibility(credibility_features),
+            "extracted_at": datetime.now().isoformat(),
+            "related_sections": list(related_sections),
+            "verified": False,
+            "related_hypothesis": related_hypothesis,
+            "hypothesis_stance": stance,
+            # Compatibility for existing readers; not a second truth source.
+            "hypothesis_support": stance,
+            "evidence_strength": strength,
+            "evidence_span": str(assessment.get("evidence_span", "")),
+            "evidence_reason": str(assessment.get("reason", "")),
+            "metadata": fact_metadata,
+        }
+        if extra:
+            fact_entry.update(extra)
+        return fact_entry
+
+    @staticmethod
+    def _refresh_hypotheses(state: ResearchState) -> None:
+        state["hypotheses"] = aggregate_all_hypotheses(
+            state.get("hypotheses", []), state.get("facts", [])
+        )
+
     async def process(self, state: ResearchState) -> ResearchState:
         """处理入口"""
         # 处理补充搜索阶段（审核后回退）
@@ -219,6 +339,7 @@ URL: {url}
 
         if not pending_sections:
             self.logger.info("No pending sections to research")
+            self._refresh_hypotheses(state)
             return state
 
         # 构建搜索模式描述
@@ -252,6 +373,7 @@ URL: {url}
             tasks.append(self._research_section(state, section))
 
         await asyncio.gather(*tasks)
+        self._refresh_hypotheses(state)
 
         # 发送 research_step 完成事件
         self.add_message(state, "research_step", {
@@ -287,6 +409,7 @@ URL: {url}
         if not pending_requests:
             self.logger.info("No pending search queries for supplementary research")
             state["phase"] = ResearchPhase.WRITING.value
+            self._refresh_hypotheses(state)
             return state
 
         self.logger.info(f"Starting supplementary research with {len(pending_requests)} queries")
@@ -329,7 +452,8 @@ URL: {url}
                 analysis = await self._analyze_supplementary_results(
                     state["query"],
                     query,
-                    results
+                    results,
+                    state.get("hypotheses", []),
                 )
 
                 if analysis:
@@ -345,41 +469,42 @@ URL: {url}
                         if not source_url:
                             continue
 
-                        if not self._is_duplicate_fact(content, source_url):
-                            fact_id = f"fact_{uuid.uuid4().hex[:8]}"
-                            source_kind = candidate.get("source_kind", "web")
-                            metadata = {
-                                "origin": "supplementary_research",
-                                "iteration": state.get("iteration", 0),
-                                "trigger_issue_ids": trigger_issue_ids,
-                                "search_query": query,
-                            }
-                            if source_kind == "local":
-                                metadata.update(self._local_candidate_metadata(candidate))
-                            fact_entry = {
-                                "id": fact_id,
-                                "content": content,
-                                "source_url": source_url,
-                                "source_name": canonical_name,
-                                "source_kind": source_kind,
-                                "source_type": (
-                                    "report" if source_kind == "local"
-                                    else fact.get("source_type", "news")
-                                ),
-                                "credibility_score": fact.get("credibility_score", 0.5),
+                        if self._is_duplicate_fact(content, source_url):
+                            continue
+                        source_kind = str(candidate.get("source_kind", "web"))
+                        metadata = {
+                            "origin": "supplementary_research",
+                            "iteration": state.get("iteration", 0),
+                            "trigger_issue_ids": trigger_issue_ids,
+                            "search_query": query,
+                        }
+                        if source_kind == "local":
+                            metadata.update(self._local_candidate_metadata(candidate))
+                        related_sections = (
+                            [] if target_section in {"global", "全局"}
+                            else [target_section]
+                        )
+                        fact_entry = self._build_fact_entry(
+                            fact,
+                            candidate,
+                            source_url,
+                            canonical_name,
+                            related_sections,
+                            {str(h.get("id")) for h in state.get("hypotheses", [])},
+                            metadata=metadata,
+                            extra={
                                 "is_supplementary": True,
-                                "related_sections": (
-                                    [] if target_section in {"global", "全局"}
-                                    else [target_section]
-                                ),
                                 "origin": "supplementary_research",
                                 "iteration": state.get("iteration", 0),
                                 "trigger_issue_ids": trigger_issue_ids,
-                                "metadata": metadata,
-                            }
-                            state["facts"].append(fact_entry)
-                            state["new_evidence_ids"].append(fact_id)
+                            },
+                        )
+                        if fact_entry is None:
+                            continue
+                        state["facts"].append(fact_entry)
+                        state["new_evidence_ids"].append(fact_entry["id"])
 
+        self._refresh_hypotheses(state)
         # 清空待搜索列表
         state["pending_search_queries"] = []
         state["pending_search_requests"] = []
@@ -502,12 +627,19 @@ URL: {url}
         self,
         original_query: str,
         search_query: str,
-        results: List[Dict]
+        results: List[Dict],
+        hypotheses: Optional[List[Dict]] = None,
     ) -> Optional[Dict]:
         """分析补充搜索结果"""
         results_text = []
         for r in results[:8]:
             results_text.append(self._format_candidate_for_analysis(r))
+
+        hypotheses_text = "无特定假设"
+        if hypotheses:
+            hypotheses_text = "\n".join(
+                f"- [{h.get('id')}] {h.get('content')}" for h in hypotheses
+            )
 
         prompt = f"""你是一位专业的研究分析师，正在补充搜索以解决审核发现的信息缺失问题。
 
@@ -516,6 +648,9 @@ URL: {url}
 
 ## 补充搜索关键词
 {search_query}
+
+## 研究假设
+{hypotheses_text}
 
 ## 搜索结果
 {chr(10).join(results_text)}
@@ -531,7 +666,21 @@ URL: {url}
             "content": "提取的事实陈述",
             "used_candidate_id": "必须来自搜索结果中的 Candidate ID",
             "source_type": "official/academic/news/report",
-            "credibility_score": 0.0-1.0,
+            "credibility_features": {{
+                "is_primary_source": true或false,
+                "contains_original_data": true或false,
+                "has_clear_methodology": true或false,
+                "is_opinion_or_commentary": true或false,
+                "claim_is_directly_attributed": true或false,
+                "evidence_spans": {{"feature_name": "原文片段"}}
+            }},
+            "related_hypothesis": "h_1或null",
+            "evidence_assessment": {{
+                "stance": "supports/refutes/neutral",
+                "strength": "NONE/WEAK/MODERATE/STRONG",
+                "evidence_span": "直接用于判断的原文片段",
+                "reason": "力度判断原因"
+            }},
             "data_points": [
                 {{"name": "指标名", "value": "数值", "unit": "单位"}}
             ]
@@ -539,7 +688,14 @@ URL: {url}
     ],
     "key_findings": "本次补充搜索的关键发现"
 }}
-```"""
+```
+
+Strength rubric：STRONG=直接测量/观察/统计核心 claim，几乎无需额外关键推理；
+MODERATE=实质相关但需一层推理、只覆盖部分或有范围限制；
+WEAK=间接、背景、上游条件或弱信号；NONE=不能实质支持或反驳，neutral 必须为 NONE。
+评估 strength 时忽略 source credibility，只回答“假设信息为真，其证明力多强”。
+credibility_features 只做语义判断，不输出分数；URL、日期、作者、DOI 由 Python 提取，
+最终 credibility_score 由固定规则计算。"""
 
         response = await self.call_llm(
             system_prompt="你是专业的信息提取专家，擅长从搜索结果中提取结构化信息。",
@@ -705,6 +861,7 @@ URL: {url}
             added_facts = 0
             duplicate_facts = 0
             section_evidence_ids = []
+            hypothesis_updates = 0
             for fact in analysis.get("extracted_facts", []):
                 content = fact.get("content", "")
                 candidate = self._candidate_from_results(fact, all_results)
@@ -721,24 +878,28 @@ URL: {url}
                     duplicate_facts += 1
                     continue
 
-                fact_id = f"fact_{uuid.uuid4().hex[:8]}"
-                fact_entry = {
-                    "id": fact_id,
-                    "content": content,
-                    "source_url": source_url,
-                    "source_name": canonical_name,
-                    "source_type": fact.get("source_type", "news"),
-                    "credibility_score": fact.get("credibility_score", 0.5),
-                    "extracted_at": datetime.now().isoformat(),
-                    "related_sections": [section_id],
-                    "verified": False,
-                    "related_hypothesis": fact.get("related_hypothesis"),
-                    "hypothesis_support": fact.get("hypothesis_support"),
-                    "metadata": {}
-                }
+                source_kind = str(candidate.get("source_kind", "web"))
+                metadata = (
+                    self._local_candidate_metadata(candidate)
+                    if source_kind == "local" else {}
+                )
+                fact_entry = self._build_fact_entry(
+                    fact,
+                    candidate,
+                    source_url,
+                    canonical_name,
+                    [section_id],
+                    {str(h.get("id")) for h in state.get("hypotheses", [])},
+                    metadata=metadata,
+                )
+                if fact_entry is None:
+                    continue
+                fact_id = fact_entry["id"]
                 state["facts"].append(fact_entry)
                 section_evidence_ids.append(fact_id)
                 added_facts += 1
+                if fact_entry.get("related_hypothesis"):
+                    hypothesis_updates += 1
 
                 # 提取数据点
                 for dp in fact.get("data_points", []):
@@ -750,7 +911,7 @@ URL: {url}
                         "year": dp.get("year"),
                         "source": canonical_name,
                         "source_url": source_url,
-                        "confidence": fact.get("credibility_score", 0.5),
+                        "confidence": fact_entry["credibility_score"],
                         "related_sections": [section_id],
                         "input_evidence_ids": [fact_id],
                         "origin": "research",
@@ -775,11 +936,6 @@ URL: {url}
                     },
                     "isIncremental": True
                 })
-
-            # 更新假设状态
-            hypothesis_evidence = analysis.get("hypothesis_evidence", [])
-            if hypothesis_evidence:
-                self._update_hypothesis_status(state, hypothesis_evidence)
 
             # 添加洞察
             for insight in analysis.get("key_insights", []):
@@ -822,7 +978,7 @@ URL: {url}
                 "data_points_count": len(extracted_data_points),
                 "insights": analysis.get("key_insights", [])[:3],
                 "source_quality": analysis.get("source_quality_assessment", ""),
-                "hypothesis_updates": len(hypothesis_evidence),
+                "hypothesis_updates": hypothesis_updates,
                 # 新增: 原始搜索结果 (供前端详情面板展示)
                 "search_results": [
                     {
@@ -968,41 +1124,30 @@ URL: {url}
                 if not source_url:
                     continue
 
-                if not self._is_duplicate_fact(content, source_url):
-                    source_kind = candidate.get("source_kind", "web")
-                    metadata = (
-                        self._local_candidate_metadata(candidate)
-                        if source_kind == "local" else {}
-                    )
-                    fact_entry = {
-                        "id": f"fact_{uuid.uuid4().hex[:8]}",
-                        "content": content,
-                        "source_url": source_url,
-                        "source_name": canonical_name,
-                        "source_kind": source_kind,
-                        "source_type": (
-                            "report" if source_kind == "local"
-                            else fact.get("source_type", "news")
-                        ),
-                        "credibility_score": fact.get("credibility_score", 0.5),
-                        "related_sections": [section_id],
+                if self._is_duplicate_fact(content, source_url):
+                    continue
+                source_kind = str(candidate.get("source_kind", "web"))
+                metadata = (
+                    self._local_candidate_metadata(candidate)
+                    if source_kind == "local" else {}
+                )
+                fact_entry = self._build_fact_entry(
+                    fact,
+                    candidate,
+                    source_url,
+                    canonical_name,
+                    [section_id],
+                    {str(h.get("id")) for h in state.get("hypotheses", [])},
+                    metadata=metadata,
+                    extra={
                         "search_depth": depth,
                         "search_type": search_type,
-                        "metadata": metadata,
-                    }
-                    state["facts"].append(fact_entry)
-                    added_facts += 1
-
-                    # 更新假设证据（如果有）
-                    hypothesis_support = fact.get("hypothesis_support")
-                    if hypothesis_support and fact.get("related_hypothesis"):
-                        h_id = fact["related_hypothesis"]
-                        for h in state.get("hypotheses", []):
-                            if h.get("id") == h_id:
-                                if hypothesis_support == "supports":
-                                    h.setdefault("evidence_for", []).append(content[:100])
-                                elif hypothesis_support == "refutes":
-                                    h.setdefault("evidence_against", []).append(content[:100])
+                    },
+                )
+                if fact_entry is None:
+                    continue
+                state["facts"].append(fact_entry)
+                added_facts += 1
 
             # 提取数据点
             for dp in analysis.get("data_points", []):
@@ -1081,9 +1226,21 @@ URL: {url}
             "content": "提取的事实陈述（要具体、可验证）",
             "used_candidate_id": "必须来自搜索结果中的 Candidate ID",
             "source_type": "official/academic/news/report",
-            "credibility_score": 0.0-1.0,
+            "credibility_features": {{
+                "is_primary_source": true或false,
+                "contains_original_data": true或false,
+                "has_clear_methodology": true或false,
+                "is_opinion_or_commentary": true或false,
+                "claim_is_directly_attributed": true或false,
+                "evidence_spans": {{"feature_name": "原文片段"}}
+            }},
             "related_hypothesis": "h_1或null",
-            "hypothesis_support": "supports/refutes/neutral"
+            "evidence_assessment": {{
+                "stance": "supports/refutes/neutral",
+                "strength": "NONE/WEAK/MODERATE/STRONG",
+                "evidence_span": "直接用于判断的原文片段",
+                "reason": "力度判断原因"
+            }}
         }}
     ],
     "data_points": [
@@ -1092,7 +1249,14 @@ URL: {url}
     "further_tracing_queries": ["如果发现引用了其他权威来源，建议进一步追溯的查询"],
     "source_reliability": "对本次搜索来源可靠性的评估"
 }}
-```"""
+```
+
+Strength rubric：STRONG=直接测量/观察/统计核心 claim，几乎无需额外关键推理；
+MODERATE=实质相关但需一层推理、只覆盖部分或有范围限制；
+WEAK=间接、背景、上游条件或弱信号；NONE=不能实质支持或反驳，neutral 必须为 NONE。
+评估 strength 时忽略 source credibility；来源权威不得自动提高 strength。
+credibility_features 只做语义判断且不得输出分数；URL、日期、作者、DOI 由 Python 提取，
+最终 credibility_score 由固定规则计算。"""
 
         response = await self.call_llm(
             system_prompt="你是专业的信息验证专家，擅长从搜索结果中提取权威信息并追溯原始来源。",
@@ -1578,28 +1742,12 @@ URL: {url}
 
         state["knowledge_graph"] = graph
 
-    def _update_hypothesis_status(self, state: ResearchState, evidence: List[Dict]) -> None:
-        """根据证据更新假设状态"""
-        hypotheses = state.get("hypotheses", [])
+    def _update_hypothesis_status(
+        self, state: ResearchState, evidence: Optional[List[Dict]] = None
+    ) -> None:
+        """V1-compatible entry point; canonical Facts are the only vote input.
 
-        for ev in evidence:
-            h_id = ev.get("hypothesis_id", "")
-            ev_type = ev.get("evidence_type", "")
-            ev_summary = ev.get("evidence_summary", "")
-
-            for h in hypotheses:
-                if h.get("id") == h_id:
-                    if ev_type == "supports":
-                        h["evidence_for"].append(ev_summary)
-                        if len(h["evidence_for"]) >= 2:
-                            h["status"] = "supported"
-                    elif ev_type == "refutes":
-                        h["evidence_against"].append(ev_summary)
-                        if len(h["evidence_against"]) >= 2:
-                            h["status"] = "refuted"
-                    else:
-                        if h["status"] == "unverified":
-                            h["status"] = "partially_supported"
-                    break
-
-        state["hypotheses"] = hypotheses
+        ``evidence`` is intentionally ignored because summaries have no stable
+        Fact ID, provenance, credibility features, or source identity.
+        """
+        self._refresh_hypotheses(state)

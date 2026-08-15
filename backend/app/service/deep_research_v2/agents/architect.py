@@ -141,7 +141,15 @@ class ChiefArchitect(BaseAgent):
                 hypotheses.append({
                     "id": f"h_{i}",
                     "content": flat_result[h_key],
-                    "status": "unverified",  # unverified, supported, refuted, partially_supported
+                    "status": "unverified",
+                    "supporting_fact_ids": [],
+                    "refuting_fact_ids": [],
+                    "support_score": 0.0,
+                    "refute_score": 0.0,
+                    "independent_support_sources": 0,
+                    "independent_refute_sources": 0,
+                    # V1 display/checkpoint compatibility only. New evidence is
+                    # canonical in state["facts"] and referenced by ID above.
                     "evidence_for": [],
                     "evidence_against": []
                 })

@@ -51,6 +51,12 @@ class Fact:
     extracted_at: datetime
     related_sections: List[str] = field(default_factory=list)  # 关联章节ID
     verified: bool = False
+    related_hypothesis: Optional[str] = None
+    hypothesis_stance: Literal["supports", "refutes", "neutral"] = "neutral"
+    evidence_strength: Literal["NONE", "WEAK", "MODERATE", "STRONG"] = "NONE"
+    evidence_span: str = ""
+    evidence_reason: str = ""
+    credibility_features: Dict[str, Any] = field(default_factory=dict)
     metadata: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -269,5 +275,13 @@ def fact_to_dict(fact: Fact) -> Dict[str, Any]:
         "extracted_at": fact.extracted_at.isoformat(),
         "related_sections": fact.related_sections,
         "verified": fact.verified,
+        "related_hypothesis": fact.related_hypothesis,
+        "hypothesis_stance": fact.hypothesis_stance,
+        # V1 reader compatibility; V2 aggregation uses hypothesis_stance.
+        "hypothesis_support": fact.hypothesis_stance,
+        "evidence_strength": fact.evidence_strength,
+        "evidence_span": fact.evidence_span,
+        "evidence_reason": fact.evidence_reason,
+        "credibility_features": fact.credibility_features,
         "metadata": fact.metadata
     }
