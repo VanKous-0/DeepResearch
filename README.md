@@ -70,7 +70,7 @@ industry_information_assistant/
 ## 环境要求
 
 - Docker 20+ 与 Docker Compose
-- Python 3.10+
+- Python 3.11+（注意：langgraph 1.2.x 的 async streaming 在 Python 3.10 下不可用，会报 `Called get_config outside of a runnable context`）
 - Node.js 18+、npm 9+
 
 ## 快速启动

@@ -24,13 +24,15 @@ services:
       - industry_network
 
   # ==================== Redis 缓存 ====================
+  # 宿主机 6379 可能被其它项目占用，DeepResearch 的 Redis 固定映射到 6380；
+  # 容器内部仍使用标准 6379。backend 通过 REDIS_PORT 环境变量读取该端口。
   redis:
     image: redis:7-alpine
     container_name: industry_redis
     restart: unless-stopped
     command: redis-server --appendonly yes
     ports:
-      - "6379:6379"
+      - "6380:6379"
     volumes:
       - redis_data:/data
     healthcheck:
