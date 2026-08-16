@@ -13,6 +13,7 @@ from ..quality_pipeline import (
     evidence_id,
     issue_fingerprint,
     normalize_issue_text,
+    standalone_chart_markers,
     transition_issue,
 )
 from ..state import ResearchPhase, ResearchState
@@ -340,15 +341,20 @@ placement 问题必须 requires_new_search=false。
             context = self.context_builder.build(
                 state, section, record_gap=False
             )
-            records = (
-                context.facts
-                + context.data_points
-                + context.insights
-                + context.derived_artifacts
-            )
+            record_candidates: List[Tuple[Mapping[str, Any], bool]] = [
+                *((item, True) for item in context.facts),
+                *(
+                    (item, False)
+                    for item in (
+                        *context.data_points,
+                        *context.insights,
+                        *context.derived_artifacts,
+                    )
+                ),
+            ]
         else:
-            records = [
-                item
+            record_candidates = [
+                (item, field == "facts")
                 for field in (
                     "facts",
                     "data_points",
@@ -361,9 +367,9 @@ placement 问题必须 requires_new_search=false。
             ]
         records = [
             item
-            for item in records
+            for item, is_fact in record_candidates
             if evidence_id(item) in allowed
-            and resolver.sources_for_evidence(item)
+            and resolver.sources_for_evidence(item, item_is_fact=is_fact)
         ]
         return [
             {
@@ -612,6 +618,7 @@ placement 问题必须 requires_new_search=false。
 
         for section_id, planned in plan_sections.items():
             content = str(state.get("draft_sections", {}).get(section_id, ""))
+            standalone_chart_ids = set(standalone_chart_markers(content))
             provenance_ids = set(
                 state.get("section_provenance", {})
                 .get(section_id, {})
@@ -662,8 +669,11 @@ placement 问题必须 requires_new_search=false。
             for chart_id in dict.fromkeys(
                 planned_chart_ids + assigned_chart_ids
             ):
-                marker = f"[[chart:{chart_id}]]"
-                if marker not in content:
+                # Figure placement follows the shared standalone chart marker
+                # contract: only recognized standalone markers count, so a
+                # marker buried in a code fence or inline prose is still
+                # reported as a missing figure.
+                if chart_id not in standalone_chart_ids:
                     append(
                         {
                             "target_section": section_id,
@@ -684,6 +694,7 @@ placement 问题必须 requires_new_search=false。
                         }
                     )
                     continue
+                marker = f"[[chart:{chart_id}]]"
                 before, after = content.split(marker, 1)
                 context = (before[-240:] + after[:240]).strip()
                 context = re.sub(r"[^\w\u4e00-\u9fff]+", "", context)

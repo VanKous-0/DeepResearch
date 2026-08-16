@@ -218,14 +218,28 @@ class SectionPacketBuilder:
         plan = _section_plan(report_plan, section_id)
         context = self.context_builder.build(state, section)
         resolver = CitationResolver(state)
-        authorized_evidence_ids = [
-            item_id
-            for item_id in context.evidence_ids
-            if (
-                (item := resolver.evidence_by_id(item_id)) is not None
-                and resolver.sources_for_evidence(item)
-            )
-        ]
+        authorized: List[str] = []
+
+        def authorize(items: Iterable[Mapping[str, Any]], *, is_fact: bool) -> None:
+            for item in items:
+                item_id = evidence_id(item)
+                if item_id and resolver.sources_for_evidence(
+                    item, item_is_fact=is_fact
+                ):
+                    authorized.append(item_id)
+
+        # Citation permission is granted by collection provenance: only facts
+        # may originate sources, everything else inherits through lineage.
+        # Resolving IDs first would let a non-fact artifact reuse a canonical
+        # fact's authority when both collections share the same ID.
+        authorize(context.facts, is_fact=True)
+        for items in (
+            context.data_points,
+            context.insights,
+            context.derived_artifacts,
+        ):
+            authorize(items, is_fact=False)
+        authorized_evidence_ids = list(dict.fromkeys(authorized))
         allowed_ids = set(authorized_evidence_ids)
 
         claims = []

@@ -376,6 +376,91 @@ class ReportingFoundationTests(unittest.TestCase):
             ["https://real.example/f1"],
         )
 
+    def test_figure_metadata_novel_numbers_reject_figure(self):
+        state = self.make_state()
+        state["charts"].append(
+            {
+                "id": "c_bad_title",
+                "title": "2027年市场规模达9999亿元",
+                "type": "line",
+                "input_evidence_ids": ["ts1"],
+                "related_sections": ["s1"],
+                "echarts_option": {
+                    "xAxis": {"data": [2025]},
+                    "series": [{"type": "line", "data": [88]}],
+                },
+                "semantic_validation": "passed",
+                "eligible_for_report": True,
+            }
+        )
+        state["charts"].append(
+            {
+                "id": "c_bad_caption",
+                "title": "需求趋势",
+                "caption": "预计2030年达到88888亿元",
+                "type": "line",
+                "input_evidence_ids": ["ts1"],
+                "related_sections": ["s1"],
+                "echarts_option": {
+                    "xAxis": {"data": [2025]},
+                    "series": [{"type": "line", "data": [88]}],
+                },
+                "semantic_validation": "passed",
+                "eligible_for_report": True,
+            }
+        )
+        manifest = FIGURES.build_figure_manifest(state)
+        manifest_ids = [item["chart_id"] for item in manifest]
+        self.assertNotIn("c_bad_title", manifest_ids)
+        self.assertNotIn("c_bad_caption", manifest_ids)
+
+    def test_figure_metadata_lineage_numbers_are_authorized(self):
+        state = self.make_state()
+        state["charts"].append(
+            {
+                "id": "c_ok",
+                "title": "2025年需求指数为88点",
+                "caption": "2025年（点）",
+                "purpose": "展示2025年指数88",
+                "type": "line",
+                "input_evidence_ids": ["ts1"],
+                "related_sections": ["s1"],
+                "echarts_option": {
+                    "xAxis": {"data": [2025]},
+                    "series": [{"type": "line", "data": [88]}],
+                },
+                "semantic_validation": "passed",
+                "eligible_for_report": True,
+            }
+        )
+        manifest = FIGURES.build_figure_manifest(state)
+        entry = next(item for item in manifest if item["chart_id"] == "c_ok")
+        self.assertEqual(entry["title"], "2025年需求指数为88点")
+        self.assertIn("2025年（点）", entry["caption"])
+
+    def test_figure_metadata_without_numbers_still_passes(self):
+        state = self.make_state()
+        # Titles with no numeric tokens never need numeric authority.
+        state["charts"].append(
+            {
+                "id": "c_plain",
+                "title": "需求趋势图",
+                "type": "line",
+                "input_evidence_ids": ["ts1"],
+                "related_sections": ["s1"],
+                "echarts_option": {
+                    "xAxis": {"data": [2025]},
+                    "series": [{"type": "line", "data": [88]}],
+                },
+                "semantic_validation": "passed",
+                "eligible_for_report": True,
+            }
+        )
+        manifest = FIGURES.build_figure_manifest(state)
+        self.assertIn(
+            "c_plain", [item["chart_id"] for item in manifest]
+        )
+
     def test_section_writer_retains_markers_until_deterministic_composition(self):
         state = self.make_state()
 
@@ -468,6 +553,230 @@ class ReportingFoundationTests(unittest.TestCase):
         self.assertIn("[[evidence:999]]", result["content"])
         self.assertIn("[[chart:777]]", result["content"])
 
+    def _writer_packet(self, evidence, allowed_evidence_ids):
+        return {
+            "section": {"id": "s1", "title": "市场"},
+            "narrative": {},
+            "hypotheses": [],
+            "evidence": evidence,
+            "figures": [],
+            "adjacent_context": {},
+            "evidence_gaps": [],
+            "allowed_evidence_ids": allowed_evidence_ids,
+            "allowed_chart_ids": [],
+        }
+
+    def test_section_writer_rejects_number_attributed_to_wrong_evidence(self):
+        state = self.make_state()
+        state["facts"] = [
+            fact("a", "s1", "增长率18.7%"),
+            fact("b", "s1", "利润率5%"),
+        ]
+
+        class Owner:
+            async def call_llm(self, **_kwargs):
+                return "model-response"
+
+            @staticmethod
+            def parse_json_response(_response):
+                # The number belongs to evidence A but the claim cites B.
+                return {
+                    "content": "该业务利润率约18.7% [[evidence:b]]",
+                    "key_points": ["利润率改善"],
+                    "section_summary": "利润率改善",
+                }
+
+        packet = self._writer_packet(
+            {
+                "facts": [
+                    {"id": "a", "kind": "fact", "content": "增长率18.7%"},
+                    {"id": "b", "kind": "fact", "content": "利润率5%"},
+                ]
+            },
+            ["a", "b"],
+        )
+        with self.assertRaises(SECTION_WRITER.NumericAuthorityViolation):
+            asyncio.run(
+                SECTION_WRITER.EvidenceScopedSectionWriter(Owner()).write(
+                    state, packet
+                )
+            )
+
+    def test_section_writer_accepts_correct_marker_local_attribution(self):
+        state = self.make_state()
+        state["facts"] = [
+            fact("a", "s1", "增长率18.7%"),
+            fact("b", "s1", "利润率5%"),
+        ]
+
+        class Owner:
+            async def call_llm(self, **_kwargs):
+                return "model-response"
+
+            @staticmethod
+            def parse_json_response(_response):
+                return {
+                    "content": (
+                        "增长率18.7% [[evidence:a]]，利润率5% [[evidence:b]]"
+                    ),
+                    "key_points": ["增长率与利润率分化"],
+                    "section_summary": "增长率与利润率分化",
+                }
+
+        packet = self._writer_packet(
+            {
+                "facts": [
+                    {"id": "a", "kind": "fact", "content": "增长率18.7%"},
+                    {"id": "b", "kind": "fact", "content": "利润率5%"},
+                ]
+            },
+            ["a", "b"],
+        )
+        result = asyncio.run(
+            SECTION_WRITER.EvidenceScopedSectionWriter(Owner()).write(
+                state, packet
+            )
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(
+            result["used_evidence_ids"], ["a", "b"]
+        )
+
+    def test_section_writer_lineage_authorizes_derived_citation_numbers(self):
+        state = self.make_state()
+        state["facts"] = [fact("f1", "s1", "需求指数为88点")]
+        state["derived_artifacts"] = [
+            {
+                "id": "d1",
+                "artifact_type": "quantitative_analysis_output",
+                "output": "趋势计算得88",
+                "related_sections": ["s1"],
+                "input_evidence_ids": ["f1"],
+                "eligible_for_report": True,
+            }
+        ]
+
+        class Owner:
+            async def call_llm(self, **_kwargs):
+                return "model-response"
+
+            @staticmethod
+            def parse_json_response(_response):
+                return {
+                    "content": "计算结果显示需求指数达到88点 [[evidence:d1]]",
+                    "key_points": ["需求指数88点"],
+                    "section_summary": "需求指数88点",
+                }
+
+        packet = self._writer_packet(
+            {
+                "derived_artifacts": [
+                    {
+                        "id": "d1",
+                        "kind": "derived_artifact",
+                        "output": "趋势计算得88",
+                        "input_evidence_ids": ["f1"],
+                    }
+                ]
+            },
+            ["d1"],
+        )
+        result = asyncio.run(
+            SECTION_WRITER.EvidenceScopedSectionWriter(Owner()).write(
+                state, packet
+            )
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result["used_evidence_ids"], ["d1"])
+
+    def test_section_writer_uncited_trailing_prose_uses_section_authority(self):
+        state = self.make_state()
+        state["facts"] = [fact("a", "s1", "增长率18.7%")]
+
+        class Owner:
+            async def call_llm(self, **_kwargs):
+                return "model-response"
+
+            @staticmethod
+            def parse_json_response(_response):
+                return {
+                    "content": (
+                        "结论 [[evidence:a]]\n\n"
+                        "段落外的市场规模达到99亿元"
+                    ),
+                    "key_points": ["结论"],
+                    "section_summary": "结论",
+                }
+
+        packet = self._writer_packet(
+            {"facts": [{"id": "a", "kind": "fact", "content": "增长率18.7%"}]},
+            ["a"],
+        )
+        with self.assertRaises(SECTION_WRITER.NumericAuthorityViolation):
+            asyncio.run(
+                SECTION_WRITER.EvidenceScopedSectionWriter(Owner()).write(
+                    state, packet
+                )
+            )
+
+        class OwnerKnown:
+            async def call_llm(self, **_kwargs):
+                return "model-response"
+
+            @staticmethod
+            def parse_json_response(_response):
+                return {
+                    "content": (
+                        "结论 [[evidence:a]]\n\n"
+                        "段落外仍可引用章节级数字18.7%"
+                    ),
+                    "key_points": ["结论"],
+                    "section_summary": "结论",
+                }
+
+        result = asyncio.run(
+            SECTION_WRITER.EvidenceScopedSectionWriter(OwnerKnown()).write(
+                state, packet
+            )
+        )
+        self.assertIsNotNone(result)
+
+    def test_section_writer_rewrite_path_uses_marker_local_authority(self):
+        state = self.make_state()
+        state["facts"] = [
+            fact("a", "s1", "增长率18.7%"),
+            fact("b", "s1", "利润率5%"),
+        ]
+
+        class Owner:
+            async def call_llm(self, **_kwargs):
+                return "model-response"
+
+            @staticmethod
+            def parse_json_response(_response):
+                return {
+                    "revised_content": "利润率约18.7% [[evidence:b]]",
+                    "key_points": ["利润率改善"],
+                    "section_summary": "利润率改善",
+                }
+
+        packet = self._writer_packet(
+            {
+                "facts": [
+                    {"id": "a", "kind": "fact", "content": "增长率18.7%"},
+                    {"id": "b", "kind": "fact", "content": "利润率5%"},
+                ]
+            },
+            ["a", "b"],
+        )
+        packet["original_content"] = "原文 [[evidence:b]]"
+        with self.assertRaises(SECTION_WRITER.NumericAuthorityViolation):
+            asyncio.run(
+                SECTION_WRITER.EvidenceScopedSectionWriter(Owner()).write(
+                    state, packet, rewrite=True
+                )
+            )
+
     def test_section_packet_keeps_scope_and_hypothesis_non_evidentiary(self):
         state = self.make_state()
         state["data_points"][0].update(
@@ -549,6 +858,53 @@ class ReportingFoundationTests(unittest.TestCase):
             self.assertNotIn("source", packet["evidence"][field][0])
             self.assertNotIn("Model invented", str(packet["evidence"][field][0]))
 
+    def test_packet_denies_citation_authority_to_colliding_data_point(self):
+        state = self.make_state()
+        # Canonical fact "f1" belongs to s1 only. A transient data point in
+        # another collection reuses the same ID, belongs to s2, and carries
+        # no lineage of its own: s2 must not inherit the fact's authority.
+        state["data_points"].append(
+            {
+                "id": "f1",
+                "name": "碰撞数据点",
+                "value": 77,
+                "related_sections": ["s2"],
+                "input_evidence_ids": [],
+            }
+        )
+        manifest = FIGURES.build_figure_manifest(state)
+        packet = PACKETS.SectionPacketBuilder().build(
+            state, state["outline"][1], {}, manifest
+        )
+
+        self.assertNotIn("f1", packet["allowed_evidence_ids"])
+        self.assertEqual(packet["evidence"]["data_points"], [])
+
+    def test_packet_allows_colliding_data_point_with_its_own_lineage(self):
+        state = self.make_state()
+        # Same ID collision, but the transient record has its own lineage to
+        # the section's canonical fact f2, so it inherits through that
+        # lineage instead of through the colliding fact f1.
+        state["data_points"].append(
+            {
+                "id": "f1",
+                "name": "碰撞数据点",
+                "value": 77,
+                "related_sections": ["s2"],
+                "input_evidence_ids": ["f2"],
+            }
+        )
+        manifest = FIGURES.build_figure_manifest(state)
+        packet = PACKETS.SectionPacketBuilder().build(
+            state, state["outline"][1], {}, manifest
+        )
+
+        self.assertIn("f1", packet["allowed_evidence_ids"])
+        self.assertIn("f2", packet["allowed_evidence_ids"])
+        self.assertEqual(
+            [item["id"] for item in packet["evidence"]["data_points"]], ["f1"]
+        )
+
     def test_marker_and_editor_validators_are_scoped(self):
         self.assertEqual(
             VALIDATORS.reportable_numeric_tokens(
@@ -567,8 +923,12 @@ class ReportingFoundationTests(unittest.TestCase):
         )
         checked = VALIDATORS.validate_section_markers(
             (
-                "正文 [[evidence:f1]] [[evidence:f2]] "
-                "[[chart:c1]] [[chart:c1]] [[chart:ghost]] https://evil.example/a"
+                "正文 [[evidence:f1]] [[evidence:f2]]\n"
+                "[[chart:c1]]\n"
+                "[[chart:c1]]\n"
+                "[[chart:ghost]]\n"
+                "行内 [[chart:c1]] 与代码 `[[chart:c1]]` 保持原样\n"
+                "https://evil.example/a"
             ),
             allowed_evidence_ids=["f1"],
             allowed_chart_ids=["c1"],
@@ -579,6 +939,12 @@ class ReportingFoundationTests(unittest.TestCase):
         self.assertNotIn("[[chart:ghost]]", checked["content"])
         self.assertNotIn("evil.example", checked["content"])
         self.assertFalse(checked["valid"])
+        # Inline prose and inline code markers are inert under the shared
+        # standalone chart marker contract.
+        self.assertIn(
+            "行内 [[chart:c1]] 与代码 `[[chart:c1]]` 保持原样",
+            checked["content"],
+        )
 
         unsafe = VALIDATORS.validate_section_markers(
             (
@@ -614,6 +980,34 @@ class ReportingFoundationTests(unittest.TestCase):
             allowed_evidence_by_section={"s1": ["f1"], "s2": ["f2"]},
         )
         self.assertEqual(actions, [])
+
+    def test_chart_marker_contract_is_shared_and_fence_aware(self):
+        qp = MODULES["quality_pipeline"]
+        content = (
+            "[[chart:c1]]\n\n"
+            "```text\n[[chart:c1]]\n```\n\n"
+            "`[[chart:c1]]` 行内 [[chart:c1]]\n\n"
+            "    [[chart:c1]]\n\n"
+            "[[chart:_bad]]\n"
+            "[[chart:" + "x" * 129 + "]]\n"
+        )
+        self.assertEqual(qp.standalone_chart_markers(content), ["c1"])
+        self.assertEqual(
+            VALIDATORS.extract_chart_markers(content), ["c1"]
+        )
+
+        checked = VALIDATORS.validate_section_markers(
+            content, allowed_evidence_ids=[], allowed_chart_ids=["c1"]
+        )
+        self.assertEqual(checked["used_chart_ids"], ["c1"])
+        self.assertEqual(checked["invalid_chart_ids"], [])
+        # Fenced, inline code, inline prose, indented, and bad-ID occurrences
+        # remain literal text: only the standalone line was recognized.
+        self.assertIn("```text\n[[chart:c1]]\n```", checked["content"])
+        self.assertIn("`[[chart:c1]]` 行内 [[chart:c1]]", checked["content"])
+        self.assertIn("    [[chart:c1]]", checked["content"])
+        self.assertIn("[[chart:_bad]]", checked["content"])
+        self.assertIn("[[chart:" + "x" * 129 + "]]", checked["content"])
 
     def test_global_editor_returns_actions_without_mutating_drafts(self):
         state = self.make_state()

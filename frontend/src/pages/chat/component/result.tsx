@@ -402,6 +402,7 @@ const ReAct过程 = (props: {
                     <Markdown
                       className={styles['react-step-markdown']}
                       value={step.content}
+                      secure
                     />
                   ) : step.type === 'observation' ? (
                     renderObservationContent(step.content)
@@ -516,6 +517,7 @@ export function Result(props: {
             )}
             value={item.think}
             extensions={extensions}
+            secure
           />
         ) : null}
 

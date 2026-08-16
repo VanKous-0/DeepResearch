@@ -8,7 +8,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Dict, Iterable, List, Mapping, MutableMapping, Sequence
+from typing import Any, Callable, Dict, Iterable, List, Mapping, MutableMapping, Sequence
 from urllib.parse import quote, urlsplit, urlunsplit
 
 from .content_safety import sanitize_model_markdown
@@ -191,13 +191,22 @@ class SectionContextBuilder:
             dict.fromkeys(evidence_id(item) for item in ordered_evidence if evidence_id(item))
         )
         resolver = CitationResolver(state)
-        context.source_ids = list(
-            dict.fromkeys(
-                source["id"]
-                for item in ordered_evidence
-                if (source := resolver.source_for_evidence(item)) is not None
-            )
-        )
+        source_ids: List[str] = []
+        for item in context.facts:
+            source = resolver.source_for_evidence(item, item_is_fact=True)
+            if source is not None:
+                source_ids.append(source["id"])
+        for item in (
+            *context.data_points,
+            *context.insights,
+            *context.derived_artifacts,
+        ):
+            # Non-fact collections inherit citation authority only through
+            # their input lineage; a colliding ID must never reuse a fact's.
+            source = resolver.source_for_evidence(item, item_is_fact=False)
+            if source is not None:
+                source_ids.append(source["id"])
+        context.source_ids = list(dict.fromkeys(source_ids))
 
         if not context.evidence_ids:
             gap_id = _stable_id(
@@ -240,6 +249,11 @@ class CitationResolver:
     def __init__(self, state: Mapping[str, Any]):
         self.state = state
         self._evidence: Dict[str, Mapping[str, Any]] = {}
+        # Collection provenance of the canonical (first) occurrence of each ID.
+        # Direct citation authority may only originate from items whose
+        # canonical occurrence lives in ``state['facts']``; every other
+        # collection inherits exclusively through its input lineage.
+        self._collection: Dict[str, str] = {}
         self._canonical_facts: Dict[str, Mapping[str, Any]] = {
             evidence_id(item): item
             for item in state.get("facts", [])
@@ -259,12 +273,15 @@ class CitationResolver:
                     # A transient analysis product must never shadow a
                     # canonical fact that happens to reuse the same ID.
                     self._evidence.setdefault(evidence_id(item), item)
+                    self._collection.setdefault(
+                        evidence_id(item), field_name
+                    )
 
     def evidence_by_id(self, item_id: str) -> Mapping[str, Any] | None:
         return self._evidence.get(item_id)
 
     def source_for_evidence(
-        self, item: Mapping[str, Any]
+        self, item: Mapping[str, Any], *, item_is_fact: bool | None = None
     ) -> Dict[str, Any] | None:
         """Return the first canonical source reachable from ``item``.
 
@@ -272,8 +289,12 @@ class CitationResolver:
         resolver. Only entries in ``state['facts']`` may originate a source;
         data points, insights, charts, and derived artifacts merely inherit
         citation authority through ``input_evidence_ids``.
+
+        ``item_is_fact`` is an optional provenance hint for items whose
+        collection the resolver cannot infer by identity (e.g. copied fact
+        records inside section packets).
         """
-        sources = self.sources_for_evidence(item)
+        sources = self.sources_for_evidence(item, item_is_fact=item_is_fact)
         return sources[0] if sources else None
 
     def _source_for_canonical_fact(
@@ -338,16 +359,43 @@ class CitationResolver:
             "date": source_item.get("source_date") or source_item.get("date"),
         }
 
+    def _item_is_fact(self, item: Mapping[str, Any] | None) -> bool:
+        """True only when ``item`` is the canonical fact object itself.
+
+        Identity plus collection provenance, never the ID string alone: a
+        data point or other transient artifact that reuses a canonical fact's
+        ID is a different object and therefore gets no direct fact authority.
+        """
+        if item is None:
+            return False
+        item_id = evidence_id(item)
+        canonical = self._evidence.get(item_id)
+        return (
+            bool(item_id)
+            and self._collection.get(item_id) == "facts"
+            and canonical is not None
+            and item is canonical
+        )
+
     def sources_for_evidence(
         self,
         item: Mapping[str, Any] | None,
         _visited: set[str] | None = None,
+        *,
+        item_is_fact: bool | None = None,
     ) -> List[Dict[str, Any]]:
         """Return every canonical source reachable through evidence lineage.
 
         Derived/data artifacts retain writing authority inside their section,
         but never gain independent citation authority. Their citations resolve
         recursively to canonical web/local evidence.
+
+        Direct source origination is reserved for entries in ``state['facts']``
+        and is granted by collection provenance (explicit ``item_is_fact``
+        hint, or identity with the canonical fact object), never by the ID
+        string alone. A non-fact artifact that happens to reuse a canonical
+        fact's ID therefore cannot inherit that fact's citation permission;
+        it resolves exclusively through its own ``input_evidence_ids``.
         """
         if not item:
             return []
@@ -358,10 +406,14 @@ class CitationResolver:
         if item_id:
             visited.add(item_id)
 
+        if item_is_fact is None:
+            item_is_fact = self._item_is_fact(item)
+
         sources: Dict[str, Dict[str, Any]] = {}
-        direct = self._source_for_canonical_fact(item)
-        if direct:
-            sources[direct["canonical_key"]] = direct
+        if item_is_fact and self._collection.get(item_id) == "facts":
+            direct = self._source_for_canonical_fact(item)
+            if direct:
+                sources[direct["canonical_key"]] = direct
         for parent_id in item.get("input_evidence_ids", []) or []:
             parent = self._evidence.get(str(parent_id))
             for source in self.sources_for_evidence(parent, visited):
@@ -556,13 +608,111 @@ def collect_provenance_evidence_ids(state: Mapping[str, Any]) -> List[str]:
         if (
             figure.get("eligible_for_report") is True
             and chart_id
-            and f"[[chart:{chart_id}]]" in str(drafts.get(section_id, ""))
+            and chart_id in standalone_chart_markers(
+                str(drafts.get(section_id, ""))
+            )
         ):
             ids.extend(figure.get("input_evidence_ids", []) or [])
     return list(dict.fromkeys(ids))
 
 
-CHART_MARKER = re.compile(r"\[\[chart:([^\]]+)\]\]")
+CHART_MARKER_ID = r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}"
+_CHART_MARKER_LINE = re.compile(
+    rf"^ {{0,3}}\[\[chart:({CHART_MARKER_ID})\]\][ \t]*$"
+)
+_FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+
+
+def _walk_marker_lines(content: str) -> List[tuple[int, str | None]]:
+    """Index lines, annotating recognized standalone chart markers.
+
+    The single backend implementation of the chart marker contract shared
+    with ``frontend/src/components/report-content/parser.ts``: a line carries
+    a chart ID only when it is a standalone ``[[chart:id]]`` marker (up to
+    three leading spaces, optional trailing spaces/tabs) outside any fenced
+    code block. Inline code, inline prose, and fenced occurrences are never
+    recognized.
+    """
+    result: List[tuple[int, str | None]] = []
+    fence_char = ""
+    fence_length = 0
+    for index, line in enumerate(content.split("\n")):
+        chart_id: str | None = None
+        fence_match = _FENCE_OPEN.match(line)
+        if not fence_char:
+            marker_match = _CHART_MARKER_LINE.match(line)
+            if marker_match:
+                chart_id = marker_match.group(1)
+        result.append((index, chart_id))
+        if fence_match:
+            marker_char = fence_match.group(1)[0]
+            if not fence_char:
+                fence_char = marker_char
+                fence_length = len(fence_match.group(1))
+            elif (
+                marker_char == fence_char
+                and len(fence_match.group(1)) >= fence_length
+                and line[fence_match.end():].strip() == ""
+            ):
+                fence_char = ""
+                fence_length = 0
+    return result
+
+
+def standalone_chart_markers(content: Any) -> List[str]:
+    """IDs of recognized standalone ``[[chart:id]]`` lines in document order.
+
+    Deduplicated in first-occurrence order. IDs must match
+    ``[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}``; occurrences inside fenced code
+    blocks, inline code, or inline prose are not recognized.
+    """
+    if not isinstance(content, str):
+        return []
+    result: List[str] = []
+    seen: set[str] = set()
+    for _, chart_id in _walk_marker_lines(content):
+        if chart_id is not None and chart_id not in seen:
+            seen.add(chart_id)
+            result.append(chart_id)
+    return result
+
+
+def replace_standalone_chart_markers(
+    content: str, replace: Callable[[str], str]
+) -> str:
+    """Rewrite recognized standalone ``[[chart:id]]`` lines via ``replace``.
+
+    Every recognized marker line (leading spaces and trailing whitespace
+    included) is replaced by ``replace(chart_id)``; fenced code, inline code,
+    and inline prose occurrences are returned byte-identical.
+    """
+    if not isinstance(content, str):
+        return "" if content is None else str(content)
+    walk = _walk_marker_lines(content)
+    lines = content.split("\n")
+    for index, chart_id in walk:
+        if chart_id is not None:
+            lines[index] = replace(chart_id)
+    return "\n".join(lines)
+
+
+_CHART_LIKE_TOKEN = re.compile(r"\[\[chart:[^\]]+\]\]")
+
+
+def strip_chart_like_tokens(
+    content: str, replacement: str = "[unavailable chart]"
+) -> str:
+    """Neutralize every chart-like token, wherever it appears.
+
+    Chart-forbidden surfaces (executive summary, conclusions, outlook) can
+    never render a chart, so any chart-like token there is inert output noise
+    and is replaced regardless of placement. Section bodies instead use the
+    recognition contract (``replace_standalone_chart_markers``), under which
+    only standalone marker lines are real chart references.
+    """
+    if not isinstance(content, str):
+        return "" if content is None else str(content)
+    return _CHART_LIKE_TOKEN.sub(replacement, content)
 
 
 def render_chart_markers(
@@ -571,10 +721,12 @@ def render_chart_markers(
     section_id: str,
     seen_chart_ids: set[str] | None = None,
 ) -> str:
-    """Keep only approved, section-bound chart references.
+    """Keep only approved, section-bound standalone chart references.
 
     Markdown never carries an ECharts option.  It carries an opaque ID which
     the UI may resolve exclusively through the approved figure manifest.
+    Only standalone ``[[chart:id]]`` lines outside fenced code blocks are
+    recognized; any other occurrence remains inert literal text.
     """
     seen = seen_chart_ids if seen_chart_ids is not None else set()
     approved = {
@@ -586,8 +738,7 @@ def render_chart_markers(
         and item.get("chart_id")
     }
 
-    def replace(match: re.Match[str]) -> str:
-        chart_id = match.group(1).strip()
+    def replace(chart_id: str) -> str:
         if chart_id not in approved:
             return f"[chart unavailable: {chart_id}]"
         if chart_id in seen:
@@ -595,7 +746,7 @@ def render_chart_markers(
         seen.add(chart_id)
         return f"[[chart:{chart_id}]]"
 
-    return CHART_MARKER.sub(replace, content or "")
+    return replace_standalone_chart_markers(content or "", replace)
 
 
 def assemble_report(state: MutableMapping[str, Any]) -> str:
@@ -614,7 +765,7 @@ def assemble_report(state: MutableMapping[str, Any]) -> str:
     summary_ids = summary.get("evidence_ids", []) if isinstance(summary, Mapping) else []
     summary_content = sanitize_model_markdown(summary_content)["content"]
     summary_content = resolver.render_markers(summary_content, summary_ids)
-    summary_content = CHART_MARKER.sub("[unavailable chart]", summary_content)
+    summary_content = strip_chart_like_tokens(summary_content)
     if summary_content:
         parts.extend(["## 执行摘要", summary_content.strip()])
 
@@ -664,11 +815,10 @@ def assemble_report(state: MutableMapping[str, Any]) -> str:
         else []
     )
     conclusion_items = [
-        CHART_MARKER.sub(
-            "[unavailable chart]",
+        strip_chart_like_tokens(
             resolver.render_markers(
                 sanitize_model_markdown(str(item))["content"], conclusion_ids
-            ),
+            )
         )
         for item in conclusion_items or []
         if isinstance(item, str)
@@ -680,7 +830,7 @@ def assemble_report(state: MutableMapping[str, Any]) -> str:
     outlook_ids = outlook.get("evidence_ids", []) if isinstance(outlook, Mapping) else []
     outlook_content = sanitize_model_markdown(outlook_content)["content"]
     outlook_content = resolver.render_markers(outlook_content, outlook_ids)
-    outlook_content = CHART_MARKER.sub("[unavailable chart]", outlook_content)
+    outlook_content = strip_chart_like_tokens(outlook_content)
     if conclusion_items or outlook_content:
         parts.append("## 结论与展望")
         if conclusion_items:

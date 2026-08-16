@@ -770,13 +770,76 @@ class PipelineDeterminismTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("lacks nearby", issues[0]["description"])
 
         state["draft_sections"]["s1"] = (
-            "该图汇总了本节允许证据所呈现的变化方向。"
-            "[[chart:c1]]"
+            "该图汇总了本节允许证据所呈现的变化方向。\n\n"
+            "[[chart:c1]]\n\n"
             "图中差异说明趋势并非装饰，而是支撑本节判断的结构性信号。"
         )
         issues = []
         CRITIC.CriticMaster._inject_writer_v2_artifact_issues(state, issues)
         self.assertEqual(issues, [])
+
+        # The shared chart marker contract: a marker buried in a code fence
+        # is not a figure placement, so the critic still reports it missing.
+        state["draft_sections"]["s1"] = "```text\n[[chart:c1]]\n```"
+        issues = []
+        CRITIC.CriticMaster._inject_writer_v2_artifact_issues(state, issues)
+        self.assertEqual([item["location"] for item in issues], ["figure:c1"])
+        self.assertIn("missing", issues[0]["description"])
+
+    def test_provenance_uses_shared_standalone_chart_marker_contract(self):
+        state = self.make_state([section("s1", "图表")])
+        state["figure_manifest"] = [
+            {
+                "chart_id": "c1",
+                "section_id": "s1",
+                "eligible_for_report": True,
+                "input_evidence_ids": ["f1"],
+            }
+        ]
+        # Fenced and inline occurrences are not recognized placements.
+        state["draft_sections"] = {"s1": "```text\n[[chart:c1]]\n```\n行内 [[chart:c1]]"}
+        self.assertEqual(PIPELINE.collect_provenance_evidence_ids(state), [])
+        # A standalone marker line collects the figure's evidence lineage.
+        state["draft_sections"] = {"s1": "分析文字\n\n[[chart:c1]]"}
+        self.assertEqual(
+            PIPELINE.collect_provenance_evidence_ids(state), ["f1"]
+        )
+
+    def test_render_chart_markers_respects_standalone_contract(self):
+        state = self.make_state([section("s1", "图表")])
+        state["figure_manifest"] = [
+            {
+                "chart_id": "c1",
+                "section_id": "s1",
+                "eligible_for_report": True,
+            }
+        ]
+        content = (
+            "[[chart:c1]]\n\n"
+            "```text\n[[chart:c1]]\n```\n\n"
+            "行内 [[chart:c1]] 与 `[[chart:c1]]`\n\n"
+            "    [[chart:c1]]\n\n"
+            "[[chart:_bad]]\n"
+        )
+        seen: set = set()
+        rendered = PIPELINE.render_chart_markers(content, state, "s1", seen)
+        # Only the first standalone line is a recognized placement; the
+        # fenced, inline, indented, and bad-ID occurrences stay literal.
+        self.assertEqual(seen, {"c1"})
+        self.assertEqual(rendered.count("[[chart:c1]]"), 5)
+        self.assertIn("    [[chart:c1]]", rendered)
+        self.assertIn("[[chart:_bad]]", rendered)
+
+        # A subsequent standalone placement is a duplicate, while a fenced
+        # occurrence never consumes the seen budget.
+        again = PIPELINE.render_chart_markers(
+            "```text\n[[chart:c1]]\n```\n\n[[chart:c1]]",
+            state,
+            "s1",
+            seen,
+        )
+        self.assertIn("[duplicate chart omitted: c1]", again)
+        self.assertIn("```text\n[[chart:c1]]\n```", again)
 
     def test_legacy_components_are_validated_during_composition(self):
         state = self.make_state([section("s1", "正文")])
@@ -864,6 +927,53 @@ class PipelineDeterminismTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIn("https://real.example/f1", shadow_safe)
         self.assertNotIn("invented.example", shadow_safe)
+
+    def test_non_fact_artifact_with_colliding_id_never_inherits_fact_authority(self):
+        state = self.make_state([section("s1", "碰撞")])
+        state["facts"] = [fact("f1", "s1", url="https://real.example/f1")]
+        state["data_points"] = [
+            {
+                "id": "f1",  # Reuses the canonical fact ID in another collection.
+                "name": "分析产物",
+                "value": 88,
+                "related_sections": ["s1"],
+                "input_evidence_ids": [],
+            }
+        ]
+        resolver = PIPELINE.CitationResolver(state)
+
+        # Identity / collection provenance, not the ID string, grants direct
+        # fact authority. The colliding artifact has no lineage and therefore
+        # no sources at all.
+        self.assertEqual(
+            resolver.sources_for_evidence(state["data_points"][0]), []
+        )
+        self.assertIsNone(resolver.source_for_evidence(state["data_points"][0]))
+        # Canonical first-occurrence-wins ID resolution is preserved.
+        rendered = resolver.render_markers("事实 [[evidence:f1]]", ["f1"])
+        self.assertIn("https://real.example/f1", rendered)
+
+    def test_colliding_id_artifact_inherits_only_its_own_lineage(self):
+        state = self.make_state([section("s1", "碰撞")])
+        state["facts"] = [
+            fact("f1", "s1", url="https://real.example/f1"),
+            fact("f2", "s1", url="https://real.example/f2"),
+        ]
+        state["data_points"] = [
+            {
+                "id": "f1",  # Collides with fact f1, but lineage points at f2.
+                "name": "分析产物",
+                "value": 88,
+                "related_sections": ["s1"],
+                "input_evidence_ids": ["f2"],
+            }
+        ]
+        resolver = PIPELINE.CitationResolver(state)
+        sources = resolver.sources_for_evidence(state["data_points"][0])
+        self.assertEqual(
+            [source["url"] for source in sources],
+            ["https://real.example/f2"],
+        )
 
     def test_issue_lifecycle_reuses_id_and_critic_resolves(self):
         state = self.make_state([section("s3", "三")])

@@ -76,7 +76,8 @@ export default function KnowledgeGraph({ data }: KnowledgeGraphProps) {
       appendToBody: false,
       formatter: (params: TooltipParams) => {
         if (params.dataType === 'node') {
-          const typeLabel = typeConfig[params.data.nodeType]?.label || params.data.nodeType
+          const nodeType = params.data.nodeType ?? ''
+          const typeLabel = typeConfig[nodeType]?.label || params.data.nodeType
           return `<strong>${params.data.name}</strong><br/>类型: ${typeLabel}`
         }
         if (params.dataType === 'edge') {

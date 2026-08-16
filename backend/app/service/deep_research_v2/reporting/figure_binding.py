@@ -16,11 +16,14 @@ from ..chart_safety import (
     sanitize_echarts_option,
     valid_base64_image,
 )
-from ..quality_pipeline import CitationResolver, evidence_id
+from ..quality_pipeline import CHART_MARKER_ID, CitationResolver, evidence_id
 from .models import FigureManifestEntry, mapping_list, safe_text, stable_id, unique_strings
+from .validators import factual_numeric_tokens, reportable_numeric_tokens
 
 
-_SAFE_ID = re.compile(r"^[A-Za-z0-9_.:-]+$")
+# Chart IDs must satisfy the shared chart marker contract so an approved
+# figure can always be recognized as a standalone marker line.
+_SAFE_ID = re.compile(rf"^{CHART_MARKER_ID}$")
 _URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
 
@@ -79,6 +82,44 @@ def has_authorized_chart_data(
     if valid_base64_image(chart.get("image_base64")):
         return chart.get("semantic_validation") == "passed"
     return False
+
+
+def figure_metadata_numbers_authorized(
+    state: Mapping[str, Any], chart: Mapping[str, Any]
+) -> bool:
+    """Require title/caption/purpose numbers to come from the figure lineage.
+
+    Model-authored figure metadata must not introduce factual numbers
+    (values, years, percentages, amounts) that the figure's declared input
+    lineage cannot authorize. Fails closed: any numeric token in title,
+    subtitle, caption, or purpose outside the lineage's reportable numbers
+    disqualifies the figure.
+    """
+
+    index = _artifact_index(state)
+    authority: set[str] = set()
+    visiting: set[str] = set()
+
+    def walk(item_id: str) -> None:
+        if not item_id or item_id in visiting:
+            return
+        visiting.add(item_id)
+        item = index.get(item_id)
+        if item is None:
+            return
+        authority.update(reportable_numeric_tokens(item))
+        for parent_id in _parent_ids(item):
+            walk(parent_id)
+
+    for item_id in _parent_ids(chart):
+        walk(item_id)
+
+    for field in ("title", "caption", "subtitle", "purpose"):
+        text = chart.get(field)
+        if isinstance(text, str) and text:
+            if not factual_numeric_tokens(text).issubset(authority):
+                return False
+    return True
 
 
 def _parent_ids(item: Mapping[str, Any]) -> List[str]:
@@ -243,6 +284,7 @@ def build_figure_manifest(
             or not safe_text(chart.get("title"))
             or not has_valid_chart_render_config(chart)
             or not has_authorized_chart_data(state, chart)
+            or not figure_metadata_numbers_authorized(state, chart)
         ):
             continue
         direct_lineage = _parent_ids(chart)

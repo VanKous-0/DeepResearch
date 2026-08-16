@@ -9,12 +9,19 @@ import unicodedata
 from typing import Any, Dict, Iterable, List, Mapping
 
 from ..content_safety import RAW_URL, sanitize_model_markdown
+from ..quality_pipeline import (
+    replace_standalone_chart_markers,
+    standalone_chart_markers,
+)
 from .models import EditorialAction, mapping_list, safe_text, stable_id, unique_strings
 
 
 EVIDENCE_MARKER = re.compile(
     r"\[\[evidence:([^\]]+)\]\]|\[evidence:([^\]]+)\]"
 )
+# Redaction-only pattern: strips any chart-like token from prose so marker
+# IDs never contribute numeric tokens. Recognition uses the shared
+# standalone chart marker contract in quality_pipeline instead.
 CHART_MARKER = re.compile(r"\[\[chart:([^\]]+)\]\]")
 _SAFE_MARKER_ID = re.compile(r"^[A-Za-z0-9_.:-]+$")
 _NUMERIC_TOKEN = re.compile(
@@ -141,13 +148,12 @@ def extract_evidence_markers(content: str) -> List[str]:
 
 
 def extract_chart_markers(content: str) -> List[str]:
-    return list(
-        dict.fromkeys(
-            match.group(1).strip()
-            for match in CHART_MARKER.finditer(content or "")
-            if match.group(1).strip()
-        )
-    )
+    """Recognized standalone chart marker IDs in document order.
+
+    Delegates to the shared chart marker contract: only standalone
+    ``[[chart:id]]`` lines outside fenced code blocks are recognized.
+    """
+    return standalone_chart_markers(content)
 
 
 def validate_section_markers(
@@ -186,19 +192,14 @@ def validate_section_markers(
 
     sanitized = EVIDENCE_MARKER.sub(evidence_replace, content)
 
-    def chart_replace(match: re.Match[str]) -> str:
-        chart_id = match.group(1).strip()
-        if (
-            not _SAFE_MARKER_ID.fullmatch(chart_id)
-            or chart_id not in allowed_charts
-            or chart_id in used_charts
-        ):
+    def chart_replace(chart_id: str) -> str:
+        if chart_id not in allowed_charts or chart_id in used_charts:
             invalid_charts.append(chart_id)
             return "[unavailable chart]"
         used_charts.append(chart_id)
         return f"[[chart:{chart_id}]]"
 
-    sanitized = CHART_MARKER.sub(chart_replace, sanitized)
+    sanitized = replace_standalone_chart_markers(sanitized, chart_replace)
     safety = sanitize_model_markdown(sanitized, reject_urls=reject_urls)
     sanitized = safety["content"]
     raw_urls = safety["raw_urls"]

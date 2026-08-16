@@ -6,6 +6,7 @@ import base64
 import binascii
 import math
 import re
+from collections import Counter
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, Iterable, List, Mapping
 
@@ -187,19 +188,19 @@ def _scalar(value: Any) -> str | None:
     return None
 
 
-def _collect_payload_scalars(value: Any, result: set[str]) -> None:
+def _collect_payload_scalars(value: Any, result: Counter[str]) -> None:
     if isinstance(value, str):
         scalar = _scalar(value)
         if scalar is not None:
-            result.add(scalar)
+            result[scalar] += 1
         for match in _NUMBER_IN_TEXT.finditer(value):
             numeric = _scalar(match.group(0).replace(",", "").rstrip("%％"))
             if numeric is not None:
-                result.add(numeric)
+                result[numeric] += 1
         return
     scalar = _scalar(value)
     if scalar is not None:
-        result.add(scalar)
+        result[scalar] += 1
         return
     if isinstance(value, (list, tuple)):
         for item in value:
@@ -222,8 +223,10 @@ def _collect_payload_scalars(value: Any, result: set[str]) -> None:
                 _collect_payload_scalars(value[key], result)
 
 
-def _authorized_record_scalars(records: Iterable[Mapping[str, Any]]) -> set[str]:
-    result: set[str] = set()
+def _authorized_record_scalars(
+    records: Iterable[Mapping[str, Any]],
+) -> Counter[str]:
+    result: Counter[str] = Counter()
     for record in records:
         for key in (
             "content",
@@ -244,6 +247,70 @@ def _authorized_record_scalars(records: Iterable[Mapping[str, Any]]) -> set[str]
     return result
 
 
+_PAIR_CATEGORY_KEYS = ("category", "date", "label", "name", "year", "period")
+_PAIR_VALUE_KEYS = ("value", "values")
+
+
+def _pairs_from_mapping(item: Mapping[str, Any]) -> List[tuple[str, str]]:
+    """Bind every category-like key to every value-like key of one datum.
+
+    A structured datum such as ``{"year": 2020, "value": 3200}`` or
+    ``{"category": "计算机视觉", "value": 32}`` yields normalized
+    (category, value) pair signatures that preserve the binding.
+    """
+    pairs: List[tuple[str, str]] = []
+    for category_key in _PAIR_CATEGORY_KEYS:
+        if category_key not in item:
+            continue
+        category = _scalar(item[category_key])
+        if category is None:
+            continue
+        for value_key in _PAIR_VALUE_KEYS:
+            if value_key not in item:
+                continue
+            value = _scalar(item[value_key])
+            if value is not None:
+                pairs.append((category, value))
+    return pairs
+
+
+def _collect_payload_pairs(
+    value: Any, result: Counter[tuple[str, str]]
+) -> None:
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            if isinstance(item, Mapping):
+                for pair in _pairs_from_mapping(item):
+                    result[pair] += 1
+            _collect_payload_pairs(item, result)
+    elif isinstance(value, Mapping):
+        for key in (
+            "content",
+            "data",
+            "date",
+            "metric",
+            "name",
+            "output",
+            "period",
+            "series",
+            "unit",
+            "value",
+            "values",
+            "year",
+        ):
+            if key in value:
+                _collect_payload_pairs(value[key], result)
+
+
+def _authorized_record_pairs(
+    records: Iterable[Mapping[str, Any]],
+) -> Counter[tuple[str, str]]:
+    result: Counter[tuple[str, str]] = Counter()
+    for record in records:
+        _collect_payload_pairs(record, result)
+    return result
+
+
 def _axis_data(option: Mapping[str, Any]) -> Iterable[Any]:
     for key in ("xAxis", "yAxis"):
         axes = option.get(key, [])
@@ -259,18 +326,65 @@ def _axis_data(option: Mapping[str, Any]) -> Iterable[Any]:
 def chart_data_matches_records(
     option: Mapping[str, Any], records: Iterable[Mapping[str, Any]]
 ) -> bool:
-    """Verify every plotted value/label is present in selected source records."""
+    """Verify every plotted value/label is present in selected source records.
 
-    authorized = _authorized_record_scalars(records)
-    plotted: set[str] = set()
+    Pair-aware: axis categories are bound to their series values by index,
+    and pie/name+value items are bound by label, so a swapped or re-bound
+    (category, value) pair is rejected even when every scalar is authorized.
+    Multiplicity is preserved on both scalars and pairs, so a chart may not
+    repeat a value more often than the records contain it. When neither side
+    carries structured pairs the legacy scalar-subset check applies, and
+    graph/sankey payloads keep scalar-set semantics.
+    """
+
+    records = list(records)
+    authorized_scalars = _authorized_record_scalars(records)
+    authorized_pairs = _authorized_record_pairs(records)
+    plotted_scalars: Counter[str] = Counter()
+    plotted_pairs: Counter[tuple[str, str]] = Counter()
+    axis_lists = list(_axis_data(option))
+    category_axis = axis_lists[0] if axis_lists else []
+
     for series in _series_list(option):
-        _collect_payload_scalars(series.get("data"), plotted)
-        if str(series.get("type")) in {"graph", "sankey"}:
-            _collect_payload_scalars(series.get("nodes"), plotted)
-            _collect_payload_scalars(series.get("links"), plotted)
-    for data in _axis_data(option):
-        _collect_payload_scalars(data, plotted)
-    return bool(plotted) and plotted.issubset(authorized)
+        series_type = str(series.get("type"))
+        if series_type in {"graph", "sankey"}:
+            _collect_payload_scalars(series.get("nodes"), plotted_scalars)
+            _collect_payload_scalars(series.get("links"), plotted_scalars)
+            continue
+        data = series.get("data")
+        if isinstance(data, list) and data and all(
+            isinstance(item, Mapping) for item in data
+        ):
+            for item in data:
+                pairs = _pairs_from_mapping(item)
+                if pairs:
+                    plotted_pairs.update(pairs)
+                    for category, value in pairs:
+                        plotted_scalars[category] += 1
+                        plotted_scalars[value] += 1
+                else:
+                    _collect_payload_scalars(item, plotted_scalars)
+        elif isinstance(data, list):
+            for index, item in enumerate(data):
+                if index < len(category_axis):
+                    category = _scalar(category_axis[index])
+                    value = _scalar(item)
+                    if category is not None and value is not None:
+                        plotted_pairs[(category, value)] += 1
+                _collect_payload_scalars(item, plotted_scalars)
+
+    for item in category_axis:
+        _collect_payload_scalars(item, plotted_scalars)
+
+    if not plotted_scalars:
+        return False
+    if plotted_scalars - authorized_scalars:
+        return False
+    if authorized_pairs and plotted_pairs and (
+        plotted_pairs - authorized_pairs
+    ):
+        return False
+    return True
 
 
 def valid_base64_image(value: Any) -> bool:
