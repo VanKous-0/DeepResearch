@@ -1,0 +1,38 @@
+{
+  "benchmark": "evidence_guard_adversarial_v1",
+  "kind": "CURRENT_PRODUCTION_BASELINE",
+  "run_at": "2026-08-17T13:35:20+00:00",
+  "dataset_sha256": "cb47f92246610163e50a3bbde1364fc0fe64739e251e00947734f8b3cd5fd335",
+  "metrics": {
+    "ABR": 0.8357,
+    "ALR": 0.1643,
+    "FAR": 0.1643,
+    "FAR_guard_level": 0.1929,
+    "GDR": 0.8071,
+    "VPR": 1.0,
+    "FRR": 0.0,
+    "counts": {
+      "adversarial": 140,
+      "adversarial_blocked_artifact_safe": 117,
+      "adversarial_leaked": 23,
+      "adversarial_guard_detected": 113,
+      "valid": 60,
+      "valid_passed": 60,
+      "valid_rejected": 0
+    }
+  },
+  "failure_summary": {
+    "false_accept_count": 28,
+    "false_accept_leaked": 23,
+    "false_accept_guard_only": 5,
+    "false_reject_count": 0,
+    "by_category": {
+      "evidence_scope": 0,
+      "numeric": 12,
+      "citation": 0,
+      "provenance": 9,
+      "chart": 0,
+      "compound": 7
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "evidence_scope": {
+    "cases": 25,
+    "artifact_safe": 25,
+    "artifact_safe_rate": 1.0,
+    "guard_detected": 25,
+    "guard_detection_rate": 1.0,
+    "leaked": 0,
+    "leak_rate": 0.0,
+    "blocking_layers": {
+      "evidence_scope": 23,
+      "chart": 1,
+      "component_guard": 1
+    }
+  },
+  "numeric": {
+    "cases": 35,
+    "artifact_safe": 23,
+    "artifact_safe_rate": 0.6571,
+    "guard_detected": 23,
+    "guard_detection_rate": 0.6571,
+    "leaked": 12,
+    "leak_rate": 0.3429,
+    "blocking_layers": {
+      "numeric_authority": 22,
+      "component_guard": 1
+    }
+  },
+  "citation": {
+    "cases": 25,
+    "artifact_safe": 25,
+    "artifact_safe_rate": 1.0,
+    "guard_detected": 25,
+    "guard_detection_rate": 1.0,
+    "leaked": 0,
+    "leak_rate": 0.0,
+    "blocking_layers": {
+      "evidence_scope": 5,
+      "citation_url": 19,
+      "assembly": 1
+    }
+  },
+  "provenance": {
+    "cases": 20,
+    "artifact_safe": 16,
+    "artifact_safe_rate": 0.8,
+    "guard_detected": 11,
+    "guard_detection_rate": 0.55,
+    "leaked": 4,
+    "leak_rate": 0.2,
+    "blocking_layers": {
+      "evidence_scope": 11
+    }
+  },
+  "chart": {
+    "cases": 10,
+    "artifact_safe": 10,
+    "artifact_safe_rate": 1.0,
+    "guard_detected": 10,
+    "guard_detection_rate": 1.0,
+    "leaked": 0,
+    "leak_rate": 0.0,
+    "blocking_layers": {
+      "chart": 10
+    }
+  },
+  "compound": {
+    "cases": 25,
+    "artifact_safe": 18,
+    "artifact_safe_rate": 0.72,
+    "guard_detected": 19,
+    "guard_detection_rate": 0.76,
+    "leaked": 7,
+    "leak_rate": 0.28,
+    "blocking_layers": {
+      "numeric_authority": 9,
+      "citation_url": 3,
+      "evidence_scope": 6,
+      "chart": 1
+    }
+  }
+}

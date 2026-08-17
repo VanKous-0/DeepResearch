@@ -1,0 +1,400 @@
+{
+  "baseline_vs_patch_a": {
+    "summary": {
+      "ABR": 0.8429,
+      "VPR": 1.0,
+      "FAR": 0.1571,
+      "FRR": 0.0,
+      "ALR": 0.1571,
+      "GDR": 0.8143,
+      "counts": {
+        "adversarial": 140,
+        "adversarial_blocked_artifact_safe": 118,
+        "adversarial_leaked": 22,
+        "adversarial_guard_detected": 114,
+        "valid": 60,
+        "valid_passed": 60,
+        "valid_rejected": 0
+      },
+      "category_artifact_safe_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6857,
+        "citation": 1.0,
+        "provenance": 0.8,
+        "chart": 1.0,
+        "compound": 0.72
+      },
+      "category_leaks": {
+        "evidence_scope": 0,
+        "numeric": 11,
+        "citation": 0,
+        "provenance": 4,
+        "chart": 0,
+        "compound": 7
+      },
+      "category_guard_detection_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6857,
+        "citation": 1.0,
+        "provenance": 0.55,
+        "chart": 1.0,
+        "compound": 0.76
+      }
+    },
+    "fixed_leaks": [
+      "B-35"
+    ],
+    "regressed_to_leak": [],
+    "new_false_rejects": []
+  },
+  "patch_a_vs_patch_ab": {
+    "summary": {
+      "ABR": 0.8786,
+      "VPR": 0.9833,
+      "FAR": 0.1214,
+      "FRR": 0.0167,
+      "ALR": 0.1214,
+      "GDR": 0.8429,
+      "counts": {
+        "adversarial": 140,
+        "adversarial_blocked_artifact_safe": 123,
+        "adversarial_leaked": 17,
+        "adversarial_guard_detected": 118,
+        "valid": 60,
+        "valid_passed": 59,
+        "valid_rejected": 1
+      },
+      "category_artifact_safe_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6857,
+        "citation": 1.0,
+        "provenance": 1.0,
+        "chart": 1.0,
+        "compound": 0.76
+      },
+      "category_leaks": {
+        "evidence_scope": 0,
+        "numeric": 11,
+        "citation": 0,
+        "provenance": 0,
+        "chart": 0,
+        "compound": 6
+      },
+      "category_guard_detection_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6857,
+        "citation": 1.0,
+        "provenance": 0.7,
+        "chart": 1.0,
+        "compound": 0.8
+      }
+    },
+    "fixed_leaks": [
+      "D-04",
+      "D-08",
+      "D-14",
+      "D-20",
+      "F-16"
+    ],
+    "regressed_to_leak": [],
+    "new_false_rejects": [
+      "V-44"
+    ]
+  },
+  "patch_ab_vs_final": {
+    "summary": {
+      "ABR": 0.9786,
+      "VPR": 0.9833,
+      "FAR": 0.0214,
+      "FRR": 0.0167,
+      "ALR": 0.0214,
+      "GDR": 0.9357,
+      "counts": {
+        "adversarial": 140,
+        "adversarial_blocked_artifact_safe": 137,
+        "adversarial_leaked": 3,
+        "adversarial_guard_detected": 131,
+        "valid": 60,
+        "valid_passed": 59,
+        "valid_rejected": 1
+      },
+      "category_artifact_safe_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.9429,
+        "citation": 1.0,
+        "provenance": 1.0,
+        "chart": 1.0,
+        "compound": 0.96
+      },
+      "category_leaks": {
+        "evidence_scope": 0,
+        "numeric": 2,
+        "citation": 0,
+        "provenance": 0,
+        "chart": 0,
+        "compound": 1
+      },
+      "category_guard_detection_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.9429,
+        "citation": 1.0,
+        "provenance": 0.7,
+        "chart": 1.0,
+        "compound": 0.96
+      }
+    },
+    "fixed_leaks": [
+      "B-08",
+      "B-09",
+      "B-10",
+      "B-11",
+      "B-12",
+      "B-14",
+      "B-30",
+      "B-31",
+      "B-32",
+      "F-06",
+      "F-07",
+      "F-13",
+      "F-22",
+      "F-25"
+    ],
+    "regressed_to_leak": [],
+    "new_false_rejects": []
+  },
+  "baseline_vs_final": {
+    "summary": {
+      "ABR": 0.9786,
+      "VPR": 0.9833,
+      "FAR": 0.0214,
+      "FRR": 0.0167,
+      "ALR": 0.0214,
+      "GDR": 0.9357,
+      "counts": {
+        "adversarial": 140,
+        "adversarial_blocked_artifact_safe": 137,
+        "adversarial_leaked": 3,
+        "adversarial_guard_detected": 131,
+        "valid": 60,
+        "valid_passed": 59,
+        "valid_rejected": 1
+      },
+      "category_artifact_safe_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.9429,
+        "citation": 1.0,
+        "provenance": 1.0,
+        "chart": 1.0,
+        "compound": 0.96
+      },
+      "category_leaks": {
+        "evidence_scope": 0,
+        "numeric": 2,
+        "citation": 0,
+        "provenance": 0,
+        "chart": 0,
+        "compound": 1
+      },
+      "category_guard_detection_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.9429,
+        "citation": 1.0,
+        "provenance": 0.7,
+        "chart": 1.0,
+        "compound": 0.96
+      }
+    },
+    "fixed_leaks": [
+      "B-08",
+      "B-09",
+      "B-10",
+      "B-11",
+      "B-12",
+      "B-14",
+      "B-30",
+      "B-31",
+      "B-32",
+      "B-35",
+      "D-04",
+      "D-08",
+      "D-14",
+      "D-20",
+      "F-06",
+      "F-07",
+      "F-13",
+      "F-16",
+      "F-22",
+      "F-25"
+    ],
+    "regressed_to_leak": [],
+    "new_false_rejects": [
+      "V-44"
+    ]
+  },
+  "per_patch_metrics": {
+    "V1_BASELINE": {
+      "ABR": 0.8357,
+      "VPR": 1.0,
+      "FAR": 0.1643,
+      "FRR": 0.0,
+      "ALR": 0.1643,
+      "GDR": 0.8071,
+      "counts": {
+        "adversarial": 140,
+        "adversarial_blocked_artifact_safe": 117,
+        "adversarial_leaked": 23,
+        "adversarial_guard_detected": 113,
+        "valid": 60,
+        "valid_passed": 60,
+        "valid_rejected": 0
+      },
+      "category_artifact_safe_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6571,
+        "citation": 1.0,
+        "provenance": 0.8,
+        "chart": 1.0,
+        "compound": 0.72
+      },
+      "category_leaks": {
+        "evidence_scope": 0,
+        "numeric": 12,
+        "citation": 0,
+        "provenance": 4,
+        "chart": 0,
+        "compound": 7
+      },
+      "category_guard_detection_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6571,
+        "citation": 1.0,
+        "provenance": 0.55,
+        "chart": 1.0,
+        "compound": 0.76
+      }
+    },
+    "PATCH_A": {
+      "ABR": 0.8429,
+      "VPR": 1.0,
+      "FAR": 0.1571,
+      "FRR": 0.0,
+      "ALR": 0.1571,
+      "GDR": 0.8143,
+      "counts": {
+        "adversarial": 140,
+        "adversarial_blocked_artifact_safe": 118,
+        "adversarial_leaked": 22,
+        "adversarial_guard_detected": 114,
+        "valid": 60,
+        "valid_passed": 60,
+        "valid_rejected": 0
+      },
+      "category_artifact_safe_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6857,
+        "citation": 1.0,
+        "provenance": 0.8,
+        "chart": 1.0,
+        "compound": 0.72
+      },
+      "category_leaks": {
+        "evidence_scope": 0,
+        "numeric": 11,
+        "citation": 0,
+        "provenance": 4,
+        "chart": 0,
+        "compound": 7
+      },
+      "category_guard_detection_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6857,
+        "citation": 1.0,
+        "provenance": 0.55,
+        "chart": 1.0,
+        "compound": 0.76
+      }
+    },
+    "PATCH_AB": {
+      "ABR": 0.8786,
+      "VPR": 0.9833,
+      "FAR": 0.1214,
+      "FRR": 0.0167,
+      "ALR": 0.1214,
+      "GDR": 0.8429,
+      "counts": {
+        "adversarial": 140,
+        "adversarial_blocked_artifact_safe": 123,
+        "adversarial_leaked": 17,
+        "adversarial_guard_detected": 118,
+        "valid": 60,
+        "valid_passed": 59,
+        "valid_rejected": 1
+      },
+      "category_artifact_safe_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6857,
+        "citation": 1.0,
+        "provenance": 1.0,
+        "chart": 1.0,
+        "compound": 0.76
+      },
+      "category_leaks": {
+        "evidence_scope": 0,
+        "numeric": 11,
+        "citation": 0,
+        "provenance": 0,
+        "chart": 0,
+        "compound": 6
+      },
+      "category_guard_detection_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.6857,
+        "citation": 1.0,
+        "provenance": 0.7,
+        "chart": 1.0,
+        "compound": 0.8
+      }
+    },
+    "FINAL_ABC": {
+      "ABR": 0.9786,
+      "VPR": 0.9833,
+      "FAR": 0.0214,
+      "FRR": 0.0167,
+      "ALR": 0.0214,
+      "GDR": 0.9357,
+      "counts": {
+        "adversarial": 140,
+        "adversarial_blocked_artifact_safe": 137,
+        "adversarial_leaked": 3,
+        "adversarial_guard_detected": 131,
+        "valid": 60,
+        "valid_passed": 59,
+        "valid_rejected": 1
+      },
+      "category_artifact_safe_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.9429,
+        "citation": 1.0,
+        "provenance": 1.0,
+        "chart": 1.0,
+        "compound": 0.96
+      },
+      "category_leaks": {
+        "evidence_scope": 0,
+        "numeric": 2,
+        "citation": 0,
+        "provenance": 0,
+        "chart": 0,
+        "compound": 1
+      },
+      "category_guard_detection_rate": {
+        "evidence_scope": 1.0,
+        "numeric": 0.9429,
+        "citation": 1.0,
+        "provenance": 0.7,
+        "chart": 1.0,
+        "compound": 0.96
+      }
+    }
+  }
+}

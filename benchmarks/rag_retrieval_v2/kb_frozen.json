@@ -1,0 +1,19 @@
+{
+  "frozen_at": "2026-08-17 19:01:12",
+  "tenant": {
+    "user_id": "f16df124-e8a1-41c9-86d9-d7c7bab20f3f",
+    "knowledge_base_id": "bcc9d2c0-21de-4923-9562-9f8d3ff87c67"
+  },
+  "kb_name": "rag_benchmark_v2_kb",
+  "corpus_rule": "32 candidate PDFs minus excluded WEO and the 集智 digest collection => 31 frozen documents",
+  "excluded": {
+    "rel_path": "energy/WorldEnergyOutlook2025.pdf",
+    "document_id": "36809b89-2b64-4fa0-a5b8-e429f58f79b5",
+    "reason": "excluded by user decision: single oversized table chunk (157059 chars) exceeds Milvus 2.3 VARCHAR byte limit (65535); no rebuild per cost-protection rules"
+  },
+  "frozen_documents": 31,
+  "total_pg_chunks": 23249,
+  "total_milvus_chunks": 23249,
+  "fingerprint_sha256_pg_chunks": "56c68a373c39d569e692f773e555a6ec511523ab8234834838b542b3fa46ae18",
+  "milvus_collection": "knowledge_chunks_v2"
+}

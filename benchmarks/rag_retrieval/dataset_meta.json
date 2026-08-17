@@ -1,0 +1,43 @@
+{
+  "created_from": "real ingested corpus (production ingestion chain)",
+  "corpus": {
+    "chunk_count": 320,
+    "document_count": 4,
+    "documents": {
+      "422c704d-0845-4c88-a737-88563c9903c1": "华电科工.pdf",
+      "45cfb533-82db-46b3-86b8-cfb83cce654b": "中邮证券.pdf",
+      "4ba24d07-e92c-4a5e-a4f3-df3ec826ea30": "华鑫证券.pdf",
+      "d9f8f45f-e7ce-4b02-b9b1-6eb453de649a": "民银国际.pdf"
+    },
+    "pools": {
+      "semantic_paraphrase": 136,
+      "keyword_entity": 111,
+      "numeric_factual": 87,
+      "context_dependent": 37
+    }
+  },
+  "dataset": {
+    "sample_count": 38,
+    "per_type": {
+      "semantic_paraphrase": 10,
+      "keyword_entity": 8,
+      "numeric_factual": 10,
+      "context_dependent": 10
+    },
+    "seed": 20260816,
+    "query_generation_model": "qwen3-max",
+    "audit_thresholds": {
+      "overlap_reject": 0.6,
+      "overlap_warn": 0.4,
+      "lcs_reject": 12,
+      "lcs_warn": 8,
+      "near_dup_reject": 0.75
+    },
+    "excluded_count": 2,
+    "sha256": "35a259c4a2c2e385f319ad9b2fd858ad493cfc14c28afe2f69fac28bb9e3b2ba"
+  },
+  "tenant": {
+    "user_id": "a97eda78-e6dc-48d6-a0e6-6aebaf612311",
+    "knowledge_base_id": "d56c6481-8fdc-460d-aa28-aa78d44bf989"
+  }
+}

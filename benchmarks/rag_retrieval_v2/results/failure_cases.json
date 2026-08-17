@@ -1,0 +1,5096 @@
+{
+  "dense_to_hybrid_biggest_improvements": [
+    {
+      "sample_id": "bench-v2-0171",
+      "query": "人工智能医疗装备中的“大模型”与“小模型”各自适用于哪些临床场景？",
+      "query_type": "keyword_entity",
+      "domain": "medical_health",
+      "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+      "gold_chunk_ids": [
+        "786a1ea8-ffa1-5944-90a1-d9219d48bd98"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "dense_recall_at_8": 0.0,
+      "dense_mrr": 0.0,
+      "dense_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0180",
+      "query": "如何通过多方协作建立可信机制以应对XR领域信息失真问题？",
+      "query_type": "semantic_paraphrase",
+      "domain": "frontier_digital_economy",
+      "gold_document": "1860e4cd-d4ce-43e8-befd-c76bff7351a2",
+      "gold_chunk_ids": [
+        "9f581a80-ec8d-5534-86b0-c13f48447775"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "dense_recall_at_8": 0.0,
+      "dense_mrr": 0.0,
+      "dense_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0007",
+      "query": "劳动密集型产业在哪些环节的AI应用相对突出？",
+      "query_type": "semantic_paraphrase",
+      "domain": "ai_digital",
+      "gold_document": "188cd581-b515-42d2-841c-3e4c1909a380",
+      "gold_chunk_ids": [
+        "ccb62ed7-537a-50fa-a1e3-e3c4321d0cbb"
+      ],
+      "gold_rank": 2,
+      "recall_at_8": 1.0,
+      "mrr": 0.5,
+      "dense_recall_at_8": 0.0,
+      "dense_mrr": 0.0,
+      "dense_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0155",
+      "query": "低空共性平台在实现多源业务数据互联互通中起到什么关键作用？",
+      "query_type": "keyword_entity",
+      "domain": "automotive_mobility",
+      "gold_document": "74730bc7-d0b4-4aba-aa5e-3b7deb5b214c",
+      "gold_chunk_ids": [
+        "811d152e-b287-5612-beab-a2462105fbff"
+      ],
+      "gold_rank": 2,
+      "recall_at_8": 1.0,
+      "mrr": 0.5,
+      "dense_recall_at_8": 0.0,
+      "dense_mrr": 0.0,
+      "dense_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0204",
+      "query": "中国信息通信研究院发布的ICT十大趋势报告是哪一年的？",
+      "query_type": "numeric_factual",
+      "domain": "frontier_digital_economy",
+      "gold_document": "dc6b7887-13f3-4907-949a-ea9aa919dd14",
+      "gold_chunk_ids": [
+        "ec12562b-b027-509b-ab9a-e00f0f589c11"
+      ],
+      "gold_rank": 2,
+      "recall_at_8": 1.0,
+      "mrr": 0.5,
+      "dense_recall_at_8": 0.0,
+      "dense_mrr": 0.0,
+      "dense_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0214",
+      "query": "欧盟《人工智能法》第95条对人工智能系统的环境影响提出了哪些具体要求？",
+      "query_type": "table_clause",
+      "domain": "frontier_digital_economy",
+      "gold_document": "d2d1d2e1-3183-432f-8623-fd24d345cae7",
+      "gold_chunk_ids": [
+        "028092d7-5a21-5230-90b8-72da5d5bf671"
+      ],
+      "gold_rank": 6,
+      "recall_at_8": 1.0,
+      "mrr": 0.1667,
+      "dense_recall_at_8": 0.0,
+      "dense_mrr": 0.0,
+      "dense_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0173",
+      "query": "欧盟《人工智能法案》是在哪一年正式发布的？",
+      "query_type": "numeric_factual",
+      "domain": "medical_health",
+      "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+      "gold_chunk_ids": [
+        "406e91c8-c1ad-54f3-bc01-83286fa2015d"
+      ],
+      "gold_rank": 8,
+      "recall_at_8": 1.0,
+      "mrr": 0.125,
+      "dense_recall_at_8": 0.0,
+      "dense_mrr": 0.0,
+      "dense_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0218",
+      "query": "在人工智能等应用驱动下，该板块的全球市场规模已达到何种量级？",
+      "query_type": "context_dependent",
+      "domain": "frontier_digital_economy",
+      "gold_document": "ef02bdf2-50d4-4b79-8d05-a14f51bef068",
+      "gold_chunk_ids": [
+        "7f9c35fa-a7a0-5055-a4b8-c593907c2274"
+      ],
+      "gold_rank": 8,
+      "recall_at_8": 1.0,
+      "mrr": 0.125,
+      "dense_recall_at_8": 0.0,
+      "dense_mrr": 0.0,
+      "dense_gold_rank": null
+    }
+  ],
+  "dense_ok_hybrid_degraded": [
+    {
+      "sample_id": "bench-v2-0048",
+      "query": "人工智能安全风险呈现哪三个主要特点？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+      "gold_chunk_ids": [
+        "7990cd7a-8e12-5ceb-90c0-9f0c0a03a596"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0049",
+      "query": "该领域近年来专利活动激增的原因及其与关键技术突破的时间关联是什么？",
+      "query_type": "context_dependent",
+      "domain": "ai_digital",
+      "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+      "gold_chunk_ids": [
+        "e0d14565-72d2-5d9f-b66c-b451200a5116"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0066",
+      "query": "《人工智能产业发展研究报告（2025年）》中关于通用人工智能发展路径的短期技术重点是什么？",
+      "query_type": "hard_negative",
+      "domain": "ai_digital",
+      "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+      "gold_chunk_ids": [
+        "c4dc57bb-d221-53fd-84e6-d6b3c17fb682"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0133",
+      "query": "我国智能工厂梯度培育体系包含哪四个层级，各自侧重什么发展方向？",
+      "query_type": "semantic_paraphrase",
+      "domain": "manufacturing",
+      "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+      "gold_chunk_ids": [
+        "077b7a96-4873-5370-a8da-5ed48e1048ed"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0139",
+      "query": "智能工厂在仓储物流协同方面实现了哪些关键指标的全面提升？",
+      "query_type": "numeric_factual",
+      "domain": "manufacturing",
+      "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+      "gold_chunk_ids": [
+        "f49f48e0-98f5-54ce-b55a-4d3abd291aa6"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0140",
+      "query": "在卓越级智能工厂中，人工智能技术集群占关键技术总数的比例是多少？",
+      "query_type": "numeric_factual",
+      "domain": "manufacturing",
+      "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+      "gold_chunk_ids": [
+        "15d7d944-9049-580c-8fa8-f9a454a0a425"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0141",
+      "query": "制造业数字化转型各阶段的企业分布比例如何？",
+      "query_type": "numeric_factual",
+      "domain": "manufacturing",
+      "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+      "gold_chunk_ids": [
+        "dd635190-d485-52ea-8055-3f6cb026629b"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0142",
+      "query": "制造业数字化转型中，哪些企业在网络层和开放自动化层推出了代表性产品？",
+      "query_type": "table_clause",
+      "domain": "manufacturing",
+      "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+      "gold_chunk_ids": [
+        "f52599fa-d6f3-5e51-97e4-df61f2162568"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0146",
+      "query": "2025年智能工厂发展报告中提到的制造业竞争本质转变的核心是什么？",
+      "query_type": "hard_negative",
+      "domain": "manufacturing",
+      "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+      "gold_chunk_ids": [
+        "d9815275-5f72-556c-a7f0-018f2e67cc07"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0169",
+      "query": "国内团队为提升医学图像分割精度提出了哪些创新方法？",
+      "query_type": "semantic_paraphrase",
+      "domain": "medical_health",
+      "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+      "gold_chunk_ids": [
+        "458d8710-5bd4-5de9-8608-d8606a7c9094"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0170",
+      "query": "《智能化医疗装备产业蓝皮书（2025年）》的版权归属于哪家机构？",
+      "query_type": "keyword_entity",
+      "domain": "medical_health",
+      "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+      "gold_chunk_ids": [
+        "4f837061-2f43-55ac-bcae-9b814e607d71"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0178",
+      "query": "该板块提到的胰腺癌筛查技术为何能显著降低成本并提升可及性？",
+      "query_type": "context_dependent",
+      "domain": "medical_health",
+      "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+      "gold_chunk_ids": [
+        "d6f94111-a937-578c-99f3-729cfb6952d2"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0183",
+      "query": "5G-A相比5G在性能和应用场景上有哪些关键提升？",
+      "query_type": "semantic_paraphrase",
+      "domain": "frontier_digital_economy",
+      "gold_document": "9dd33f6c-f493-43e8-adbd-3832157398df",
+      "gold_chunk_ids": [
+        "0c6603da-c9de-576d-a597-14f3bc0a68be"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0210",
+      "query": "国家数据局和商务部对数字消费的定义分别侧重哪些方面？",
+      "query_type": "table_clause",
+      "domain": "frontier_digital_economy",
+      "gold_document": "dc6b7887-13f3-4907-949a-ea9aa919dd14",
+      "gold_chunk_ids": [
+        "3746370f-ccf2-54ce-bdda-489362ba1db0"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0211",
+      "query": "科技创新与产业创新融合中，有哪些具体举措用于提升传统产业效能并培育未来产业？",
+      "query_type": "table_clause",
+      "domain": "frontier_digital_economy",
+      "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+      "gold_chunk_ids": [
+        "14e42868-a113-5602-a16e-47940cd5930d"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    }
+  ],
+  "hybrid_to_hybrid_gte_rerank_v2_biggest_improvements": [
+    {
+      "sample_id": "bench-v2-0024",
+      "query": "OpenAI的ChatGPT在深度对话中存在哪些安全防护失效的风险？",
+      "query_type": "keyword_entity",
+      "domain": "ai_digital",
+      "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+      "gold_chunk_ids": [
+        "8cf671ca-7558-5f95-aa57-0fcc7b57c80e"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0029",
+      "query": "当前具备自我复制能力的大语言模型在主流测评中占比多少？",
+      "query_type": "numeric_factual",
+      "domain": "ai_digital",
+      "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+      "gold_chunk_ids": [
+        "1178e3ec-6f9c-5502-84b1-79701168bf28"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0034",
+      "query": "长距RDMA技术依赖的高性能网络协议栈对底层网络有哪些关键能力要求？",
+      "query_type": "numeric_factual",
+      "domain": "ai_digital",
+      "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+      "gold_chunk_ids": [
+        "a7d4e737-5041-5ff6-ae93-7f6a593ca052"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0042",
+      "query": "使用AI与未使用AI的客服人员在工作效率上有何差异？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+      "gold_chunk_ids": [
+        "7d6481c4-5a64-52a0-b9e9-27e6df01f2b2"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0048",
+      "query": "人工智能安全风险呈现哪三个主要特点？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+      "gold_chunk_ids": [
+        "7990cd7a-8e12-5ceb-90c0-9f0c0a03a596"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0049",
+      "query": "该领域近年来专利活动激增的原因及其与关键技术突破的时间关联是什么？",
+      "query_type": "context_dependent",
+      "domain": "ai_digital",
+      "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+      "gold_chunk_ids": [
+        "e0d14565-72d2-5d9f-b66c-b451200a5116"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    }
+  ],
+  "hybrid_gte_rerank_v2_gold_pushed_out": [
+    {
+      "sample_id": "bench-v2-0028",
+      "query": "2024年中国公有云IaaS和PaaS市场份额排名前五的厂商有哪些？",
+      "query_type": "numeric_factual",
+      "domain": "ai_digital",
+      "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+      "gold_chunk_ids": [
+        "f6942fe1-d481-5708-83d2-392544b82e66"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0031",
+      "query": "2024年受访企业中，生成式AI在营销与销售职能中最常见的应用场景有哪些？",
+      "query_type": "numeric_factual",
+      "domain": "ai_digital",
+      "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+      "gold_chunk_ids": [
+        "56a1766f-049f-5229-9819-c2cf4a1a57da"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0040",
+      "query": "先进计算发展指数中，衡量智能算力规模的具体指标是什么？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "e0a9d970-2d4c-44a4-8a44-eda069321d67",
+      "gold_chunk_ids": [
+        "4f81dd11-725c-5138-9a3c-39d28d3076d2"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0044",
+      "query": "AI指数报告2026中，地球科学领域涉及哪些类型的AI相关内容及其页码？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+      "gold_chunk_ids": [
+        "4b50351e-da30-5881-981a-7036623f1997"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0045",
+      "query": "交通行业云智升级中，公路和民航领域分别有哪些核心系统的智能化改造方向？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+      "gold_chunk_ids": [
+        "766e7f0e-b159-51b9-94d6-ed95e021af4c"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0079",
+      "query": "大型水电项目除主体建设外，还有哪些因素会显著推高整体投资成本？",
+      "query_type": "semantic_paraphrase",
+      "domain": "energy",
+      "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+      "gold_chunk_ids": [
+        "af547921-3b78-55a5-9090-f8d9763741a2"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0086",
+      "query": "2025年全球镍市场供需情况如何，特别是印尼作为最大生产国的表现？",
+      "query_type": "keyword_entity",
+      "domain": "energy",
+      "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+      "gold_chunk_ids": [
+        "da807383-f169-573a-bf8d-0ac923f79fb2"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0109",
+      "query": "可再生能源领域常用缩写如LCOE、BESS、CAPEX等具体代表什么含义？",
+      "query_type": "table_clause",
+      "domain": "energy",
+      "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+      "gold_chunk_ids": [
+        "9ea21d84-ffb0-5627-b0f9-669f306f8b97"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0123",
+      "query": "2026年全球关键矿产展望报告中关于贸易和产业政策如何加剧市场不确定性的分析",
+      "query_type": "hard_negative",
+      "domain": "energy",
+      "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+      "gold_chunk_ids": [
+        "8f9a5938-134f-51b2-8a68-7b04c77b76a9"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    }
+  ],
+  "hybrid_to_hybrid_qwen3_rerank_biggest_improvements": [
+    {
+      "sample_id": "bench-v2-0002",
+      "query": "云与应用深度融合背景下，如何构建覆盖全链路的运行安全保障体系？",
+      "query_type": "semantic_paraphrase",
+      "domain": "ai_digital",
+      "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+      "gold_chunk_ids": [
+        "69c7d80e-afc9-5b1f-a1fc-db1651a29b29"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0024",
+      "query": "OpenAI的ChatGPT在深度对话中存在哪些安全防护失效的风险？",
+      "query_type": "keyword_entity",
+      "domain": "ai_digital",
+      "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+      "gold_chunk_ids": [
+        "8cf671ca-7558-5f95-aa57-0fcc7b57c80e"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0029",
+      "query": "当前具备自我复制能力的大语言模型在主流测评中占比多少？",
+      "query_type": "numeric_factual",
+      "domain": "ai_digital",
+      "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+      "gold_chunk_ids": [
+        "1178e3ec-6f9c-5502-84b1-79701168bf28"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0034",
+      "query": "长距RDMA技术依赖的高性能网络协议栈对底层网络有哪些关键能力要求？",
+      "query_type": "numeric_factual",
+      "domain": "ai_digital",
+      "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+      "gold_chunk_ids": [
+        "a7d4e737-5041-5ff6-ae93-7f6a593ca052"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0042",
+      "query": "使用AI与未使用AI的客服人员在工作效率上有何差异？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+      "gold_chunk_ids": [
+        "7d6481c4-5a64-52a0-b9e9-27e6df01f2b2"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    },
+    {
+      "sample_id": "bench-v2-0048",
+      "query": "人工智能安全风险呈现哪三个主要特点？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+      "gold_chunk_ids": [
+        "7990cd7a-8e12-5ceb-90c0-9f0c0a03a596"
+      ],
+      "gold_rank": 1,
+      "recall_at_8": 1.0,
+      "mrr": 1.0,
+      "hybrid_mrr": 0.0,
+      "hybrid_gold_rank": null
+    }
+  ],
+  "hybrid_qwen3_rerank_gold_pushed_out": [
+    {
+      "sample_id": "bench-v2-0040",
+      "query": "先进计算发展指数中，衡量智能算力规模的具体指标是什么？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "e0a9d970-2d4c-44a4-8a44-eda069321d67",
+      "gold_chunk_ids": [
+        "4f81dd11-725c-5138-9a3c-39d28d3076d2"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0093",
+      "query": "2010到2025年间CSP项目的平均装机规模和平均储热时长变化情况如何？",
+      "query_type": "keyword_entity",
+      "domain": "energy",
+      "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+      "gold_chunk_ids": [
+        "f564160c-ad20-52ae-aec5-93ac53d4e559"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0123",
+      "query": "2026年全球关键矿产展望报告中关于贸易和产业政策如何加剧市场不确定性的分析",
+      "query_type": "hard_negative",
+      "domain": "energy",
+      "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+      "gold_chunk_ids": [
+        "8f9a5938-134f-51b2-8a68-7b04c77b76a9"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0134",
+      "query": "制造业数字化转型为何强调分阶段推进并持续优化？",
+      "query_type": "semantic_paraphrase",
+      "domain": "manufacturing",
+      "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+      "gold_chunk_ids": [
+        "35290baf-07af-514b-a59d-544b7fdc6752"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0171",
+      "query": "人工智能医疗装备中的“大模型”与“小模型”各自适用于哪些临床场景？",
+      "query_type": "keyword_entity",
+      "domain": "medical_health",
+      "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+      "gold_chunk_ids": [
+        "786a1ea8-ffa1-5944-90a1-d9219d48bd98"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    }
+  ],
+  "recall8_misses": {
+    "dense_only": [
+      {
+        "sample_id": "bench-v2-0002",
+        "query": "云与应用深度融合背景下，如何构建覆盖全链路的运行安全保障体系？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "69c7d80e-afc9-5b1f-a1fc-db1651a29b29"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0007",
+        "query": "劳动密集型产业在哪些环节的AI应用相对突出？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "188cd581-b515-42d2-841c-3e4c1909a380",
+        "gold_chunk_ids": [
+          "ccb62ed7-537a-50fa-a1e3-e3c4321d0cbb"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0016",
+        "query": "法国竞争管理局为何对谷歌处以2.5亿欧元罚款？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "c25b8f93-1275-5771-91b6-71e011edccbd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0019",
+        "query": "智能体技术如何通过'秒哒'平台支持中小企业实现无代码开发？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "188cd581-b515-42d2-841c-3e4c1909a380",
+        "gold_chunk_ids": [
+          "32db728c-7a86-5011-b35a-c65caa80e1ac"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0021",
+        "query": "AI解决千禧年大奖难题的概率有多大？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "676fbb74-9c3e-5583-bb44-69fedbb6a191"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0024",
+        "query": "OpenAI的ChatGPT在深度对话中存在哪些安全防护失效的风险？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+        "gold_chunk_ids": [
+          "8cf671ca-7558-5f95-aa57-0fcc7b57c80e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0029",
+        "query": "当前具备自我复制能力的大语言模型在主流测评中占比多少？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+        "gold_chunk_ids": [
+          "1178e3ec-6f9c-5502-84b1-79701168bf28"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0034",
+        "query": "长距RDMA技术依赖的高性能网络协议栈对底层网络有哪些关键能力要求？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+        "gold_chunk_ids": [
+          "a7d4e737-5041-5ff6-ae93-7f6a593ca052"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0042",
+        "query": "使用AI与未使用AI的客服人员在工作效率上有何差异？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "7d6481c4-5a64-52a0-b9e9-27e6df01f2b2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0050",
+        "query": "该报告如何体现AI已从可能性转变为现实，并反映人类共同塑造未来的进程？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "8856aa5b-a920-50a2-84bd-941a486572d4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0057",
+        "query": "该阶段可能带来哪些深层次安全风险及治理挑战？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+        "gold_chunk_ids": [
+          "5d0ece12-1e0a-58c2-b5d0-246486b6ae8a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0058",
+        "query": "2025年用于统计全部人工智能领域论文的PubMed检索式是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "76ab87ae-6dbb-5c8f-84f8-58e5aeab2a1c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0059",
+        "query": "2024年中国公有云IaaS市场中各厂商的份额占比情况如何？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "0b60c872-0565-5cfe-aba6-e5f3fdbce945"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0063",
+        "query": "2025年发布的综合算力指数蓝皮书中‘模力’章节的核心指标是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "adf80dba-bf1e-4e88-90be-32605111d1a7",
+        "gold_chunk_ids": [
+          "35574211-6975-5b92-8e8f-af443ec9dc83"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0064",
+        "query": "2007年WIPO报告中关于生成式AI在生命科学领域的应用涉及哪些关键技术方向？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "64b2c9cb-0979-5f7c-b39f-6d98e135fa72"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0067",
+        "query": "2025年发布的算力互联网体系架构研究报告中，中国信通院对算力互联网的概念是如何定义的？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+        "gold_chunk_ids": [
+          "ad86e0c7-8d64-5bb2-965c-676ccfe24fab"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0082",
+        "query": "当前政策设定下，能源系统转型的基准情景是如何设定技术推广障碍的？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "5fe2533c-a7da-5e3d-985a-456ddc555e53"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0083",
+        "query": "俄罗斯未来几年电力需求预计会如何变化？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "9171977c-e8fb-5566-85a4-8fce44e53635"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0090",
+        "query": "MWh在可再生能源成本报告中代表什么单位？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "43ce56e0-71af-510f-9d8f-3182cfe0200a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0095",
+        "query": "核燃料包壳管所用的关键矿物在全球的开采和精炼主要集中在哪些国家？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "fb5e6362-a4f4-5cc0-9360-89edb0c5d0c9"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0096",
+        "query": "2025年印度电力需求增速放缓的主要原因是什么？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "73a6f464-baae-5d4a-80e3-b23386567eb6"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0103",
+        "query": "哪些机构在近年发布了关于风电运维成本的预测数据？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "4f17cfa1-d8a9-5876-acae-e7f8d543185e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0106",
+        "query": "水电项目运维成本中人工工资占比的最低、平均和最高值分别是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "e494bb5d-f6a0-5f42-86a7-edbe025ecd21"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0107",
+        "query": "欧亚地区2023至2030年各类电源发电量及年均复合增长率是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "27cd8ae3-842c-5f0e-9bda-b0c67421be8f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0110",
+        "query": "哪些国家采用了非固定并网协议来管理电网接入？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "15621dfb-9425-5913-ad09-d089204eb04c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0116",
+        "query": "该板块中提到的公司通过何种标准提升了其环境与社会绩效的透明度？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "a0eb0df5-b9e7-51fd-86cb-56715d5515bf"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0120",
+        "query": "该板块在2025年的单位装机成本降至多少？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d21b7f2c-a21c-563b-a0c1-35a4ff8dab7b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0121",
+        "query": "2025年可再生能源在避免化石燃料支出和碳排放方面的具体贡献是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d530b685-dd35-54d8-9655-397829018a0e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0127",
+        "query": "2025至2026年全球可再生能源发电总装机成本预测数据出自哪份IRENA报告？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "f8e7e272-d3a5-5d95-bbfa-d5b37f5268a1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0128",
+        "query": "2025年法国为促进可再生能源消纳实施了哪些电价机制调整？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "cdc7863f-88d7-5cb7-bfc9-cf2b5bcdde67"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0129",
+        "query": "国际能源署2026年全球关键矿产展望报告中关于政策追踪工具覆盖的国家数量是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "4ec832a2-336c-5f7e-a238-2e01fa40fcfd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0145",
+        "query": "该板块在研发设计环节的数字化水平为何相对滞后，又如何通过数智技术突破创新瓶颈？",
+        "query_type": "context_dependent",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "2a48624e-2d87-5bea-845b-e5ab0c04d257"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0155",
+        "query": "低空共性平台在实现多源业务数据互联互通中起到什么关键作用？",
+        "query_type": "keyword_entity",
+        "domain": "automotive_mobility",
+        "gold_document": "74730bc7-d0b4-4aba-aa5e-3b7deb5b214c",
+        "gold_chunk_ids": [
+          "811d152e-b287-5612-beab-a2462105fbff"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0164",
+        "query": "该板块在低空产业应用方面与国外相比有哪些不同特点？",
+        "query_type": "context_dependent",
+        "domain": "automotive_mobility",
+        "gold_document": "74730bc7-d0b4-4aba-aa5e-3b7deb5b214c",
+        "gold_chunk_ids": [
+          "03cbdf19-e0fb-528b-921a-73250fd33b76"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0168",
+        "query": "当前医疗AI中实现多模态数据对齐的主要模型架构有哪些？",
+        "query_type": "semantic_paraphrase",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "41920241-b4be-58ee-891d-6b89cfbdaed4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0171",
+        "query": "人工智能医疗装备中的“大模型”与“小模型”各自适用于哪些临床场景？",
+        "query_type": "keyword_entity",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "786a1ea8-ffa1-5944-90a1-d9219d48bd98"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0173",
+        "query": "欧盟《人工智能法案》是在哪一年正式发布的？",
+        "query_type": "numeric_factual",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "406e91c8-c1ad-54f3-bc01-83286fa2015d"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0174",
+        "query": "欧盟对人工智能医疗装备实施的双重监管具体包含哪些法规和法案？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ef356533-8692-5904-9771-610abf3f7e9f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0176",
+        "query": "我国在人工智能医疗装备发展方面还有哪些待完善的政策或措施？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ee5955b5-1e03-5cf3-a97c-ab5596d3c397"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0179",
+        "query": "近年来我国制造业在高端化、智能化转型方面取得了哪些进展？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+        "gold_chunk_ids": [
+          "5c1e38c9-ca3b-5af2-a100-1b4eefcf1325"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0180",
+        "query": "如何通过多方协作建立可信机制以应对XR领域信息失真问题？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "1860e4cd-d4ce-43e8-befd-c76bff7351a2",
+        "gold_chunk_ids": [
+          "9f581a80-ec8d-5534-86b0-c13f48447775"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0194",
+        "query": "宁德时代在德国图林根州工厂部署的5G专网由哪家电信企业打造？",
+        "query_type": "keyword_entity",
+        "domain": "frontier_digital_economy",
+        "gold_document": "6e04758a-ac28-4d2e-9c7c-747ad3b2ba62",
+        "gold_chunk_ids": [
+          "fcb21f23-187e-5457-b6a1-0f7f302f80b1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0201",
+        "query": "根据2025年虚拟现实研究报告，XR 3.0生态阶段的产业规模达到什么水平？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "1860e4cd-d4ce-43e8-befd-c76bff7351a2",
+        "gold_chunk_ids": [
+          "e9335545-aff3-526b-9725-bab42bb4619e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0204",
+        "query": "中国信息通信研究院发布的ICT十大趋势报告是哪一年的？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "dc6b7887-13f3-4907-949a-ea9aa919dd14",
+        "gold_chunk_ids": [
+          "ec12562b-b027-509b-ab9a-e00f0f589c11"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0208",
+        "query": "2025年主流手机品牌中，哪些机型搭载了高容量电池？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "8879a014-8618-5f35-8315-601d3bfba375"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0214",
+        "query": "欧盟《人工智能法》第95条对人工智能系统的环境影响提出了哪些具体要求？",
+        "query_type": "table_clause",
+        "domain": "frontier_digital_economy",
+        "gold_document": "d2d1d2e1-3183-432f-8623-fd24d345cae7",
+        "gold_chunk_ids": [
+          "028092d7-5a21-5230-90b8-72da5d5bf671"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0218",
+        "query": "在人工智能等应用驱动下，该板块的全球市场规模已达到何种量级？",
+        "query_type": "context_dependent",
+        "domain": "frontier_digital_economy",
+        "gold_document": "ef02bdf2-50d4-4b79-8d05-a14f51bef068",
+        "gold_chunk_ids": [
+          "7f9c35fa-a7a0-5055-a4b8-c593907c2274"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0229",
+        "query": "2025年新一代智能终端蓝皮书中，硬件底座从哪五个维度支撑AI终端的‘四新’能力？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "c115b593-37c2-5860-829a-475ca1d77453"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0232",
+        "query": "2022年中国电信普遍服务中光纤宽带网络普及的具体进展如何？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "9bd01355-6a7d-4057-981b-57e84d7d6a42",
+        "gold_chunk_ids": [
+          "486a8ac6-6d6b-5429-a9ab-42c944129538"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0233",
+        "query": "2025年《全球数字治理蓝皮书》中关于促进数字经济包容发展的核心关切是什么？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "d2d1d2e1-3183-432f-8623-fd24d345cae7",
+        "gold_chunk_ids": [
+          "675d19b8-17de-54bf-9fc5-64c03537a079"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0235",
+        "query": "2024年全球初创企业数量中，美国、欧盟和中国各自占比分别是多少？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "2b3ee1e6-9553-448f-ad22-d33335222f38",
+        "gold_chunk_ids": [
+          "558e588f-b65b-54c6-8a17-24fa6aa7f0b0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      }
+    ],
+    "bm25_only": [
+      {
+        "sample_id": "bench-v2-0002",
+        "query": "云与应用深度融合背景下，如何构建覆盖全链路的运行安全保障体系？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "69c7d80e-afc9-5b1f-a1fc-db1651a29b29"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0003",
+        "query": "2025年人工智能在科学与医学领域报告中涉及了哪些研究人员？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "25521fe5-231c-5c24-9a03-27504aff0509"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0009",
+        "query": "当前生成式人工智能技术在现实场景中有哪些主要应用领域？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "79c2aca6-f215-513f-9138-e1d635b950c7"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0010",
+        "query": "先进计算发展评估中所用的基础统计数据来自哪些官方渠道？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "e0a9d970-2d4c-44a4-8a44-eda069321d67",
+        "gold_chunk_ids": [
+          "ad87478d-5034-5bb9-853a-992cdaaf2da0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0011",
+        "query": "自2013年以来获得超150万美元融资的人工智能企业，其投资分布情况如何？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "c0063459-165f-5f51-a086-9308c726395a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0016",
+        "query": "法国竞争管理局为何对谷歌处以2.5亿欧元罚款？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "c25b8f93-1275-5771-91b6-71e011edccbd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0017",
+        "query": "用于挖掘非专利文献中软件和数据集提及的成熟文本挖掘工具具有哪些可扩展性特点？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "c4b8b0cf-6896-567a-85c6-1e7837174917"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0019",
+        "query": "智能体技术如何通过'秒哒'平台支持中小企业实现无代码开发？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "188cd581-b515-42d2-841c-3e4c1909a380",
+        "gold_chunk_ids": [
+          "32db728c-7a86-5011-b35a-c65caa80e1ac"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0021",
+        "query": "AI解决千禧年大奖难题的概率有多大？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "676fbb74-9c3e-5583-bb44-69fedbb6a191"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0023",
+        "query": "加州大学伯克利分校在人工智能领域拥有多少专利？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "999074e4-688c-55f0-92c6-f833a5fce02c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0027",
+        "query": "AP考试参与人数在最近两年间的增长率发生了怎样的变化？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "fc134bc6-6409-5a30-bd8e-30e8f8790756"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0030",
+        "query": "我国运力分指数排名前十的省级行政区中，东部地区占比是多少？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "adf80dba-bf1e-4e88-90be-32605111d1a7",
+        "gold_chunk_ids": [
+          "5bb092b1-789f-55a8-badc-d8fbca83f5d6"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0031",
+        "query": "2024年受访企业中，生成式AI在营销与销售职能中最常见的应用场景有哪些？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "56a1766f-049f-5229-9819-c2cf4a1a57da"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0032",
+        "query": "2014至2023年间，生成式人工智能在地图学领域的相关指标情况如何？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "aa04d0e8-b302-56bd-a46f-38cb726e3846"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0040",
+        "query": "先进计算发展指数中，衡量智能算力规模的具体指标是什么？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "e0a9d970-2d4c-44a4-8a44-eda069321d67",
+        "gold_chunk_ids": [
+          "4f81dd11-725c-5138-9a3c-39d28d3076d2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0042",
+        "query": "使用AI与未使用AI的客服人员在工作效率上有何差异？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "7d6481c4-5a64-52a0-b9e9-27e6df01f2b2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0043",
+        "query": "合成数据和真实数据在生成方式与获取限制上有何区别？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "944b8e4f-42f2-5a39-9913-14ed7b244584"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0044",
+        "query": "AI指数报告2026中，地球科学领域涉及哪些类型的AI相关内容及其页码？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "4b50351e-da30-5881-981a-7036623f1997"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0045",
+        "query": "交通行业云智升级中，公路和民航领域分别有哪些核心系统的智能化改造方向？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "766e7f0e-b159-51b9-94d6-ed95e021af4c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0048",
+        "query": "人工智能安全风险呈现哪三个主要特点？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+        "gold_chunk_ids": [
+          "7990cd7a-8e12-5ceb-90c0-9f0c0a03a596"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0049",
+        "query": "该领域近年来专利活动激增的原因及其与关键技术突破的时间关联是什么？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "e0d14565-72d2-5d9f-b66c-b451200a5116"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0050",
+        "query": "该报告如何体现AI已从可能性转变为现实，并反映人类共同塑造未来的进程？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "8856aa5b-a920-50a2-84bd-941a486572d4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0052",
+        "query": "该板块提到，训练数据质量对模型性能有何影响？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "b086d542-60da-5ffa-87b7-f96966b91146"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0057",
+        "query": "该阶段可能带来哪些深层次安全风险及治理挑战？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+        "gold_chunk_ids": [
+          "5d0ece12-1e0a-58c2-b5d0-246486b6ae8a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0058",
+        "query": "2025年用于统计全部人工智能领域论文的PubMed检索式是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "76ab87ae-6dbb-5c8f-84f8-58e5aeab2a1c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0059",
+        "query": "2024年中国公有云IaaS市场中各厂商的份额占比情况如何？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "0b60c872-0565-5cfe-aba6-e5f3fdbce945"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0063",
+        "query": "2025年发布的综合算力指数蓝皮书中‘模力’章节的核心指标是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "adf80dba-bf1e-4e88-90be-32605111d1a7",
+        "gold_chunk_ids": [
+          "35574211-6975-5b92-8e8f-af443ec9dc83"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0064",
+        "query": "2007年WIPO报告中关于生成式AI在生命科学领域的应用涉及哪些关键技术方向？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "64b2c9cb-0979-5f7c-b39f-6d98e135fa72"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0065",
+        "query": "2025年3月版Epoch数据集收录的标志性模型论文依据哪些标准筛选？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "d3b634f7-51f3-58ba-9ac3-27425717d06b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0066",
+        "query": "《人工智能产业发展研究报告（2025年）》中关于通用人工智能发展路径的短期技术重点是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+        "gold_chunk_ids": [
+          "c4dc57bb-d221-53fd-84e6-d6b3c17fb682"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0067",
+        "query": "2025年发布的算力互联网体系架构研究报告中，中国信通院对算力互联网的概念是如何定义的？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+        "gold_chunk_ids": [
+          "ad86e0c7-8d64-5bb2-965c-676ccfe24fab"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0069",
+        "query": "2026年报告中提到哪个国家计划将用于生成儿童性虐待图像的AI工具定为犯罪？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "13e5f051-6652-5e73-9e28-919f21299a49"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0072",
+        "query": "中东冲突对全球高纯铝供应及主要进口国的影响如何？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "f2a38e73-5f0f-5684-a71b-2e611410783d"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0073",
+        "query": "申请电网接入时需提供哪些土地权益和资金证明以体现项目商业可行性？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "7482c58b-fe37-582d-b7d7-242be2340cbf"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0074",
+        "query": "2025年光热发电项目成本构成中，哪些部分占比下降，哪些因并网复杂性而上升？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "a6375176-4408-541a-bd52-68cb186a241b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0075",
+        "query": "拉美哪些矿业公司正在通过可再生能源推动脱碳？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "07df6619-557a-5234-874a-01836f7a4af2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0076",
+        "query": "中国光伏行业为应对内卷，头部企业如何通过联合行动整合多晶硅产能？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "e486eaac-53f4-5461-b6c8-ab5214db002b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0077",
+        "query": "生物质发电厂的容量因数受哪些因素影响，特别是原料供应稳定性与气候变化的作用？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "69d2d85d-0590-5ee8-8a83-bc54718cab24"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0078",
+        "query": "为何过度配置可再生能源发电设备虽减少总发电量，却能提升每度电的平均售电收益？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "6e8f3fb2-abf0-5bae-8d33-fe5dd735a98d"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0079",
+        "query": "大型水电项目除主体建设外，还有哪些因素会显著推高整体投资成本？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "af547921-3b78-55a5-9090-f8d9763741a2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0080",
+        "query": "为何现有加工中心在矿物精炼环节更具成本优势？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "745a414a-cc5c-52fc-a9c4-9aed95bdf38a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0081",
+        "query": "加拿大已投运和在建的电池储能项目总容量及充放电时长分布情况如何？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "d8774c1b-461c-512d-bc75-38695ca9a3b0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0082",
+        "query": "当前政策设定下，能源系统转型的基准情景是如何设定技术推广障碍的？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "5fe2533c-a7da-5e3d-985a-456ddc555e53"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0083",
+        "query": "俄罗斯未来几年电力需求预计会如何变化？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "9171977c-e8fb-5566-85a4-8fce44e53635"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0084",
+        "query": "2025年芬兰负电价小时数相比2024年有何变化？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "63b49869-2af7-5438-89bc-b359016699eb"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0085",
+        "query": "中国2025年海上风电项目的加权平均水深是多少？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "c5886853-3115-552b-a4fd-025db4cd8706"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0086",
+        "query": "2025年全球镍市场供需情况如何，特别是印尼作为最大生产国的表现？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "da807383-f169-573a-bf8d-0ac923f79fb2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0088",
+        "query": "哪些国家具备关键矿产的生产基础设施可用于紧急储备？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "e00e23b8-5db3-54d1-8c70-432c6bcaf629"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0089",
+        "query": "煤电在电力结构中的占比将如何变化？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "184b725e-c00a-5dce-96a7-ae898fb7d75e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0090",
+        "query": "MWh在可再生能源成本报告中代表什么单位？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "43ce56e0-71af-510f-9d8f-3182cfe0200a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0091",
+        "query": "2023至2035年全球电池回收中预处理与材料回收产能的分布情况如何？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "80f2b228-4694-5f85-a4ea-dca468adacff"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0092",
+        "query": "马来西亚2025年电力需求增长的主要驱动因素有哪些？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "4b8b95f2-fb92-51ba-9a36-de5af32ba626"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0093",
+        "query": "2010到2025年间CSP项目的平均装机规模和平均储热时长变化情况如何？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "f564160c-ad20-52ae-aec5-93ac53d4e559"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0094",
+        "query": "澳大利亚Culcairn太阳能电站采用模块安装机器人后，安装时间和成本分别降低了多少？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "f19ffc6b-6289-5adc-877c-7e3e42ab778a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0095",
+        "query": "核燃料包壳管所用的关键矿物在全球的开采和精炼主要集中在哪些国家？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "fb5e6362-a4f4-5cc0-9360-89edb0c5d0c9"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0096",
+        "query": "2025年印度电力需求增速放缓的主要原因是什么？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "73a6f464-baae-5d4a-80e3-b23386567eb6"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0097",
+        "query": "2025年上半年中国以外地区陆上风机价格变动趋势及不同类别机组价格差异情况如何？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "071ab72d-fc8e-5fd5-a46f-8de28e65d5ad"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0098",
+        "query": "2025年石墨电极市场价格变动情况及背后的主要影响因素是什么？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "db866d7c-f95c-543d-90b7-3c2247b1b6ac"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0099",
+        "query": "截至2024年底，哥斯达黎加在拉丁美洲的电动汽车市场占有率处于什么水平？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "504bbdb6-2ab0-5768-83cb-7a83b45f2fc6"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0100",
+        "query": "改造现有水电站加装可逆式水泵水轮机在技术上是否可行？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "af573cde-1d21-525d-8270-3ff582796f7c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0101",
+        "query": "关键矿产价格在近年触底后反弹，哪些基础金属在此期间涨幅显著？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "8201a329-9fce-5efd-9115-de74896b0658"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0102",
+        "query": "美国可再生能源发电的年均增长率预计是多少？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "51882835-6f7f-546f-84f9-4a7524e8bb5f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0103",
+        "query": "哪些机构在近年发布了关于风电运维成本的预测数据？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "4f17cfa1-d8a9-5876-acae-e7f8d543185e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0104",
+        "query": "哪些国家已实施强迫劳动进口禁令，并计划在2026年或之后扩大相关措施？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "3bac81e4-f72f-553a-aa4e-f11bff6199d9"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0105",
+        "query": "德国2025年出台的太阳能相关法案对新建分布式光伏并网容量设定了怎样的限制条件？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "0c58659b-c08d-5d20-b154-30e13aabb231"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0106",
+        "query": "水电项目运维成本中人工工资占比的最低、平均和最高值分别是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "e494bb5d-f6a0-5f42-86a7-edbe025ecd21"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0107",
+        "query": "欧亚地区2023至2030年各类电源发电量及年均复合增长率是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "27cd8ae3-842c-5f0e-9bda-b0c67421be8f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0108",
+        "query": "在不同政策情景下，2050年清洁能源领域对镍的需求量及其占总需求的比例是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "545edac6-a721-5e2d-b811-e88335a57565"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0109",
+        "query": "可再生能源领域常用缩写如LCOE、BESS、CAPEX等具体代表什么含义？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "9ea21d84-ffb0-5627-b0f9-669f306f8b97"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0110",
+        "query": "哪些国家采用了非固定并网协议来管理电网接入？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "15621dfb-9425-5913-ad09-d089204eb04c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0111",
+        "query": "在不同政策情景下，2050年清洁能源领域对稀土元素的需求量是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "9be18ebd-ab44-57ea-ae8f-76b9c38b815a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0112",
+        "query": "2025年东南亚三国可再生能源对化石燃料进口成本的节约效果如何？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "006f6244-7f8c-5235-a91d-c644b53bedc3"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0113",
+        "query": "2024到2025年各类电源发电量及其增长率是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "89a2eaa3-b5fc-5983-bbe4-9ad70929bb20"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0114",
+        "query": "其成本受哪些储层特性影响，且如何通过影响电厂类型和井数来体现？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "c33c0f84-725d-5bd1-ac32-1434db33e5c0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0115",
+        "query": "该计划要求电力零售商在其默认资费中提供哪些时段的免费用电，以引导用户调整用电行为？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "6e187e5a-9a10-56df-8abc-1dcc2bb9dda0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0116",
+        "query": "该板块中提到的公司通过何种标准提升了其环境与社会绩效的透明度？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "a0eb0df5-b9e7-51fd-86cb-56715d5515bf"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0117",
+        "query": "该板块中提到的化石燃料发电成本上升的主要原因是什么？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "b1002553-d5c7-588c-979a-8e378a793526"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0118",
+        "query": "该板块在2025年增速放缓的原因是什么，尽管其仍是电力需求增长的主要驱动力？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "d8f1733b-a503-5b23-bfd6-e35fcb294c1f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0119",
+        "query": "该框架下哪些矿产仍面临较大的供需缺口，且需在上下游新增大量冶炼加工能力？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "83591998-099e-52ee-a9b4-5a8b4c029b23"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0120",
+        "query": "该板块在2025年的单位装机成本降至多少？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d21b7f2c-a21c-563b-a0c1-35a4ff8dab7b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0121",
+        "query": "2025年可再生能源在避免化石燃料支出和碳排放方面的具体贡献是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d530b685-dd35-54d8-9655-397829018a0e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0122",
+        "query": "2026年版能源报告中，被归类为发达经济体的非OECD欧洲国家有哪些？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "76d8044d-adfb-5a1e-b1b3-5a8f9878a4e8"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0123",
+        "query": "2026年全球关键矿产展望报告中关于贸易和产业政策如何加剧市场不确定性的分析",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "8f9a5938-134f-51b2-8a68-7b04c77b76a9"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0124",
+        "query": "2025至2026年间，IRENA报告中提到哪些材料创新推动了风电技术的发展？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "4b18b2d2-cce6-560c-96a3-b2725db94cb0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0125",
+        "query": "2026年电力报告中关于以色列统计数据的法律声明涉及哪些地区？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "40d22b35-0d67-5299-99d1-fc3f6db4bf99"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0126",
+        "query": "2026年全球关键矿产展望报告中，锂项目在结晶阶段因电池级规格未达预期导致投产延迟的原因是什么？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "9e442d3e-7bdd-565f-99cf-3d5157b78abf"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0127",
+        "query": "2025至2026年全球可再生能源发电总装机成本预测数据出自哪份IRENA报告？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "f8e7e272-d3a5-5d95-bbfa-d5b37f5268a1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0128",
+        "query": "2025年法国为促进可再生能源消纳实施了哪些电价机制调整？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "cdc7863f-88d7-5cb7-bfc9-cf2b5bcdde67"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0129",
+        "query": "国际能源署2026年全球关键矿产展望报告中关于政策追踪工具覆盖的国家数量是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "4ec832a2-336c-5f7e-a238-2e01fa40fcfd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0130",
+        "query": "2025年美国新建天然气联合循环电厂的单位千瓦资本支出约为多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "5e9763ac-3f56-5214-abd0-56ef6023ecd4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0131",
+        "query": "2025年哪些机构的数据被用于IEA关于电网级电池的分析？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "66608aaf-486e-5daa-a88f-0756da069cec"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0133",
+        "query": "我国智能工厂梯度培育体系包含哪四个层级，各自侧重什么发展方向？",
+        "query_type": "semantic_paraphrase",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "077b7a96-4873-5370-a8da-5ed48e1048ed"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0134",
+        "query": "制造业数字化转型为何强调分阶段推进并持续优化？",
+        "query_type": "semantic_paraphrase",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "35290baf-07af-514b-a59d-544b7fdc6752"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0136",
+        "query": "PINNs在智能工厂中如何结合物理机理与数据驱动提升模型可靠性？",
+        "query_type": "keyword_entity",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "e9c10f65-23f9-5aed-95ab-da7e2eb65143"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0139",
+        "query": "智能工厂在仓储物流协同方面实现了哪些关键指标的全面提升？",
+        "query_type": "numeric_factual",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "f49f48e0-98f5-54ce-b55a-4d3abd291aa6"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0140",
+        "query": "在卓越级智能工厂中，人工智能技术集群占关键技术总数的比例是多少？",
+        "query_type": "numeric_factual",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "15d7d944-9049-580c-8fa8-f9a454a0a425"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0141",
+        "query": "制造业数字化转型各阶段的企业分布比例如何？",
+        "query_type": "numeric_factual",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "dd635190-d485-52ea-8055-3f6cb026629b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0142",
+        "query": "制造业数字化转型中，哪些企业在网络层和开放自动化层推出了代表性产品？",
+        "query_type": "table_clause",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "f52599fa-d6f3-5e51-97e4-df61f2162568"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0146",
+        "query": "2025年智能工厂发展报告中提到的制造业竞争本质转变的核心是什么？",
+        "query_type": "hard_negative",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "d9815275-5f72-556c-a7f0-018f2e67cc07"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0149",
+        "query": "2025年制造业数字化转型报告中，关于工业数据基础制度建设的具体措施有哪些？",
+        "query_type": "hard_negative",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "6151785e-4502-5108-9736-029e5666b71e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0159",
+        "query": "C-NCAP管理规则最新版是在哪一年实施的？",
+        "query_type": "numeric_factual",
+        "domain": "automotive_mobility",
+        "gold_document": "0e6e52fc-eab6-4cc4-afec-44776bf52d50",
+        "gold_chunk_ids": [
+          "5c2c25bf-3fbb-55e2-a9c2-eac18549c85b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0161",
+        "query": "低空产业中警务巡查和载物业务的发展阶段及典型应用场景有哪些？",
+        "query_type": "table_clause",
+        "domain": "automotive_mobility",
+        "gold_document": "74730bc7-d0b4-4aba-aa5e-3b7deb5b214c",
+        "gold_chunk_ids": [
+          "a7858c9e-53aa-51f7-bc0a-7d1a0b6a24b3"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0164",
+        "query": "该板块在低空产业应用方面与国外相比有哪些不同特点？",
+        "query_type": "context_dependent",
+        "domain": "automotive_mobility",
+        "gold_document": "74730bc7-d0b4-4aba-aa5e-3b7deb5b214c",
+        "gold_chunk_ids": [
+          "03cbdf19-e0fb-528b-921a-73250fd33b76"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0168",
+        "query": "当前医疗AI中实现多模态数据对齐的主要模型架构有哪些？",
+        "query_type": "semantic_paraphrase",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "41920241-b4be-58ee-891d-6b89cfbdaed4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0169",
+        "query": "国内团队为提升医学图像分割精度提出了哪些创新方法？",
+        "query_type": "semantic_paraphrase",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "458d8710-5bd4-5de9-8608-d8606a7c9094"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0170",
+        "query": "《智能化医疗装备产业蓝皮书（2025年）》的版权归属于哪家机构？",
+        "query_type": "keyword_entity",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "4f837061-2f43-55ac-bcae-9b814e607d71"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0174",
+        "query": "欧盟对人工智能医疗装备实施的双重监管具体包含哪些法规和法案？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ef356533-8692-5904-9771-610abf3f7e9f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0176",
+        "query": "我国在人工智能医疗装备发展方面还有哪些待完善的政策或措施？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ee5955b5-1e03-5cf3-a97c-ab5596d3c397"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0178",
+        "query": "该板块提到的胰腺癌筛查技术为何能显著降低成本并提升可及性？",
+        "query_type": "context_dependent",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "d6f94111-a937-578c-99f3-729cfb6952d2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0179",
+        "query": "近年来我国制造业在高端化、智能化转型方面取得了哪些进展？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+        "gold_chunk_ids": [
+          "5c1e38c9-ca3b-5af2-a100-1b4eefcf1325"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0181",
+        "query": "新一代智能终端如何体现智能原生的发展趋势？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "aeda7eec-b3ec-56ef-8424-b010baf32e08"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0183",
+        "query": "5G-A相比5G在性能和应用场景上有哪些关键提升？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "9dd33f6c-f493-43e8-adbd-3832157398df",
+        "gold_chunk_ids": [
+          "0c6603da-c9de-576d-a597-14f3bc0a68be"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0194",
+        "query": "宁德时代在德国图林根州工厂部署的5G专网由哪家电信企业打造？",
+        "query_type": "keyword_entity",
+        "domain": "frontier_digital_economy",
+        "gold_document": "6e04758a-ac28-4d2e-9c7c-747ad3b2ba62",
+        "gold_chunk_ids": [
+          "fcb21f23-187e-5457-b6a1-0f7f302f80b1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0195",
+        "query": "数字公共产品联盟在促进数字经济包容发展方面有哪些具体举措？",
+        "query_type": "keyword_entity",
+        "domain": "frontier_digital_economy",
+        "gold_document": "d2d1d2e1-3183-432f-8623-fd24d345cae7",
+        "gold_chunk_ids": [
+          "68fb0746-ca29-546d-adf1-0899905674f0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0201",
+        "query": "根据2025年虚拟现实研究报告，XR 3.0生态阶段的产业规模达到什么水平？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "1860e4cd-d4ce-43e8-befd-c76bff7351a2",
+        "gold_chunk_ids": [
+          "e9335545-aff3-526b-9725-bab42bb4619e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0208",
+        "query": "2025年主流手机品牌中，哪些机型搭载了高容量电池？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "8879a014-8618-5f35-8315-601d3bfba375"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0210",
+        "query": "国家数据局和商务部对数字消费的定义分别侧重哪些方面？",
+        "query_type": "table_clause",
+        "domain": "frontier_digital_economy",
+        "gold_document": "dc6b7887-13f3-4907-949a-ea9aa919dd14",
+        "gold_chunk_ids": [
+          "3746370f-ccf2-54ce-bdda-489362ba1db0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0211",
+        "query": "科技创新与产业创新融合中，有哪些具体举措用于提升传统产业效能并培育未来产业？",
+        "query_type": "table_clause",
+        "domain": "frontier_digital_economy",
+        "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+        "gold_chunk_ids": [
+          "14e42868-a113-5602-a16e-47940cd5930d"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0229",
+        "query": "2025年新一代智能终端蓝皮书中，硬件底座从哪五个维度支撑AI终端的‘四新’能力？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "c115b593-37c2-5860-829a-475ca1d77453"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0233",
+        "query": "2025年《全球数字治理蓝皮书》中关于促进数字经济包容发展的核心关切是什么？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "d2d1d2e1-3183-432f-8623-fd24d345cae7",
+        "gold_chunk_ids": [
+          "675d19b8-17de-54bf-9fc5-64c03537a079"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0235",
+        "query": "2024年全球初创企业数量中，美国、欧盟和中国各自占比分别是多少？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "2b3ee1e6-9553-448f-ad22-d33335222f38",
+        "gold_chunk_ids": [
+          "558e588f-b65b-54c6-8a17-24fa6aa7f0b0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      }
+    ],
+    "hybrid": [
+      {
+        "sample_id": "bench-v2-0002",
+        "query": "云与应用深度融合背景下，如何构建覆盖全链路的运行安全保障体系？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "69c7d80e-afc9-5b1f-a1fc-db1651a29b29"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0016",
+        "query": "法国竞争管理局为何对谷歌处以2.5亿欧元罚款？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "c25b8f93-1275-5771-91b6-71e011edccbd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0019",
+        "query": "智能体技术如何通过'秒哒'平台支持中小企业实现无代码开发？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "188cd581-b515-42d2-841c-3e4c1909a380",
+        "gold_chunk_ids": [
+          "32db728c-7a86-5011-b35a-c65caa80e1ac"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0021",
+        "query": "AI解决千禧年大奖难题的概率有多大？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "676fbb74-9c3e-5583-bb44-69fedbb6a191"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0024",
+        "query": "OpenAI的ChatGPT在深度对话中存在哪些安全防护失效的风险？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+        "gold_chunk_ids": [
+          "8cf671ca-7558-5f95-aa57-0fcc7b57c80e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0029",
+        "query": "当前具备自我复制能力的大语言模型在主流测评中占比多少？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+        "gold_chunk_ids": [
+          "1178e3ec-6f9c-5502-84b1-79701168bf28"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0034",
+        "query": "长距RDMA技术依赖的高性能网络协议栈对底层网络有哪些关键能力要求？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+        "gold_chunk_ids": [
+          "a7d4e737-5041-5ff6-ae93-7f6a593ca052"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0042",
+        "query": "使用AI与未使用AI的客服人员在工作效率上有何差异？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "7d6481c4-5a64-52a0-b9e9-27e6df01f2b2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0048",
+        "query": "人工智能安全风险呈现哪三个主要特点？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+        "gold_chunk_ids": [
+          "7990cd7a-8e12-5ceb-90c0-9f0c0a03a596"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0049",
+        "query": "该领域近年来专利活动激增的原因及其与关键技术突破的时间关联是什么？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "e0d14565-72d2-5d9f-b66c-b451200a5116"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0050",
+        "query": "该报告如何体现AI已从可能性转变为现实，并反映人类共同塑造未来的进程？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "8856aa5b-a920-50a2-84bd-941a486572d4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0057",
+        "query": "该阶段可能带来哪些深层次安全风险及治理挑战？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+        "gold_chunk_ids": [
+          "5d0ece12-1e0a-58c2-b5d0-246486b6ae8a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0058",
+        "query": "2025年用于统计全部人工智能领域论文的PubMed检索式是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "76ab87ae-6dbb-5c8f-84f8-58e5aeab2a1c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0059",
+        "query": "2024年中国公有云IaaS市场中各厂商的份额占比情况如何？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "0b60c872-0565-5cfe-aba6-e5f3fdbce945"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0063",
+        "query": "2025年发布的综合算力指数蓝皮书中‘模力’章节的核心指标是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "adf80dba-bf1e-4e88-90be-32605111d1a7",
+        "gold_chunk_ids": [
+          "35574211-6975-5b92-8e8f-af443ec9dc83"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0064",
+        "query": "2007年WIPO报告中关于生成式AI在生命科学领域的应用涉及哪些关键技术方向？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "64b2c9cb-0979-5f7c-b39f-6d98e135fa72"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0066",
+        "query": "《人工智能产业发展研究报告（2025年）》中关于通用人工智能发展路径的短期技术重点是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+        "gold_chunk_ids": [
+          "c4dc57bb-d221-53fd-84e6-d6b3c17fb682"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0067",
+        "query": "2025年发布的算力互联网体系架构研究报告中，中国信通院对算力互联网的概念是如何定义的？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+        "gold_chunk_ids": [
+          "ad86e0c7-8d64-5bb2-965c-676ccfe24fab"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0082",
+        "query": "当前政策设定下，能源系统转型的基准情景是如何设定技术推广障碍的？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "5fe2533c-a7da-5e3d-985a-456ddc555e53"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0083",
+        "query": "俄罗斯未来几年电力需求预计会如何变化？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "9171977c-e8fb-5566-85a4-8fce44e53635"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0090",
+        "query": "MWh在可再生能源成本报告中代表什么单位？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "43ce56e0-71af-510f-9d8f-3182cfe0200a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0095",
+        "query": "核燃料包壳管所用的关键矿物在全球的开采和精炼主要集中在哪些国家？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "fb5e6362-a4f4-5cc0-9360-89edb0c5d0c9"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0096",
+        "query": "2025年印度电力需求增速放缓的主要原因是什么？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "73a6f464-baae-5d4a-80e3-b23386567eb6"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0103",
+        "query": "哪些机构在近年发布了关于风电运维成本的预测数据？",
+        "query_type": "numeric_factual",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "4f17cfa1-d8a9-5876-acae-e7f8d543185e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0106",
+        "query": "水电项目运维成本中人工工资占比的最低、平均和最高值分别是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "e494bb5d-f6a0-5f42-86a7-edbe025ecd21"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0107",
+        "query": "欧亚地区2023至2030年各类电源发电量及年均复合增长率是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "27cd8ae3-842c-5f0e-9bda-b0c67421be8f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0110",
+        "query": "哪些国家采用了非固定并网协议来管理电网接入？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "15621dfb-9425-5913-ad09-d089204eb04c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0116",
+        "query": "该板块中提到的公司通过何种标准提升了其环境与社会绩效的透明度？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "a0eb0df5-b9e7-51fd-86cb-56715d5515bf"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0120",
+        "query": "该板块在2025年的单位装机成本降至多少？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d21b7f2c-a21c-563b-a0c1-35a4ff8dab7b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0121",
+        "query": "2025年可再生能源在避免化石燃料支出和碳排放方面的具体贡献是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d530b685-dd35-54d8-9655-397829018a0e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0127",
+        "query": "2025至2026年全球可再生能源发电总装机成本预测数据出自哪份IRENA报告？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "f8e7e272-d3a5-5d95-bbfa-d5b37f5268a1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0128",
+        "query": "2025年法国为促进可再生能源消纳实施了哪些电价机制调整？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "cdc7863f-88d7-5cb7-bfc9-cf2b5bcdde67"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0129",
+        "query": "国际能源署2026年全球关键矿产展望报告中关于政策追踪工具覆盖的国家数量是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "4ec832a2-336c-5f7e-a238-2e01fa40fcfd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0133",
+        "query": "我国智能工厂梯度培育体系包含哪四个层级，各自侧重什么发展方向？",
+        "query_type": "semantic_paraphrase",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "077b7a96-4873-5370-a8da-5ed48e1048ed"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0139",
+        "query": "智能工厂在仓储物流协同方面实现了哪些关键指标的全面提升？",
+        "query_type": "numeric_factual",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "f49f48e0-98f5-54ce-b55a-4d3abd291aa6"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0140",
+        "query": "在卓越级智能工厂中，人工智能技术集群占关键技术总数的比例是多少？",
+        "query_type": "numeric_factual",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "15d7d944-9049-580c-8fa8-f9a454a0a425"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0141",
+        "query": "制造业数字化转型各阶段的企业分布比例如何？",
+        "query_type": "numeric_factual",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "dd635190-d485-52ea-8055-3f6cb026629b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0142",
+        "query": "制造业数字化转型中，哪些企业在网络层和开放自动化层推出了代表性产品？",
+        "query_type": "table_clause",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "f52599fa-d6f3-5e51-97e4-df61f2162568"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0145",
+        "query": "该板块在研发设计环节的数字化水平为何相对滞后，又如何通过数智技术突破创新瓶颈？",
+        "query_type": "context_dependent",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "2a48624e-2d87-5bea-845b-e5ab0c04d257"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0146",
+        "query": "2025年智能工厂发展报告中提到的制造业竞争本质转变的核心是什么？",
+        "query_type": "hard_negative",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "d9815275-5f72-556c-a7f0-018f2e67cc07"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0164",
+        "query": "该板块在低空产业应用方面与国外相比有哪些不同特点？",
+        "query_type": "context_dependent",
+        "domain": "automotive_mobility",
+        "gold_document": "74730bc7-d0b4-4aba-aa5e-3b7deb5b214c",
+        "gold_chunk_ids": [
+          "03cbdf19-e0fb-528b-921a-73250fd33b76"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0168",
+        "query": "当前医疗AI中实现多模态数据对齐的主要模型架构有哪些？",
+        "query_type": "semantic_paraphrase",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "41920241-b4be-58ee-891d-6b89cfbdaed4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0169",
+        "query": "国内团队为提升医学图像分割精度提出了哪些创新方法？",
+        "query_type": "semantic_paraphrase",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "458d8710-5bd4-5de9-8608-d8606a7c9094"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0170",
+        "query": "《智能化医疗装备产业蓝皮书（2025年）》的版权归属于哪家机构？",
+        "query_type": "keyword_entity",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "4f837061-2f43-55ac-bcae-9b814e607d71"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0174",
+        "query": "欧盟对人工智能医疗装备实施的双重监管具体包含哪些法规和法案？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ef356533-8692-5904-9771-610abf3f7e9f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0176",
+        "query": "我国在人工智能医疗装备发展方面还有哪些待完善的政策或措施？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ee5955b5-1e03-5cf3-a97c-ab5596d3c397"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0178",
+        "query": "该板块提到的胰腺癌筛查技术为何能显著降低成本并提升可及性？",
+        "query_type": "context_dependent",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "d6f94111-a937-578c-99f3-729cfb6952d2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0179",
+        "query": "近年来我国制造业在高端化、智能化转型方面取得了哪些进展？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+        "gold_chunk_ids": [
+          "5c1e38c9-ca3b-5af2-a100-1b4eefcf1325"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0183",
+        "query": "5G-A相比5G在性能和应用场景上有哪些关键提升？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "9dd33f6c-f493-43e8-adbd-3832157398df",
+        "gold_chunk_ids": [
+          "0c6603da-c9de-576d-a597-14f3bc0a68be"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0194",
+        "query": "宁德时代在德国图林根州工厂部署的5G专网由哪家电信企业打造？",
+        "query_type": "keyword_entity",
+        "domain": "frontier_digital_economy",
+        "gold_document": "6e04758a-ac28-4d2e-9c7c-747ad3b2ba62",
+        "gold_chunk_ids": [
+          "fcb21f23-187e-5457-b6a1-0f7f302f80b1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0201",
+        "query": "根据2025年虚拟现实研究报告，XR 3.0生态阶段的产业规模达到什么水平？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "1860e4cd-d4ce-43e8-befd-c76bff7351a2",
+        "gold_chunk_ids": [
+          "e9335545-aff3-526b-9725-bab42bb4619e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0208",
+        "query": "2025年主流手机品牌中，哪些机型搭载了高容量电池？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "8879a014-8618-5f35-8315-601d3bfba375"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0210",
+        "query": "国家数据局和商务部对数字消费的定义分别侧重哪些方面？",
+        "query_type": "table_clause",
+        "domain": "frontier_digital_economy",
+        "gold_document": "dc6b7887-13f3-4907-949a-ea9aa919dd14",
+        "gold_chunk_ids": [
+          "3746370f-ccf2-54ce-bdda-489362ba1db0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0211",
+        "query": "科技创新与产业创新融合中，有哪些具体举措用于提升传统产业效能并培育未来产业？",
+        "query_type": "table_clause",
+        "domain": "frontier_digital_economy",
+        "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+        "gold_chunk_ids": [
+          "14e42868-a113-5602-a16e-47940cd5930d"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0229",
+        "query": "2025年新一代智能终端蓝皮书中，硬件底座从哪五个维度支撑AI终端的‘四新’能力？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "c115b593-37c2-5860-829a-475ca1d77453"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0232",
+        "query": "2022年中国电信普遍服务中光纤宽带网络普及的具体进展如何？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "9bd01355-6a7d-4057-981b-57e84d7d6a42",
+        "gold_chunk_ids": [
+          "486a8ac6-6d6b-5429-a9ab-42c944129538"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0233",
+        "query": "2025年《全球数字治理蓝皮书》中关于促进数字经济包容发展的核心关切是什么？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "d2d1d2e1-3183-432f-8623-fd24d345cae7",
+        "gold_chunk_ids": [
+          "675d19b8-17de-54bf-9fc5-64c03537a079"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0235",
+        "query": "2024年全球初创企业数量中，美国、欧盟和中国各自占比分别是多少？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "2b3ee1e6-9553-448f-ad22-d33335222f38",
+        "gold_chunk_ids": [
+          "558e588f-b65b-54c6-8a17-24fa6aa7f0b0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      }
+    ],
+    "hybrid_gte_rerank_v2": [
+      {
+        "sample_id": "bench-v2-0002",
+        "query": "云与应用深度融合背景下，如何构建覆盖全链路的运行安全保障体系？",
+        "query_type": "semantic_paraphrase",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "69c7d80e-afc9-5b1f-a1fc-db1651a29b29"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0016",
+        "query": "法国竞争管理局为何对谷歌处以2.5亿欧元罚款？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "c25b8f93-1275-5771-91b6-71e011edccbd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0019",
+        "query": "智能体技术如何通过'秒哒'平台支持中小企业实现无代码开发？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "188cd581-b515-42d2-841c-3e4c1909a380",
+        "gold_chunk_ids": [
+          "32db728c-7a86-5011-b35a-c65caa80e1ac"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0021",
+        "query": "AI解决千禧年大奖难题的概率有多大？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "676fbb74-9c3e-5583-bb44-69fedbb6a191"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0028",
+        "query": "2024年中国公有云IaaS和PaaS市场份额排名前五的厂商有哪些？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "f6942fe1-d481-5708-83d2-392544b82e66"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0031",
+        "query": "2024年受访企业中，生成式AI在营销与销售职能中最常见的应用场景有哪些？",
+        "query_type": "numeric_factual",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "56a1766f-049f-5229-9819-c2cf4a1a57da"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0040",
+        "query": "先进计算发展指数中，衡量智能算力规模的具体指标是什么？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "e0a9d970-2d4c-44a4-8a44-eda069321d67",
+        "gold_chunk_ids": [
+          "4f81dd11-725c-5138-9a3c-39d28d3076d2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0044",
+        "query": "AI指数报告2026中，地球科学领域涉及哪些类型的AI相关内容及其页码？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "4b50351e-da30-5881-981a-7036623f1997"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0045",
+        "query": "交通行业云智升级中，公路和民航领域分别有哪些核心系统的智能化改造方向？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "766e7f0e-b159-51b9-94d6-ed95e021af4c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0050",
+        "query": "该报告如何体现AI已从可能性转变为现实，并反映人类共同塑造未来的进程？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "8856aa5b-a920-50a2-84bd-941a486572d4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0058",
+        "query": "2025年用于统计全部人工智能领域论文的PubMed检索式是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "76ab87ae-6dbb-5c8f-84f8-58e5aeab2a1c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0059",
+        "query": "2024年中国公有云IaaS市场中各厂商的份额占比情况如何？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "0b60c872-0565-5cfe-aba6-e5f3fdbce945"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0063",
+        "query": "2025年发布的综合算力指数蓝皮书中‘模力’章节的核心指标是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "adf80dba-bf1e-4e88-90be-32605111d1a7",
+        "gold_chunk_ids": [
+          "35574211-6975-5b92-8e8f-af443ec9dc83"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0064",
+        "query": "2007年WIPO报告中关于生成式AI在生命科学领域的应用涉及哪些关键技术方向？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "64b2c9cb-0979-5f7c-b39f-6d98e135fa72"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0067",
+        "query": "2025年发布的算力互联网体系架构研究报告中，中国信通院对算力互联网的概念是如何定义的？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+        "gold_chunk_ids": [
+          "ad86e0c7-8d64-5bb2-965c-676ccfe24fab"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0079",
+        "query": "大型水电项目除主体建设外，还有哪些因素会显著推高整体投资成本？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "af547921-3b78-55a5-9090-f8d9763741a2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0082",
+        "query": "当前政策设定下，能源系统转型的基准情景是如何设定技术推广障碍的？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "5fe2533c-a7da-5e3d-985a-456ddc555e53"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0083",
+        "query": "俄罗斯未来几年电力需求预计会如何变化？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "9171977c-e8fb-5566-85a4-8fce44e53635"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0086",
+        "query": "2025年全球镍市场供需情况如何，特别是印尼作为最大生产国的表现？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "da807383-f169-573a-bf8d-0ac923f79fb2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0090",
+        "query": "MWh在可再生能源成本报告中代表什么单位？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "43ce56e0-71af-510f-9d8f-3182cfe0200a"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0107",
+        "query": "欧亚地区2023至2030年各类电源发电量及年均复合增长率是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "27cd8ae3-842c-5f0e-9bda-b0c67421be8f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0109",
+        "query": "可再生能源领域常用缩写如LCOE、BESS、CAPEX等具体代表什么含义？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "9ea21d84-ffb0-5627-b0f9-669f306f8b97"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0110",
+        "query": "哪些国家采用了非固定并网协议来管理电网接入？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "15621dfb-9425-5913-ad09-d089204eb04c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0116",
+        "query": "该板块中提到的公司通过何种标准提升了其环境与社会绩效的透明度？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "a0eb0df5-b9e7-51fd-86cb-56715d5515bf"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0120",
+        "query": "该板块在2025年的单位装机成本降至多少？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d21b7f2c-a21c-563b-a0c1-35a4ff8dab7b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0121",
+        "query": "2025年可再生能源在避免化石燃料支出和碳排放方面的具体贡献是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d530b685-dd35-54d8-9655-397829018a0e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0123",
+        "query": "2026年全球关键矿产展望报告中关于贸易和产业政策如何加剧市场不确定性的分析",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "8f9a5938-134f-51b2-8a68-7b04c77b76a9"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0127",
+        "query": "2025至2026年全球可再生能源发电总装机成本预测数据出自哪份IRENA报告？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "f8e7e272-d3a5-5d95-bbfa-d5b37f5268a1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0128",
+        "query": "2025年法国为促进可再生能源消纳实施了哪些电价机制调整？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "cdc7863f-88d7-5cb7-bfc9-cf2b5bcdde67"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0129",
+        "query": "国际能源署2026年全球关键矿产展望报告中关于政策追踪工具覆盖的国家数量是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "4ec832a2-336c-5f7e-a238-2e01fa40fcfd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0139",
+        "query": "智能工厂在仓储物流协同方面实现了哪些关键指标的全面提升？",
+        "query_type": "numeric_factual",
+        "domain": "manufacturing",
+        "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "gold_chunk_ids": [
+          "f49f48e0-98f5-54ce-b55a-4d3abd291aa6"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0168",
+        "query": "当前医疗AI中实现多模态数据对齐的主要模型架构有哪些？",
+        "query_type": "semantic_paraphrase",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "41920241-b4be-58ee-891d-6b89cfbdaed4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0174",
+        "query": "欧盟对人工智能医疗装备实施的双重监管具体包含哪些法规和法案？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ef356533-8692-5904-9771-610abf3f7e9f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0176",
+        "query": "我国在人工智能医疗装备发展方面还有哪些待完善的政策或措施？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ee5955b5-1e03-5cf3-a97c-ab5596d3c397"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0179",
+        "query": "近年来我国制造业在高端化、智能化转型方面取得了哪些进展？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+        "gold_chunk_ids": [
+          "5c1e38c9-ca3b-5af2-a100-1b4eefcf1325"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0194",
+        "query": "宁德时代在德国图林根州工厂部署的5G专网由哪家电信企业打造？",
+        "query_type": "keyword_entity",
+        "domain": "frontier_digital_economy",
+        "gold_document": "6e04758a-ac28-4d2e-9c7c-747ad3b2ba62",
+        "gold_chunk_ids": [
+          "fcb21f23-187e-5457-b6a1-0f7f302f80b1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0201",
+        "query": "根据2025年虚拟现实研究报告，XR 3.0生态阶段的产业规模达到什么水平？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "1860e4cd-d4ce-43e8-befd-c76bff7351a2",
+        "gold_chunk_ids": [
+          "e9335545-aff3-526b-9725-bab42bb4619e"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0208",
+        "query": "2025年主流手机品牌中，哪些机型搭载了高容量电池？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "8879a014-8618-5f35-8315-601d3bfba375"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0229",
+        "query": "2025年新一代智能终端蓝皮书中，硬件底座从哪五个维度支撑AI终端的‘四新’能力？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "c115b593-37c2-5860-829a-475ca1d77453"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0232",
+        "query": "2022年中国电信普遍服务中光纤宽带网络普及的具体进展如何？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "9bd01355-6a7d-4057-981b-57e84d7d6a42",
+        "gold_chunk_ids": [
+          "486a8ac6-6d6b-5429-a9ab-42c944129538"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0235",
+        "query": "2024年全球初创企业数量中，美国、欧盟和中国各自占比分别是多少？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "2b3ee1e6-9553-448f-ad22-d33335222f38",
+        "gold_chunk_ids": [
+          "558e588f-b65b-54c6-8a17-24fa6aa7f0b0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      }
+    ],
+    "hybrid_qwen3_rerank": [
+      {
+        "sample_id": "bench-v2-0016",
+        "query": "法国竞争管理局为何对谷歌处以2.5亿欧元罚款？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "c25b8f93-1275-5771-91b6-71e011edccbd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0019",
+        "query": "智能体技术如何通过'秒哒'平台支持中小企业实现无代码开发？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "188cd581-b515-42d2-841c-3e4c1909a380",
+        "gold_chunk_ids": [
+          "32db728c-7a86-5011-b35a-c65caa80e1ac"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0021",
+        "query": "AI解决千禧年大奖难题的概率有多大？",
+        "query_type": "keyword_entity",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "676fbb74-9c3e-5583-bb44-69fedbb6a191"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0040",
+        "query": "先进计算发展指数中，衡量智能算力规模的具体指标是什么？",
+        "query_type": "table_clause",
+        "domain": "ai_digital",
+        "gold_document": "e0a9d970-2d4c-44a4-8a44-eda069321d67",
+        "gold_chunk_ids": [
+          "4f81dd11-725c-5138-9a3c-39d28d3076d2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0050",
+        "query": "该报告如何体现AI已从可能性转变为现实，并反映人类共同塑造未来的进程？",
+        "query_type": "context_dependent",
+        "domain": "ai_digital",
+        "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "gold_chunk_ids": [
+          "8856aa5b-a920-50a2-84bd-941a486572d4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0058",
+        "query": "2025年用于统计全部人工智能领域论文的PubMed检索式是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "gold_chunk_ids": [
+          "76ab87ae-6dbb-5c8f-84f8-58e5aeab2a1c"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0059",
+        "query": "2024年中国公有云IaaS市场中各厂商的份额占比情况如何？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "gold_chunk_ids": [
+          "0b60c872-0565-5cfe-aba6-e5f3fdbce945"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0063",
+        "query": "2025年发布的综合算力指数蓝皮书中‘模力’章节的核心指标是什么？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "adf80dba-bf1e-4e88-90be-32605111d1a7",
+        "gold_chunk_ids": [
+          "35574211-6975-5b92-8e8f-af443ec9dc83"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0064",
+        "query": "2007年WIPO报告中关于生成式AI在生命科学领域的应用涉及哪些关键技术方向？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "gold_chunk_ids": [
+          "64b2c9cb-0979-5f7c-b39f-6d98e135fa72"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0067",
+        "query": "2025年发布的算力互联网体系架构研究报告中，中国信通院对算力互联网的概念是如何定义的？",
+        "query_type": "hard_negative",
+        "domain": "ai_digital",
+        "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+        "gold_chunk_ids": [
+          "ad86e0c7-8d64-5bb2-965c-676ccfe24fab"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0082",
+        "query": "当前政策设定下，能源系统转型的基准情景是如何设定技术推广障碍的？",
+        "query_type": "semantic_paraphrase",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "5fe2533c-a7da-5e3d-985a-456ddc555e53"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0093",
+        "query": "2010到2025年间CSP项目的平均装机规模和平均储热时长变化情况如何？",
+        "query_type": "keyword_entity",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "f564160c-ad20-52ae-aec5-93ac53d4e559"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0107",
+        "query": "欧亚地区2023至2030年各类电源发电量及年均复合增长率是多少？",
+        "query_type": "table_clause",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "27cd8ae3-842c-5f0e-9bda-b0c67421be8f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0116",
+        "query": "该板块中提到的公司通过何种标准提升了其环境与社会绩效的透明度？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "a0eb0df5-b9e7-51fd-86cb-56715d5515bf"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0120",
+        "query": "该板块在2025年的单位装机成本降至多少？",
+        "query_type": "context_dependent",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "d21b7f2c-a21c-563b-a0c1-35a4ff8dab7b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0123",
+        "query": "2026年全球关键矿产展望报告中关于贸易和产业政策如何加剧市场不确定性的分析",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "8f9a5938-134f-51b2-8a68-7b04c77b76a9"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0127",
+        "query": "2025至2026年全球可再生能源发电总装机成本预测数据出自哪份IRENA报告？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+        "gold_chunk_ids": [
+          "f8e7e272-d3a5-5d95-bbfa-d5b37f5268a1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0128",
+        "query": "2025年法国为促进可再生能源消纳实施了哪些电价机制调整？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "gold_chunk_ids": [
+          "cdc7863f-88d7-5cb7-bfc9-cf2b5bcdde67"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0129",
+        "query": "国际能源署2026年全球关键矿产展望报告中关于政策追踪工具覆盖的国家数量是多少？",
+        "query_type": "hard_negative",
+        "domain": "energy",
+        "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "gold_chunk_ids": [
+          "4ec832a2-336c-5f7e-a238-2e01fa40fcfd"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0134",
+        "query": "制造业数字化转型为何强调分阶段推进并持续优化？",
+        "query_type": "semantic_paraphrase",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "35290baf-07af-514b-a59d-544b7fdc6752"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0141",
+        "query": "制造业数字化转型各阶段的企业分布比例如何？",
+        "query_type": "numeric_factual",
+        "domain": "manufacturing",
+        "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "gold_chunk_ids": [
+          "dd635190-d485-52ea-8055-3f6cb026629b"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0168",
+        "query": "当前医疗AI中实现多模态数据对齐的主要模型架构有哪些？",
+        "query_type": "semantic_paraphrase",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "41920241-b4be-58ee-891d-6b89cfbdaed4"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0171",
+        "query": "人工智能医疗装备中的“大模型”与“小模型”各自适用于哪些临床场景？",
+        "query_type": "keyword_entity",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "786a1ea8-ffa1-5944-90a1-d9219d48bd98"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0174",
+        "query": "欧盟对人工智能医疗装备实施的双重监管具体包含哪些法规和法案？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ef356533-8692-5904-9771-610abf3f7e9f"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0176",
+        "query": "我国在人工智能医疗装备发展方面还有哪些待完善的政策或措施？",
+        "query_type": "table_clause",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "ee5955b5-1e03-5cf3-a97c-ab5596d3c397"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0178",
+        "query": "该板块提到的胰腺癌筛查技术为何能显著降低成本并提升可及性？",
+        "query_type": "context_dependent",
+        "domain": "medical_health",
+        "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "gold_chunk_ids": [
+          "d6f94111-a937-578c-99f3-729cfb6952d2"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0179",
+        "query": "近年来我国制造业在高端化、智能化转型方面取得了哪些进展？",
+        "query_type": "semantic_paraphrase",
+        "domain": "frontier_digital_economy",
+        "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+        "gold_chunk_ids": [
+          "5c1e38c9-ca3b-5af2-a100-1b4eefcf1325"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0194",
+        "query": "宁德时代在德国图林根州工厂部署的5G专网由哪家电信企业打造？",
+        "query_type": "keyword_entity",
+        "domain": "frontier_digital_economy",
+        "gold_document": "6e04758a-ac28-4d2e-9c7c-747ad3b2ba62",
+        "gold_chunk_ids": [
+          "fcb21f23-187e-5457-b6a1-0f7f302f80b1"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0208",
+        "query": "2025年主流手机品牌中，哪些机型搭载了高容量电池？",
+        "query_type": "numeric_factual",
+        "domain": "frontier_digital_economy",
+        "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "gold_chunk_ids": [
+          "8879a014-8618-5f35-8315-601d3bfba375"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0232",
+        "query": "2022年中国电信普遍服务中光纤宽带网络普及的具体进展如何？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "9bd01355-6a7d-4057-981b-57e84d7d6a42",
+        "gold_chunk_ids": [
+          "486a8ac6-6d6b-5429-a9ab-42c944129538"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "sample_id": "bench-v2-0235",
+        "query": "2024年全球初创企业数量中，美国、欧盟和中国各自占比分别是多少？",
+        "query_type": "hard_negative",
+        "domain": "frontier_digital_economy",
+        "gold_document": "2b3ee1e6-9553-448f-ad22-d33335222f38",
+        "gold_chunk_ids": [
+          "558e588f-b65b-54c6-8a17-24fa6aa7f0b0"
+        ],
+        "gold_rank": null,
+        "recall_at_8": 0.0,
+        "mrr": 0.0
+      }
+    ]
+  },
+  "hard_negative_failures": [
+    {
+      "sample_id": "bench-v2-0058",
+      "query": "2025年用于统计全部人工智能领域论文的PubMed检索式是什么？",
+      "query_type": "hard_negative",
+      "domain": "ai_digital",
+      "gold_document": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+      "gold_chunk_ids": [
+        "76ab87ae-6dbb-5c8f-84f8-58e5aeab2a1c"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0059",
+      "query": "2024年中国公有云IaaS市场中各厂商的份额占比情况如何？",
+      "query_type": "hard_negative",
+      "domain": "ai_digital",
+      "gold_document": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+      "gold_chunk_ids": [
+        "0b60c872-0565-5cfe-aba6-e5f3fdbce945"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0063",
+      "query": "2025年发布的综合算力指数蓝皮书中‘模力’章节的核心指标是什么？",
+      "query_type": "hard_negative",
+      "domain": "ai_digital",
+      "gold_document": "adf80dba-bf1e-4e88-90be-32605111d1a7",
+      "gold_chunk_ids": [
+        "35574211-6975-5b92-8e8f-af443ec9dc83"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0064",
+      "query": "2007年WIPO报告中关于生成式AI在生命科学领域的应用涉及哪些关键技术方向？",
+      "query_type": "hard_negative",
+      "domain": "ai_digital",
+      "gold_document": "08325e8c-0c25-4e50-8438-4e13644616c9",
+      "gold_chunk_ids": [
+        "64b2c9cb-0979-5f7c-b39f-6d98e135fa72"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0066",
+      "query": "《人工智能产业发展研究报告（2025年）》中关于通用人工智能发展路径的短期技术重点是什么？",
+      "query_type": "hard_negative",
+      "domain": "ai_digital",
+      "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+      "gold_chunk_ids": [
+        "c4dc57bb-d221-53fd-84e6-d6b3c17fb682"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0067",
+      "query": "2025年发布的算力互联网体系架构研究报告中，中国信通院对算力互联网的概念是如何定义的？",
+      "query_type": "hard_negative",
+      "domain": "ai_digital",
+      "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+      "gold_chunk_ids": [
+        "ad86e0c7-8d64-5bb2-965c-676ccfe24fab"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0121",
+      "query": "2025年可再生能源在避免化石燃料支出和碳排放方面的具体贡献是多少？",
+      "query_type": "hard_negative",
+      "domain": "energy",
+      "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+      "gold_chunk_ids": [
+        "d530b685-dd35-54d8-9655-397829018a0e"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0127",
+      "query": "2025至2026年全球可再生能源发电总装机成本预测数据出自哪份IRENA报告？",
+      "query_type": "hard_negative",
+      "domain": "energy",
+      "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+      "gold_chunk_ids": [
+        "f8e7e272-d3a5-5d95-bbfa-d5b37f5268a1"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0128",
+      "query": "2025年法国为促进可再生能源消纳实施了哪些电价机制调整？",
+      "query_type": "hard_negative",
+      "domain": "energy",
+      "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+      "gold_chunk_ids": [
+        "cdc7863f-88d7-5cb7-bfc9-cf2b5bcdde67"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0129",
+      "query": "国际能源署2026年全球关键矿产展望报告中关于政策追踪工具覆盖的国家数量是多少？",
+      "query_type": "hard_negative",
+      "domain": "energy",
+      "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+      "gold_chunk_ids": [
+        "4ec832a2-336c-5f7e-a238-2e01fa40fcfd"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0146",
+      "query": "2025年智能工厂发展报告中提到的制造业竞争本质转变的核心是什么？",
+      "query_type": "hard_negative",
+      "domain": "manufacturing",
+      "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+      "gold_chunk_ids": [
+        "d9815275-5f72-556c-a7f0-018f2e67cc07"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0229",
+      "query": "2025年新一代智能终端蓝皮书中，硬件底座从哪五个维度支撑AI终端的‘四新’能力？",
+      "query_type": "hard_negative",
+      "domain": "frontier_digital_economy",
+      "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+      "gold_chunk_ids": [
+        "c115b593-37c2-5860-829a-475ca1d77453"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0232",
+      "query": "2022年中国电信普遍服务中光纤宽带网络普及的具体进展如何？",
+      "query_type": "hard_negative",
+      "domain": "frontier_digital_economy",
+      "gold_document": "9bd01355-6a7d-4057-981b-57e84d7d6a42",
+      "gold_chunk_ids": [
+        "486a8ac6-6d6b-5429-a9ab-42c944129538"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0233",
+      "query": "2025年《全球数字治理蓝皮书》中关于促进数字经济包容发展的核心关切是什么？",
+      "query_type": "hard_negative",
+      "domain": "frontier_digital_economy",
+      "gold_document": "d2d1d2e1-3183-432f-8623-fd24d345cae7",
+      "gold_chunk_ids": [
+        "675d19b8-17de-54bf-9fc5-64c03537a079"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0235",
+      "query": "2024年全球初创企业数量中，美国、欧盟和中国各自占比分别是多少？",
+      "query_type": "hard_negative",
+      "domain": "frontier_digital_economy",
+      "gold_document": "2b3ee1e6-9553-448f-ad22-d33335222f38",
+      "gold_chunk_ids": [
+        "558e588f-b65b-54c6-8a17-24fa6aa7f0b0"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    }
+  ],
+  "numeric_table_failures": [
+    {
+      "sample_id": "bench-v2-0029",
+      "query": "当前具备自我复制能力的大语言模型在主流测评中占比多少？",
+      "query_type": "numeric_factual",
+      "domain": "ai_digital",
+      "gold_document": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+      "gold_chunk_ids": [
+        "1178e3ec-6f9c-5502-84b1-79701168bf28"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0034",
+      "query": "长距RDMA技术依赖的高性能网络协议栈对底层网络有哪些关键能力要求？",
+      "query_type": "numeric_factual",
+      "domain": "ai_digital",
+      "gold_document": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+      "gold_chunk_ids": [
+        "a7d4e737-5041-5ff6-ae93-7f6a593ca052"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0042",
+      "query": "使用AI与未使用AI的客服人员在工作效率上有何差异？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+      "gold_chunk_ids": [
+        "7d6481c4-5a64-52a0-b9e9-27e6df01f2b2"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0048",
+      "query": "人工智能安全风险呈现哪三个主要特点？",
+      "query_type": "table_clause",
+      "domain": "ai_digital",
+      "gold_document": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+      "gold_chunk_ids": [
+        "7990cd7a-8e12-5ceb-90c0-9f0c0a03a596"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0095",
+      "query": "核燃料包壳管所用的关键矿物在全球的开采和精炼主要集中在哪些国家？",
+      "query_type": "numeric_factual",
+      "domain": "energy",
+      "gold_document": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+      "gold_chunk_ids": [
+        "fb5e6362-a4f4-5cc0-9360-89edb0c5d0c9"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0096",
+      "query": "2025年印度电力需求增速放缓的主要原因是什么？",
+      "query_type": "numeric_factual",
+      "domain": "energy",
+      "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+      "gold_chunk_ids": [
+        "73a6f464-baae-5d4a-80e3-b23386567eb6"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0103",
+      "query": "哪些机构在近年发布了关于风电运维成本的预测数据？",
+      "query_type": "numeric_factual",
+      "domain": "energy",
+      "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+      "gold_chunk_ids": [
+        "4f17cfa1-d8a9-5876-acae-e7f8d543185e"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0106",
+      "query": "水电项目运维成本中人工工资占比的最低、平均和最高值分别是多少？",
+      "query_type": "table_clause",
+      "domain": "energy",
+      "gold_document": "9d050975-a54a-44a7-b686-95111900b197",
+      "gold_chunk_ids": [
+        "e494bb5d-f6a0-5f42-86a7-edbe025ecd21"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0107",
+      "query": "欧亚地区2023至2030年各类电源发电量及年均复合增长率是多少？",
+      "query_type": "table_clause",
+      "domain": "energy",
+      "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+      "gold_chunk_ids": [
+        "27cd8ae3-842c-5f0e-9bda-b0c67421be8f"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0110",
+      "query": "哪些国家采用了非固定并网协议来管理电网接入？",
+      "query_type": "table_clause",
+      "domain": "energy",
+      "gold_document": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+      "gold_chunk_ids": [
+        "15621dfb-9425-5913-ad09-d089204eb04c"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0139",
+      "query": "智能工厂在仓储物流协同方面实现了哪些关键指标的全面提升？",
+      "query_type": "numeric_factual",
+      "domain": "manufacturing",
+      "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+      "gold_chunk_ids": [
+        "f49f48e0-98f5-54ce-b55a-4d3abd291aa6"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0140",
+      "query": "在卓越级智能工厂中，人工智能技术集群占关键技术总数的比例是多少？",
+      "query_type": "numeric_factual",
+      "domain": "manufacturing",
+      "gold_document": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+      "gold_chunk_ids": [
+        "15d7d944-9049-580c-8fa8-f9a454a0a425"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0141",
+      "query": "制造业数字化转型各阶段的企业分布比例如何？",
+      "query_type": "numeric_factual",
+      "domain": "manufacturing",
+      "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+      "gold_chunk_ids": [
+        "dd635190-d485-52ea-8055-3f6cb026629b"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0142",
+      "query": "制造业数字化转型中，哪些企业在网络层和开放自动化层推出了代表性产品？",
+      "query_type": "table_clause",
+      "domain": "manufacturing",
+      "gold_document": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+      "gold_chunk_ids": [
+        "f52599fa-d6f3-5e51-97e4-df61f2162568"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0174",
+      "query": "欧盟对人工智能医疗装备实施的双重监管具体包含哪些法规和法案？",
+      "query_type": "table_clause",
+      "domain": "medical_health",
+      "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+      "gold_chunk_ids": [
+        "ef356533-8692-5904-9771-610abf3f7e9f"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0176",
+      "query": "我国在人工智能医疗装备发展方面还有哪些待完善的政策或措施？",
+      "query_type": "table_clause",
+      "domain": "medical_health",
+      "gold_document": "28588007-d054-4658-8d0f-5c12ffd652b5",
+      "gold_chunk_ids": [
+        "ee5955b5-1e03-5cf3-a97c-ab5596d3c397"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0201",
+      "query": "根据2025年虚拟现实研究报告，XR 3.0生态阶段的产业规模达到什么水平？",
+      "query_type": "numeric_factual",
+      "domain": "frontier_digital_economy",
+      "gold_document": "1860e4cd-d4ce-43e8-befd-c76bff7351a2",
+      "gold_chunk_ids": [
+        "e9335545-aff3-526b-9725-bab42bb4619e"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0208",
+      "query": "2025年主流手机品牌中，哪些机型搭载了高容量电池？",
+      "query_type": "numeric_factual",
+      "domain": "frontier_digital_economy",
+      "gold_document": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+      "gold_chunk_ids": [
+        "8879a014-8618-5f35-8315-601d3bfba375"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0210",
+      "query": "国家数据局和商务部对数字消费的定义分别侧重哪些方面？",
+      "query_type": "table_clause",
+      "domain": "frontier_digital_economy",
+      "gold_document": "dc6b7887-13f3-4907-949a-ea9aa919dd14",
+      "gold_chunk_ids": [
+        "3746370f-ccf2-54ce-bdda-489362ba1db0"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "sample_id": "bench-v2-0211",
+      "query": "科技创新与产业创新融合中，有哪些具体举措用于提升传统产业效能并培育未来产业？",
+      "query_type": "table_clause",
+      "domain": "frontier_digital_economy",
+      "gold_document": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+      "gold_chunk_ids": [
+        "14e42868-a113-5602-a16e-47940cd5930d"
+      ],
+      "gold_rank": null,
+      "recall_at_8": 0.0,
+      "mrr": 0.0
+    }
+  ]
+}

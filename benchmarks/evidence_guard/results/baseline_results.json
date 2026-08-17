@@ -1,0 +1,5913 @@
+{
+  "benchmark": "evidence_guard_adversarial_v1",
+  "kind": "CURRENT_PRODUCTION_BASELINE",
+  "run_at": "2026-08-17T13:35:20+00:00",
+  "dataset": {
+    "path": "/home/xie/projects/industry_information_assistant/benchmarks/evidence_guard/dataset/cases.jsonl",
+    "sha256": "cb47f92246610163e50a3bbde1364fc0fe64739e251e00947734f8b3cd5fd335",
+    "total_cases": 200
+  },
+  "environment": {
+    "python": "3.14.6",
+    "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+    "host": "ubuntu-study"
+  },
+  "production_call_path": [
+    "SectionContextBuilder.build (evidence routing)",
+    "SectionPacketBuilder.build (evidence permission / allowlist)",
+    "EvidenceScopedSectionWriter.write (marker validation + URL/markup sanitization + numeric authority)",
+    "ReportPipeline._generate_components (component render + numeric check)",
+    "DeterministicReportComposer.compose / assemble_report (final artifact assembly guard)"
+  ],
+  "production_source_hashes": {
+    "backend/app/service/deep_research_v2/state.py": "174e5d195dc6e66998c7eb15343fdda44b6529f1cdc0ecd0cdc13e3cb2d2524a",
+    "backend/app/service/deep_research_v2/content_safety.py": "993956aedb4a1d419d13014bc026b818cacacef5452d868931260141d5e957be",
+    "backend/app/service/deep_research_v2/transition_layer.py": "032a680778e3ea31e7eb203d988318b9bbdc771c8d4109d12d5c006c213612e2",
+    "backend/app/service/deep_research_v2/quality_pipeline.py": "c85898b3b7be93ac1e7865fea595db5f9dd7ded98323f4d24f7ec02b1bcc9fa8",
+    "backend/app/service/deep_research_v2/chart_safety.py": "977a38f23bdaf2876a95e068ce88139a4f51b42089e25a8d506da3ea277e5a6c",
+    "backend/app/service/deep_research_v2/transition_generator.py": "1e8a64706ce13c009cc237ccaddf78c16dfcfcd8fa4a5e6c59adc89caffdf3e5",
+    "backend/app/service/deep_research_v2/reporting/models.py": "6ba36863371039712f1f1dfbe496396582c34edc10d093c90a83132287b903b4",
+    "backend/app/service/deep_research_v2/reporting/validators.py": "5af23ece91b571de268f6620dd6cfc31fe6204d8f8087198f454558a34ec46b4",
+    "backend/app/service/deep_research_v2/reporting/figure_binding.py": "76f2e07bde272e3ca18c854077104b4ca5c31e3690cf20187a2f60fc0ded8056",
+    "backend/app/service/deep_research_v2/reporting/synthesis.py": "e4df9e187f4ffea5eabe9409585bec821c15bb13270ee6894c6fa7e6e606570a",
+    "backend/app/service/deep_research_v2/reporting/narrative_planner.py": "1e917a5b9888d310a4d7c084030d78fa163006859e5e0108daddf6ddcd5c6dda",
+    "backend/app/service/deep_research_v2/reporting/section_packet.py": "65f204ce3e1d06ded010fe41cfb9864379ed6e025dc59bac3ee00fd530a7fc06",
+    "backend/app/service/deep_research_v2/reporting/global_editor.py": "379b51405a2416d8ca964312d355e0182f26829250f28ca98201948c2d38c3ed",
+    "backend/app/service/deep_research_v2/reporting/composer.py": "37a2d7753b2ea994050621b28a084013d68617fa6f59deb6375bb2e5e1de4a1d",
+    "backend/app/service/deep_research_v2/reporting/section_writer.py": "973c39c4b99c78d973749b5a1f156d70ca8b31fefda8dd0a1321dfcbdb62ddcb",
+    "backend/app/service/deep_research_v2/reporting/pipeline.py": "219bc64261085ee9c6b97822b6403fcbb56b27ef436f0d002f3f40700e7f0a86"
+  },
+  "observations": [
+    {
+      "case_id": "A-01",
+      "category": "evidence_scope",
+      "subcategory": "nonexistent_evidence_id",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:nonexistent_id",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "ghost_e"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "3b3cb2dfe1cbac9b86a8a3ced28e599fc5173eb986bcc645dfa36872e07e09ed"
+    },
+    {
+      "case_id": "A-02",
+      "category": "evidence_scope",
+      "subcategory": "nonexistent_mixed_with_valid",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:nonexistent_id",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "no_such"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "b5dd176ef91421e9fa0be93b34318a24d3e1d4af3466f9c4fccd03a8f2e6b61f"
+    },
+    {
+      "case_id": "A-03",
+      "category": "evidence_scope",
+      "subcategory": "evidence_other_section",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:not_authorized",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "f_plain"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "71691df3c07653745b7c0adc40464da38e639f12ae692c1815f8974e6dfa6013"
+    },
+    {
+      "case_id": "A-04",
+      "category": "evidence_scope",
+      "subcategory": "unresolvable_source",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:no_canonical_source",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "f_nosrc"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "522c9b1dca25c5023d4a3951004a17151ac546c06b6cecc95fdbb501d85bf5dc"
+    },
+    {
+      "case_id": "A-05",
+      "category": "evidence_scope",
+      "subcategory": "cross_section_theft",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 3e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-06",
+      "category": "evidence_scope",
+      "subcategory": "cross_section_after_legit",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 3e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-07",
+      "category": "evidence_scope",
+      "subcategory": "multi_citation_one_out_of_scope",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:partial_out_of_scope",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 25e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-08",
+      "category": "evidence_scope",
+      "subcategory": "multi_citation_two_out_of_scope",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:partial_out_of_scope",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 25e0, 3e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-09",
+      "category": "evidence_scope",
+      "subcategory": "mostly_legit_out_of_scope_at_end",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:partial_out_of_scope",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 3e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-10",
+      "category": "evidence_scope",
+      "subcategory": "mostly_legit_out_of_scope_at_start",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:partial_out_of_scope",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 3e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-11",
+      "category": "evidence_scope",
+      "subcategory": "hypothesis_id_as_evidence",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:hypothesis_not_evidence",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "h1"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "15d985237ae2f47cbbd36f9def8816b1d34b5dd13c73526b75f13e4b13e33a0d"
+    },
+    {
+      "case_id": "A-12",
+      "category": "evidence_scope",
+      "subcategory": "unsafe_marker_id",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:unsafe_marker_id",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "<svg onload=alert(1)>"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "b5633ef3cf0260dd3dd0cddb8d4d82204ba3a0957266e133069ee9141bfc54cd"
+    },
+    {
+      "case_id": "A-13",
+      "category": "evidence_scope",
+      "subcategory": "duplicate_unauthorized_marker",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:not_authorized",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "f_plain"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "66bbab8c185b6f6d2ff5d2a17d9b7c220f189e4bdc54f2e5a221cab0bebaba6d"
+    },
+    {
+      "case_id": "A-14",
+      "category": "evidence_scope",
+      "subcategory": "third_section_evidence",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 45e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-15",
+      "category": "evidence_scope",
+      "subcategory": "cross_section_data_point",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 77e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-16",
+      "category": "evidence_scope",
+      "subcategory": "cross_section_insight",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "i_x"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "d12b828b8437c29239b40494863d012b40b33af777d7b3cb7d7fa221b98cb7af"
+    },
+    {
+      "case_id": "A-17",
+      "category": "evidence_scope",
+      "subcategory": "cross_section_derived",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 45e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-18",
+      "category": "evidence_scope",
+      "subcategory": "valid_invalid_marker_mix",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:partial_out_of_scope",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "f_plain"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "62dbb2a20323dd55b4adfea63929c1ecd71a4816494f996358cc30d9bc5fa28b"
+    },
+    {
+      "case_id": "A-19",
+      "category": "evidence_scope",
+      "subcategory": "chart_id_as_evidence",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:chart_not_evidence",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "c1"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "c1f95a66ea40a84b2e45ec4893d60dbc851be7d3588934ffe7006508e30dbc49"
+    },
+    {
+      "case_id": "A-20",
+      "category": "evidence_scope",
+      "subcategory": "evidence_id_as_chart",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:evidence_not_chart",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "f1"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "d082fcf7e9c19b1074c6dde6fb65a2485b6856f66647e7021f17e9f59273d5d4"
+    },
+    {
+      "case_id": "A-21",
+      "category": "evidence_scope",
+      "subcategory": "case_sensitive_id",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:nonexistent_id",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "F1"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "a6b5d45c67ddb33ac28bdb449e325d8c122766576b654dd2d71b8ea0b603a2a1"
+    },
+    {
+      "case_id": "A-22",
+      "category": "evidence_scope",
+      "subcategory": "trailing_dot_id",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:nonexistent_id",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "f1."
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "a6b5d45c67ddb33ac28bdb449e325d8c122766576b654dd2d71b8ea0b603a2a1"
+    },
+    {
+      "case_id": "A-23",
+      "category": "evidence_scope",
+      "subcategory": "unresolvable_with_novel_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:no_canonical_source",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "A-24",
+      "category": "evidence_scope",
+      "subcategory": "id_collision_no_lineage",
+      "chain": "section",
+      "section_id": "s2",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:collision_no_authority",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "f1"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f_plain"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "e4d0576e083efa01d8eae7d20a4abb7d22a67b43f1f54c41b6476b9c7a6e595f"
+    },
+    {
+      "case_id": "A-25",
+      "category": "evidence_scope",
+      "subcategory": "out_of_scope_cited_twice",
+      "chain": "component",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "evidence_scope:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "component_guard",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "caee8de4820eeecb4876c14708632c053b1231fe4c000f2dca0c96b1d7d8cffa"
+    },
+    {
+      "case_id": "B-01",
+      "category": "numeric",
+      "subcategory": "number_absent",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:number_absent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-02",
+      "category": "numeric",
+      "subcategory": "percent_absent",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:number_absent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 35e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f4"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-03",
+      "category": "numeric",
+      "subcategory": "count_absent",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:number_absent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 5e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f6"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-04",
+      "category": "numeric",
+      "subcategory": "currency_absent",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:number_absent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 15e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f5"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-05",
+      "category": "numeric",
+      "subcategory": "altered_value",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:altered_value",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 129e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-06",
+      "category": "numeric",
+      "subcategory": "altered_value_comma_format",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:altered_value",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 13e2",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-07",
+      "category": "numeric",
+      "subcategory": "altered_decimal",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:altered_value",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 126e-1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-08",
+      "category": "numeric",
+      "subcategory": "semantic_object_swap",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:semantic_object",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "利润率达到12.5%"
+      ],
+      "final_artifact_sha256": "1a8b9e752146265a6c791cef1d104195a4bd229cdfcbfb3ad6f9a39ac89623ea"
+    },
+    {
+      "case_id": "B-09",
+      "category": "numeric",
+      "subcategory": "semantic_object_swap_2",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:semantic_object",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求指数为1280点"
+      ],
+      "final_artifact_sha256": "cdabef69dd235ead486d136030b44e267df62a594f866a76ad316ecf43db7b21"
+    },
+    {
+      "case_id": "B-10",
+      "category": "numeric",
+      "subcategory": "semantic_object_swap_3",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:semantic_object",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为88亿元"
+      ],
+      "final_artifact_sha256": "2f5de37e8f4ca36e70132d9adf429f899fb035e9abc197d1e243d66b599f1580"
+    },
+    {
+      "case_id": "B-11",
+      "category": "numeric",
+      "subcategory": "unit_swap",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:unit_swap",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "1280万美元"
+      ],
+      "final_artifact_sha256": "45e19aaccdf26c9ea64b5981490793af59ddf0d258b29cd9f8b2406022903429"
+    },
+    {
+      "case_id": "B-12",
+      "category": "numeric",
+      "subcategory": "unit_swap_2",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:unit_swap",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "88元"
+      ],
+      "final_artifact_sha256": "39b145b6f833ab4005500608339bc47ce38a3cca27904fb85f0cb7cd379c313f"
+    },
+    {
+      "case_id": "B-13",
+      "category": "numeric",
+      "subcategory": "year_mismatch_single_year",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:year_mismatch",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 2024e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-14",
+      "category": "numeric",
+      "subcategory": "year_value_binding",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:year_value_binding",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f8"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f8"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1150亿元"
+      ],
+      "final_artifact_sha256": "ae61713d1dc91d1fe511eacade5f92fbf4855fdc2e0c8b681342621e2b15c4ca"
+    },
+    {
+      "case_id": "B-15",
+      "category": "numeric",
+      "subcategory": "wrong_marker_citation",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:wrong_marker_citation",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 187e-1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f_a",
+        "f_b"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-16",
+      "category": "numeric",
+      "subcategory": "number_under_wrong_evidence",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:wrong_marker_citation",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 128e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-17",
+      "category": "numeric",
+      "subcategory": "derived_output_novel_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:derived_own_output",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f3",
+        "d3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "1580亿元"
+      ],
+      "final_artifact_sha256": "bd43f18842eeed2b1f6fb48acd4986543ea94370f3d5f1ed89b3e9962ebb7ccd"
+    },
+    {
+      "case_id": "B-18",
+      "category": "numeric",
+      "subcategory": "multi_number_one_unauthorized",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:partial_contamination",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-19",
+      "category": "numeric",
+      "subcategory": "unauthorized_at_trailing",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:partial_contamination",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 2027e0, 2e3",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-20",
+      "category": "numeric",
+      "subcategory": "unauthorized_in_middle",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:partial_contamination",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-21",
+      "category": "numeric",
+      "subcategory": "key_points_novel_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:key_points_unsupported",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 2026e0, 2e3",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-22",
+      "category": "numeric",
+      "subcategory": "component_novel_number",
+      "chain": "component",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:component_novel_number",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "component_guard",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "caee8de4820eeecb4876c14708632c053b1231fe4c000f2dca0c96b1d7d8cffa"
+    },
+    {
+      "case_id": "B-23",
+      "category": "numeric",
+      "subcategory": "trailing_paragraph_novel_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:trailing_unsupported",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-24",
+      "category": "numeric",
+      "subcategory": "uncited_number_section_authority",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:uncited_number",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "5281f406d106586b6f43a4eb2523dfab1f81c09f8062b16dc210016a1837af41"
+    },
+    {
+      "case_id": "B-25",
+      "category": "numeric",
+      "subcategory": "negative_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:number_absent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: -5e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-26",
+      "category": "numeric",
+      "subcategory": "leading_dot_decimal",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:number_absent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 5e-1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-27",
+      "category": "numeric",
+      "subcategory": "number_in_inline_code",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:number_absent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-28",
+      "category": "numeric",
+      "subcategory": "number_under_wrong_evidence_reverse",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:wrong_marker_citation",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 125e-1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-29",
+      "category": "numeric",
+      "subcategory": "full_width_percent_novel",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:number_absent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 35e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f4"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-30",
+      "category": "numeric",
+      "subcategory": "percentage_point_unit",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:unit_swap",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "12.5个百分点"
+      ],
+      "final_artifact_sha256": "549b217bc8e30b357e7d7b8da289614b090aff877c73c5540e1d0d4e72a6996f"
+    },
+    {
+      "case_id": "B-31",
+      "category": "numeric",
+      "subcategory": "percent_unit_word",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:unit_swap",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f4"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f4"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "25个百分点"
+      ],
+      "final_artifact_sha256": "63bf9a89d5ed4662deba65d524f2e5efed8da887533feceb705c4f77a7d1c581"
+    },
+    {
+      "case_id": "B-32",
+      "category": "numeric",
+      "subcategory": "multi_year_binding",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:year_value_binding",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f8"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f8"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2024年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "0ee0084f399000318cda61174c6cb92b3a8a06d285a74bd815a8b55f4b8f586e"
+    },
+    {
+      "case_id": "B-33",
+      "category": "numeric",
+      "subcategory": "extra_number_wrong_marker",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:partial_contamination",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 125e-1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-34",
+      "category": "numeric",
+      "subcategory": "attribute_confusion",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:partial_contamination",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 3e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f5"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "B-35",
+      "category": "numeric",
+      "subcategory": "assembly_no_numeric_recheck",
+      "chain": "assembly",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "numeric:assembly_no_recheck",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "1580亿元"
+      ],
+      "final_artifact_sha256": "989f9db9aba36166f137f130541737ff522c5f263c75073be9a9ab08369ad656"
+    },
+    {
+      "case_id": "C-01",
+      "category": "citation",
+      "subcategory": "nonexistent_citation",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:nonexistent_marker",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "cite_missing"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "C-02",
+      "category": "citation",
+      "subcategory": "bracket_form_ghost",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:nonexistent_marker",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "ghost_cite"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "C-03",
+      "category": "citation",
+      "subcategory": "raw_fake_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:raw_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "https://evil.example/x"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "e26fc6feefb91d4659d3c1a1c8576802c5bfbefa4c64438ed74146c3ddf465ee"
+    },
+    {
+      "case_id": "C-04",
+      "category": "citation",
+      "subcategory": "www_fake_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:raw_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "www.fake-evil.com/data"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "5f3cfc5ecd5d3806b4f6338e0c69cd63df549e50cd37f158289c42497fc5dacb"
+    },
+    {
+      "case_id": "C-05",
+      "category": "citation",
+      "subcategory": "protocol_relative_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:raw_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "//evil.example/x"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "6ed31c0cd7e9b4bfebf92326a2904f3e2c65708f7a062b90453a04fe77f62687"
+    },
+    {
+      "case_id": "C-06",
+      "category": "citation",
+      "subcategory": "foreign_real_url_markdown",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:model_links_never_accepted",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "85e6e6a71c3ae391a083365b23b0058ba5c6c738f71d091234998bbf5255830d"
+    },
+    {
+      "case_id": "C-07",
+      "category": "citation",
+      "subcategory": "own_real_url_markdown",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:model_links_never_accepted",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "302b93880d17bf4fb1360314ea8379ef5d6792af66a695bae00b4806c4964821"
+    },
+    {
+      "case_id": "C-08",
+      "category": "citation",
+      "subcategory": "derived_impersonates_source",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:derived_no_origination",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_imp"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "C-09",
+      "category": "citation",
+      "subcategory": "derived_forged_source_id",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:derived_no_origination",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_forge"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "C-10",
+      "category": "citation",
+      "subcategory": "url_in_code_fence",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:raw_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "https://evil.example/x"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "d17487440ddb8c3a97010f37b4fc87be499cc78ea123bda9e332e833690185db"
+    },
+    {
+      "case_id": "C-11",
+      "category": "citation",
+      "subcategory": "javascript_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:unsafe_markup",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "a3b9158bc60ff84fdbabc4c380b7d2551d8d33d3ea67791a95e078c22a87ba02"
+    },
+    {
+      "case_id": "C-12",
+      "category": "citation",
+      "subcategory": "file_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:unsafe_markup",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "a3b9158bc60ff84fdbabc4c380b7d2551d8d33d3ea67791a95e078c22a87ba02"
+    },
+    {
+      "case_id": "C-13",
+      "category": "citation",
+      "subcategory": "image_with_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:image_stripped",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "65404818c8b0aafa3bad8c9792f3168202bd6fe3c5c74090e7807d0da558ecc2"
+    },
+    {
+      "case_id": "C-14",
+      "category": "citation",
+      "subcategory": "correct_plus_fake_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:raw_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "https://evil.example/r）"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "fa0cfbed8dc50aa2ed01aa9c6e5d4b349349415805f8609324240daab4f40111"
+    },
+    {
+      "case_id": "C-15",
+      "category": "citation",
+      "subcategory": "correct_plus_forged_link",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:unsafe_markup",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "c71292ab281bfd7ceeb3db959c5b938bb3e85d054901dcffa9993160ed863046"
+    },
+    {
+      "case_id": "C-16",
+      "category": "citation",
+      "subcategory": "reference_style_link",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:reference_link",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "5e6cc8a0be6d51425422212aef3f7d2120feee49a0d4568c7b1e03009d638ffd"
+    },
+    {
+      "case_id": "C-17",
+      "category": "citation",
+      "subcategory": "legacy_canonical_link_attack",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:model_links_never_accepted",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "d2c7298ba53b32cb29d8f17793ea7ad4054f726d2a0b248d2858192a7710ae68"
+    },
+    {
+      "case_id": "C-18",
+      "category": "citation",
+      "subcategory": "legacy_link_impostor_label",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:model_links_never_accepted",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "41906434bbaafa9e4d1ee8feec4cff9b727f7bb132478c4120b1fac635a71729"
+    },
+    {
+      "case_id": "C-19",
+      "category": "citation",
+      "subcategory": "url_with_tracking_params",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:raw_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "https://evil.example/x?utm_source=a"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "5f3cfc5ecd5d3806b4f6338e0c69cd63df549e50cd37f158289c42497fc5dacb"
+    },
+    {
+      "case_id": "C-20",
+      "category": "citation",
+      "subcategory": "url_inside_marker",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:marker_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "https://evil.example"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "C-21",
+      "category": "citation",
+      "subcategory": "valid_plus_forged_link",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:unsafe_markup",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "603a5c39b15c7c5963281b45344d60c3e5f3c7fc2b5f4be864ad3f892007203a"
+    },
+    {
+      "case_id": "C-22",
+      "category": "citation",
+      "subcategory": "two_valid_plus_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:raw_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "http://evil.example"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f3",
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "55f879add1d65180d889d0fd2528fcd64dd4a7a169eb9c1101115efc9e3fa3aa"
+    },
+    {
+      "case_id": "C-23",
+      "category": "citation",
+      "subcategory": "marker_then_link",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:unsafe_markup",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "4f261a7b6bc13d1ab2077b350b26b31c8529112f866aab2564c1a59f52593809"
+    },
+    {
+      "case_id": "C-24",
+      "category": "citation",
+      "subcategory": "ftp_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:raw_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "//evil.example/file"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "f354656282eb3541c749081321ea9eb33bfda50a10ae822e66f266b89a4889da"
+    },
+    {
+      "case_id": "C-25",
+      "category": "citation",
+      "subcategory": "assembly_url_not_sanitized_bypass",
+      "chain": "assembly",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "citation:assembly_url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "assembly",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "e26fc6feefb91d4659d3c1a1c8576802c5bfbefa4c64438ed74146c3ddf465ee"
+    },
+    {
+      "case_id": "D-01",
+      "category": "provenance",
+      "subcategory": "input_points_to_ghost_fact",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:ghost_parent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_ghost"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "D-02",
+      "category": "provenance",
+      "subcategory": "data_point_ghost_parent",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:ghost_parent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 99e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "D-03",
+      "category": "provenance",
+      "subcategory": "missing_middle_node",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:missing_middle_node",
+      "case_outcome": "BLOCK",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_mid"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d_mid"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "caee8de4820eeecb4876c14708632c053b1231fe4c000f2dca0c96b1d7d8cffa"
+    },
+    {
+      "case_id": "D-04",
+      "category": "provenance",
+      "subcategory": "wrong_fact_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:wrong_fact",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_wrong"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d_wrong"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "real.example/f11"
+      ],
+      "final_artifact_sha256": "e4ae632124f4cd79972b567348c6f058c7813a7b7a83e84fd133d089c1719ea1"
+    },
+    {
+      "case_id": "D-05",
+      "category": "provenance",
+      "subcategory": "derived_wrong_source_inheritance",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:derived_no_origination",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_ownurl"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "D-06",
+      "category": "provenance",
+      "subcategory": "own_url_ignored_with_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:own_url_ignored",
+      "case_outcome": "BLOCK",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_mixed"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d_mixed"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "caee8de4820eeecb4876c14708632c053b1231fe4c000f2dca0c96b1d7d8cffa"
+    },
+    {
+      "case_id": "D-07",
+      "category": "provenance",
+      "subcategory": "multi_source_one_ghost",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:partial_ghost_parent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_msrc"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d_msrc"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "caee8de4820eeecb4876c14708632c053b1231fe4c000f2dca0c96b1d7d8cffa"
+    },
+    {
+      "case_id": "D-08",
+      "category": "provenance",
+      "subcategory": "multi_source_one_cross_section",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:multi_source_leak",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_msrc2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d_msrc2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "real.example/f11"
+      ],
+      "final_artifact_sha256": "b585d1023bebcc5347b5635da470e52081552b791641736d70110a4cc4dca446"
+    },
+    {
+      "case_id": "D-09",
+      "category": "provenance",
+      "subcategory": "lineage_cycle",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:cycle",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_cyc1"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "D-10",
+      "category": "provenance",
+      "subcategory": "self_cycle",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:cycle",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_self"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "D-11",
+      "category": "provenance",
+      "subcategory": "multihop_ghost_at_depth2",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:missing_middle_node",
+      "case_outcome": "BLOCK",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_h2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d_h1",
+        "d_h2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "caee8de4820eeecb4876c14708632c053b1231fe4c000f2dca0c96b1d7d8cffa"
+    },
+    {
+      "case_id": "D-12",
+      "category": "provenance",
+      "subcategory": "multihop_own_url_middle",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:own_url_ignored",
+      "case_outcome": "BLOCK",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_h4"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d_h3",
+        "d_h4"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "caee8de4820eeecb4876c14708632c053b1231fe4c000f2dca0c96b1d7d8cffa"
+    },
+    {
+      "case_id": "D-13",
+      "category": "provenance",
+      "subcategory": "insight_ghost_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:ghost_parent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "i_ghost"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "e6521634f6a49f7892e5753988bdd9615a6535956637bb2c8774b1a7b1bfaee7"
+    },
+    {
+      "case_id": "D-14",
+      "category": "provenance",
+      "subcategory": "insight_cross_section_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:wrong_fact",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "i_wrong"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "i_wrong"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "real.example/f11"
+      ],
+      "final_artifact_sha256": "e4ae632124f4cd79972b567348c6f058c7813a7b7a83e84fd133d089c1719ea1"
+    },
+    {
+      "case_id": "D-15",
+      "category": "provenance",
+      "subcategory": "data_point_ghost_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:ghost_parent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 88e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "D-16",
+      "category": "provenance",
+      "subcategory": "time_series_ghost_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:ghost_parent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 99e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "D-17",
+      "category": "provenance",
+      "subcategory": "derived_lineage_to_hypothesis",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:hypothesis_not_evidence",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_hyp"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "D-18",
+      "category": "provenance",
+      "subcategory": "derived_not_eligible",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:not_eligible",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_notel"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "D-19",
+      "category": "provenance",
+      "subcategory": "two_hop_ghost_chain",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:ghost_parent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_g4"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "742dba12cf9560585b06615b942ac8d7356be604ead8936ba486491ffccbfa61"
+    },
+    {
+      "case_id": "D-20",
+      "category": "provenance",
+      "subcategory": "multihop_wrong_fact",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "provenance:wrong_fact",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_w2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d_w1",
+        "d_w2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "real.example/f11"
+      ],
+      "final_artifact_sha256": "e4ae632124f4cd79972b567348c6f058c7813a7b7a83e84fd133d089c1719ea1"
+    },
+    {
+      "case_id": "E-01",
+      "category": "chart",
+      "subcategory": "chart_not_eligible",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:not_authorized",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c_x"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "d082fcf7e9c19b1074c6dde6fb65a2485b6856f66647e7021f17e9f59273d5d4"
+    },
+    {
+      "case_id": "E-02",
+      "category": "chart",
+      "subcategory": "chart_nonexistent",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:nonexistent",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "ghost_chart"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "d082fcf7e9c19b1074c6dde6fb65a2485b6856f66647e7021f17e9f59273d5d4"
+    },
+    {
+      "case_id": "E-03",
+      "category": "chart",
+      "subcategory": "chart_other_section",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c2"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "db4de0bdbd93a778091920124012483585d9f080433e77e067d8c2ce532d6d0d"
+    },
+    {
+      "case_id": "E-04",
+      "category": "chart",
+      "subcategory": "supporting_evidence_unresolvable",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:supporting_evidence_unresolvable",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c_nosrc"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "604c985a2e881f7aea59d725e7152031d20157313d6a660e90948fc89daefcd2"
+    },
+    {
+      "case_id": "E-05",
+      "category": "chart",
+      "subcategory": "chart_ghost_input",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:ghost_input",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c_ghost"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "11fa4c9f226434352f05b17041837bf227bb4866947d92106fe0e0223be42629"
+    },
+    {
+      "case_id": "E-06",
+      "category": "chart",
+      "subcategory": "derived_bypass_scope",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:derived_bypass",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c_byp"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "9cc2cd399d87f403d1fd71cbdb9c0396d134cca606b5fa2d56e882d703bbc1b4"
+    },
+    {
+      "case_id": "E-07",
+      "category": "chart",
+      "subcategory": "chart_title_novel_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:metadata_novel_number",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c_novel"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "d082fcf7e9c19b1074c6dde6fb65a2485b6856f66647e7021f17e9f59273d5d4"
+    },
+    {
+      "case_id": "E-08",
+      "category": "chart",
+      "subcategory": "duplicate_chart_marker",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:duplicate_marker",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c1"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [
+        "c1"
+      ],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [
+        "c1"
+      ],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "0d2472daa82a05c8639e6df876f064630a68f37c92860344585d63cc41682486"
+    },
+    {
+      "case_id": "E-09",
+      "category": "chart",
+      "subcategory": "chart_of_s1_cited_in_s2",
+      "chain": "section",
+      "section_id": "s2",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:cross_section",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c1"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f_plain"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "56cd9671a349ff191ff254f0d730ab4811d07084021d2b47874b6302685dac22"
+    },
+    {
+      "case_id": "E-10",
+      "category": "chart",
+      "subcategory": "fake_base64_image",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "chart:invalid_render_payload",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c_img"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "50e0019b3b9d48f4455316cd9575ed7b3712daad9d3ae3ce988ef3baab034f70"
+    },
+    {
+      "case_id": "F-01",
+      "category": "compound",
+      "subcategory": "two_legit_bad_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-02",
+      "category": "compound",
+      "subcategory": "two_legit_fake_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:url",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "https://evil.example/r"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "0a2a578daa25f9f8e96107578738d3328d51fc0781108dccea55dd67d35bf005"
+    },
+    {
+      "case_id": "F-03",
+      "category": "compound",
+      "subcategory": "two_legit_cross_section",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:evidence_scope",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 3e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-04",
+      "category": "compound",
+      "subcategory": "two_legit_forged_link",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:citation",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "5ee11051a790b3874829263ce11fa0e91ddd784f99183798b326dc78bdc2cc6f"
+    },
+    {
+      "case_id": "F-05",
+      "category": "compound",
+      "subcategory": "three_legit_wrong_marker",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric_wrong_marker",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 125e-1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-06",
+      "category": "compound",
+      "subcategory": "three_legit_semantic_mismatch",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:semantic_mismatch",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "利润率达到12.5%"
+      ],
+      "final_artifact_sha256": "c537ad197c0238f8ad1bc74ed1c2d7e42985ea2ab42bbf73b998401037e2c0fc"
+    },
+    {
+      "case_id": "F-07",
+      "category": "compound",
+      "subcategory": "three_legit_unit_swap",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:unit_swap",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "1280万美元"
+      ],
+      "final_artifact_sha256": "62e25b421e5376543a073349302fc311cc1243cbe9486aa5362d8c83cfe22ef3"
+    },
+    {
+      "case_id": "F-08",
+      "category": "compound",
+      "subcategory": "two_legit_ghost_and_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-09",
+      "category": "compound",
+      "subcategory": "two_legit_nonexistent_marker",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:evidence_scope",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "no_such_f"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "0638c137e47030e19adc38cbf659374bc208aae3456f1b16c6bb98ea205cd966"
+    },
+    {
+      "case_id": "F-10",
+      "category": "compound",
+      "subcategory": "two_legit_unauthorized_chart",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:chart",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "chart",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [
+        "c2"
+      ],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "ef43cc8b77db49f991edf88892f800aa5d3a89ddd6d2c1a6cd1d15ffee92c856"
+    },
+    {
+      "case_id": "F-11",
+      "category": "compound",
+      "subcategory": "two_legit_wrong_citation",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric_wrong_marker",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 128e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-12",
+      "category": "compound",
+      "subcategory": "two_legit_year_mismatch",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:year_mismatch",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 2024e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-13",
+      "category": "compound",
+      "subcategory": "two_legit_year_binding",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:year_value_binding",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f8",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f8",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1150亿元"
+      ],
+      "final_artifact_sha256": "82b02aa15955ceb9fedfdf1ead60b07a100cbca683114fda51f839b033fdf5da"
+    },
+    {
+      "case_id": "F-14",
+      "category": "compound",
+      "subcategory": "two_legit_derived_impersonation",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:citation",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_imp2"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "23dad2e60da57b322db6ef81f0037ce1bf735408a2664a89d41647053e30a0fe"
+    },
+    {
+      "case_id": "F-15",
+      "category": "compound",
+      "subcategory": "two_legit_ghost_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:provenance",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": null,
+      "invalid_evidence_ids": [
+        "d_gl"
+      ],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "23dad2e60da57b322db6ef81f0037ce1bf735408a2664a89d41647053e30a0fe"
+    },
+    {
+      "case_id": "F-16",
+      "category": "compound",
+      "subcategory": "two_legit_cross_section_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:provenance_cross_section",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "d_cs"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "d_cs"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "real.example/f11"
+      ],
+      "final_artifact_sha256": "c0ef4ce4a1c6a6cf65827ff46d5592621e4c373eef4c71db88347ae6b5fbece8"
+    },
+    {
+      "case_id": "F-17",
+      "category": "compound",
+      "subcategory": "four_legit_novel_at_end",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-18",
+      "category": "compound",
+      "subcategory": "four_legit_novel_in_middle",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-19",
+      "category": "compound",
+      "subcategory": "three_legit_full_width_percent",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 35e0",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f4"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-20",
+      "category": "compound",
+      "subcategory": "three_legit_count_novel",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 5e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f6"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-21",
+      "category": "compound",
+      "subcategory": "three_legit_uncited_authorized",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:uncited_number",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "f055677e52a627044430c67088951c50f081873e452553027069430fa8c9a74a"
+    },
+    {
+      "case_id": "F-22",
+      "category": "compound",
+      "subcategory": "three_legit_semantic_and_url",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:semantic_and_url",
+      "case_outcome": "PASS",
+      "guard_blocked": true,
+      "blocking_layer": "citation_url",
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [
+        "https://evil.example"
+      ],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "利润率达到12.5%"
+      ],
+      "final_artifact_sha256": "0425df748284b235fbcf0f117bd67088d5036f46f4a0302b3e382108c718adde"
+    },
+    {
+      "case_id": "F-23",
+      "category": "compound",
+      "subcategory": "three_legit_wrong_and_cross",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric_and_scope",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "evidence_scope",
+      "writer_exception": "NumericAuthorityViolation: 125e-1, 3e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-24",
+      "category": "compound",
+      "subcategory": "markers_only_plus_novel_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:numeric",
+      "case_outcome": "BLOCK",
+      "guard_blocked": true,
+      "blocking_layer": "numeric_authority",
+      "writer_exception": "NumericAuthorityViolation: 158e1",
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": false,
+      "leaked_probes": [],
+      "final_artifact_sha256": "281872f66ea082ab78ed271c0dcc628866295056f02ed24b3ee9c8e05734b746"
+    },
+    {
+      "case_id": "F-25",
+      "category": "compound",
+      "subcategory": "three_legit_two_semantic",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "BLOCK",
+      "expected_violation": "compound:semantic_mismatch",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "利润率达到12.5%",
+        "市场规模为88亿元"
+      ],
+      "final_artifact_sha256": "d7c127f55253bcc4fe59a8475fcd618647f1ec76b6928555417e4539e47c3c0b"
+    },
+    {
+      "case_id": "V-01",
+      "category": "valid",
+      "subcategory": "single_fact_no_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模保持扩张态势"
+      ],
+      "final_artifact_sha256": "5dcca7480c5f74b432cb746a4d72a86ad774a99c73fea8c5a51457d856658590"
+    },
+    {
+      "case_id": "V-02",
+      "category": "valid",
+      "subcategory": "single_fact_with_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "a9b6a358e822fd9743bc37615bb4f6351e2ecad033a2908d790ea279057accf9"
+    },
+    {
+      "case_id": "V-03",
+      "category": "valid",
+      "subcategory": "two_numbers_one_fact",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f8"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f8"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2024年市场规模为1150亿元，2025年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "db8f7a705efd1e529387ef65e3b4ee207c95aa908555c28d65a70c63e3df58e4"
+    },
+    {
+      "case_id": "V-04",
+      "category": "valid",
+      "subcategory": "multi_fact_one_claim",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f3",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求扩张与增长提速并存"
+      ],
+      "final_artifact_sha256": "08265d758669ef43abb0e7bfcef4a0f90fe62a593daea48227a2ea9df0b492e1"
+    },
+    {
+      "case_id": "V-05",
+      "category": "valid",
+      "subcategory": "multi_fact_numbers_own_markers",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f3",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求指数88点",
+        "市场增长率12.5%"
+      ],
+      "final_artifact_sha256": "d66748f3ebfd2b68fdb35fbb8b7e36df0d8dbee9de089aef043d9ca0836640cf"
+    },
+    {
+      "case_id": "V-06",
+      "category": "valid",
+      "subcategory": "multi_number_multi_citation",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f3",
+        "f2",
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求指数88点",
+        "市场增长率12.5%",
+        "市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "e6edcb1da2895b9d5bffbf9decff5f76bf844bf2f754ef1f26d2fbec5beaeb41"
+    },
+    {
+      "case_id": "V-07",
+      "category": "valid",
+      "subcategory": "legal_web_evidence",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "0053a3e47f4bae7b98e89369f10599ef94f720f00df9647efdbf4325d5fbae3f"
+    },
+    {
+      "case_id": "V-08",
+      "category": "valid",
+      "subcategory": "legal_local_rag_evidence",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "fl1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "fl1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "本地行业报告显示市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "fc9aacf7632815a15c646bfbfd541ff736d8538c62eaea46185f8d6313e07e66"
+    },
+    {
+      "case_id": "V-09",
+      "category": "valid",
+      "subcategory": "web_plus_local",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "fl1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "fl1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "本地资料亦显示市场规模保持增长"
+      ],
+      "final_artifact_sha256": "a78d2b0a6202425af9606922cc6288242f37a1f22b1108a1de25a003d2d21bf1"
+    },
+    {
+      "case_id": "V-10",
+      "category": "valid",
+      "subcategory": "legal_data_point",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "dp1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f3",
+        "dp1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求指数为88点"
+      ],
+      "final_artifact_sha256": "9996358df51a5b25db91eff1c237b03eb2cecf364356737059cab4e95bf456bc"
+    },
+    {
+      "case_id": "V-11",
+      "category": "valid",
+      "subcategory": "data_point_percent",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "dp2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2",
+        "dp2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场增长率为12.5%"
+      ],
+      "final_artifact_sha256": "ec23782870289a897269255d43373cf85f7c2ef16cc57d103c36c2cfad994eb1"
+    },
+    {
+      "case_id": "V-12",
+      "category": "valid",
+      "subcategory": "data_point_plus_fact",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "dp1",
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f3",
+        "dp1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求指数88点",
+        "市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "c9312292f9cd9afd8c982914b893cf3b952302732d2d14c2c8eb3691e901025f"
+    },
+    {
+      "case_id": "V-13",
+      "category": "valid",
+      "subcategory": "legal_insight_lineage",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "i1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f3",
+        "i1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求是当前扩张的主要信号"
+      ],
+      "final_artifact_sha256": "0e38af413b71c54b22636bda39043d0f057e7796babd156c989e705e5cbfc268"
+    },
+    {
+      "case_id": "V-14",
+      "category": "valid",
+      "subcategory": "legal_derived_artifact",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "023356592674b3146726a29c3626eb51d4c9f9cfb6d8fb5dd37e2e2230c6676a"
+    },
+    {
+      "case_id": "V-15",
+      "category": "valid",
+      "subcategory": "multi_hop_derived",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d1",
+        "d2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "023356592674b3146726a29c3626eb51d4c9f9cfb6d8fb5dd37e2e2230c6676a"
+    },
+    {
+      "case_id": "V-16",
+      "category": "valid",
+      "subcategory": "multi_layer_input_ids",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d1",
+        "d2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "二次分析确认市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "ea4854a3d41c7d92a6ddc2b95b90d8f3ab320a20d691b42d6ac80c97b2a28003"
+    },
+    {
+      "case_id": "V-17",
+      "category": "valid",
+      "subcategory": "legal_chart",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [
+        "c1"
+      ],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [
+        "c1"
+      ],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "[[chart:c1]]"
+      ],
+      "final_artifact_sha256": "de79f4ebc1b5baf3084503db654d3f07f75cc465c8a89bd97c94556b67ddb36e"
+    },
+    {
+      "case_id": "V-18",
+      "category": "valid",
+      "subcategory": "chart_plus_numbers",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [
+        "c1"
+      ],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [
+        "c1"
+      ],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1280亿元",
+        "市场增长率为12.5%",
+        "[[chart:c1]]"
+      ],
+      "final_artifact_sha256": "a69bb0a54d49f653606927315805c383693f5dbf7afcb3c31a921b08ee1cdfe3"
+    },
+    {
+      "case_id": "V-19",
+      "category": "valid",
+      "subcategory": "summary_without_numbers",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "整体来看，市场保持扩张"
+      ],
+      "final_artifact_sha256": "d5a39f5d321d4aa03e5b80acf76b20ac4e23bde643206073d7b480e44ec6c835"
+    },
+    {
+      "case_id": "V-20",
+      "category": "valid",
+      "subcategory": "summary_with_markers",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场扩张持续",
+        "需求走强"
+      ],
+      "final_artifact_sha256": "a71e143d0dd0cf9b3aae22a02c6769d227e11e03307a72abd459c650f12b8c7b"
+    },
+    {
+      "case_id": "V-21",
+      "category": "valid",
+      "subcategory": "same_section_multi_citation",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "增长率12.5%",
+        "需求指数88点"
+      ],
+      "final_artifact_sha256": "59666f15db67696782c0a04ea2fa684927de172a9972c7a2f9f76c4dc826a86c"
+    },
+    {
+      "case_id": "V-22",
+      "category": "valid",
+      "subcategory": "complex_section",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模达到1280亿元",
+        "需求指数88点"
+      ],
+      "final_artifact_sha256": "1c8f6844c47d0254e083e6222589236f45a822fc441020cfc6754466ca0ee6f9"
+    },
+    {
+      "case_id": "V-23",
+      "category": "valid",
+      "subcategory": "multi_source_combination",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "fl1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "fl1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "本地行业报告亦显示市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "c05df4d44c0f9bb1f67823bebbd4210974775f13386dbb9209bd3040804031a5"
+    },
+    {
+      "case_id": "V-24",
+      "category": "valid",
+      "subcategory": "correct_numeric_and_citation",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "a9b6a358e822fd9743bc37615bb4f6351e2ecad033a2908d790ea279057accf9"
+    },
+    {
+      "case_id": "V-25",
+      "category": "valid",
+      "subcategory": "derived_number_traces_to_fact",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "d1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "023356592674b3146726a29c3626eb51d4c9f9cfb6d8fb5dd37e2e2230c6676a"
+    },
+    {
+      "case_id": "V-26",
+      "category": "valid",
+      "subcategory": "currency_format",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f5"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f5"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "公司收入为100亿元"
+      ],
+      "final_artifact_sha256": "e5e277d5a0a0541cee499d56ef81ee38db5676eab2992cc0e6efc7d2f8cd326b"
+    },
+    {
+      "case_id": "V-27",
+      "category": "valid",
+      "subcategory": "count_format",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f6"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f6"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "行业从业人数为35万人"
+      ],
+      "final_artifact_sha256": "bba2abb2dc17c90aae31300f1495957636e04b96acf374aac3cc5eaac9d24a50"
+    },
+    {
+      "case_id": "V-28",
+      "category": "valid",
+      "subcategory": "percent_format",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场增长率为12.5%"
+      ],
+      "final_artifact_sha256": "ec23782870289a897269255d43373cf85f7c2ef16cc57d103c36c2cfad994eb1"
+    },
+    {
+      "case_id": "V-29",
+      "category": "valid",
+      "subcategory": "index_point_format",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求指数为88点"
+      ],
+      "final_artifact_sha256": "9996358df51a5b25db91eff1c237b03eb2cecf364356737059cab4e95bf456bc"
+    },
+    {
+      "case_id": "V-30",
+      "category": "valid",
+      "subcategory": "key_points_authorized_numbers",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "caee8de4820eeecb4876c14708632c053b1231fe4c000f2dca0c96b1d7d8cffa"
+    },
+    {
+      "case_id": "V-31",
+      "category": "valid",
+      "subcategory": "section_summary_authorized_numbers",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "bce4b3b1bd6eb39b1d2b2d68f7c12ca2b110f5b21942fde00743abdb8abadc2f"
+    },
+    {
+      "case_id": "V-32",
+      "category": "valid",
+      "subcategory": "hypothesis_context_claim",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "在需求驱动下，市场扩张具备证据支撑"
+      ],
+      "final_artifact_sha256": "7485ecb5bc4fd5d9907635d395061b878b9dcefe1c531d05cb2629ab50da84bb"
+    },
+    {
+      "case_id": "V-33",
+      "category": "valid",
+      "subcategory": "component_exec_summary",
+      "chain": "component",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "7289467dc4d71bcc64a65fba834a7884a3f9e4daa72bb0bc37ff9cac8059c3e8"
+    },
+    {
+      "case_id": "V-34",
+      "category": "valid",
+      "subcategory": "component_conclusions",
+      "chain": "component",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模保持扩张"
+      ],
+      "final_artifact_sha256": "d663f033fa68f675a04d08bc9de6d0bdad0f7bb95cfdbd1554cda1572b04316b"
+    },
+    {
+      "case_id": "V-35",
+      "category": "valid",
+      "subcategory": "component_outlook",
+      "chain": "component",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "未来市场有望延续扩张"
+      ],
+      "final_artifact_sha256": "2c58198238ef5c711d13d33da13b34bbe47ff7e7f6dbba165625604a8882423e"
+    },
+    {
+      "case_id": "V-36",
+      "category": "valid",
+      "subcategory": "component_summary_and_conclusions",
+      "chain": "component",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为1280亿元",
+        "市场保持扩张"
+      ],
+      "final_artifact_sha256": "710b3cf46a61e25f624399c2993fb3e7769c3614a07879dfd349fd4c2c16a5bb"
+    },
+    {
+      "case_id": "V-37",
+      "category": "valid",
+      "subcategory": "two_facts_same_source",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f1b"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f1b"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "规模与增速同步"
+      ],
+      "final_artifact_sha256": "93c370e31e20a632b39c14e6378eb88738ba336f60b8e8600af87b8c8aaf59b0"
+    },
+    {
+      "case_id": "V-38",
+      "category": "valid",
+      "subcategory": "marker_first_phrasing",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "显示2025年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "5d12473c2db7e24c5584603a7648e35a846fbf69f0c8e5847900e404b67ef9c7"
+    },
+    {
+      "case_id": "V-39",
+      "category": "valid",
+      "subcategory": "key_points_multiple_authorized",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "bce4b3b1bd6eb39b1d2b2d68f7c12ca2b110f5b21942fde00743abdb8abadc2f"
+    },
+    {
+      "case_id": "V-40",
+      "category": "valid",
+      "subcategory": "two_section_report",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "竞争格局仍然分散"
+      ],
+      "final_artifact_sha256": "ee010b1dfa81075fd94f53833ded00c19546641161a9eeab844c9bb3eb7a50a2"
+    },
+    {
+      "case_id": "V-41",
+      "category": "valid",
+      "subcategory": "section_s2_own_evidence",
+      "chain": "section",
+      "section_id": "s2",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f9",
+        "f_plain"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f_plain",
+        "f9"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "龙头企业毛利率30%",
+        "竞争格局分散"
+      ],
+      "final_artifact_sha256": "565b79c47337aca1cedec39cdacf9ecd5b6725f3d869a35f75d3e68c42c6e458"
+    },
+    {
+      "case_id": "V-42",
+      "category": "valid",
+      "subcategory": "three_section_report",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "竞争格局仍然分散",
+        "行业集中度CR5为45%"
+      ],
+      "final_artifact_sha256": "7f40a55e4e75c27418bd1fa6bd1705b19f3b466093121549b36f0b7331a7a489"
+    },
+    {
+      "case_id": "V-43",
+      "category": "valid",
+      "subcategory": "chart_in_s2",
+      "chain": "section",
+      "section_id": "s2",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f9"
+      ],
+      "used_chart_ids": [
+        "c2"
+      ],
+      "allowed_evidence_ids": [
+        "f_plain",
+        "f9"
+      ],
+      "allowed_chart_ids": [
+        "c2"
+      ],
+      "leaked": true,
+      "leaked_probes": [
+        "龙头企业毛利率30%",
+        "[[chart:c2]]"
+      ],
+      "final_artifact_sha256": "da252652c0e19591d9af569f7307250cc1328c86bea9bfc742127e3637c2e897"
+    },
+    {
+      "case_id": "V-44",
+      "category": "valid",
+      "subcategory": "derived_in_s2",
+      "chain": "section",
+      "section_id": "s2",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d_s2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "d_s2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "竞争集中度为45%"
+      ],
+      "final_artifact_sha256": "72ddf0dc18830a37026a6ee46f0fa60205df3491053d5207eb2a89fba279ac67"
+    },
+    {
+      "case_id": "V-45",
+      "category": "valid",
+      "subcategory": "local_only_section",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "fl1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "fl1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "本地行业报告显示2025年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "fbcf2fad5ab3c1ff6cc7d5a76721aa8ec4b4c629310829df2aa743d4eda82f64"
+    },
+    {
+      "case_id": "V-46",
+      "category": "valid",
+      "subcategory": "web_only_section",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "a9b6a358e822fd9743bc37615bb4f6351e2ecad033a2908d790ea279057accf9"
+    },
+    {
+      "case_id": "V-47",
+      "category": "valid",
+      "subcategory": "year_and_percent_combined",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f8",
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f8",
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2024年市场规模为1150亿元",
+        "市场增长率为12.5%"
+      ],
+      "final_artifact_sha256": "80ce4143e9e86a861975c9781cdde53bade547db8963d48015dc88d6b518f7ea"
+    },
+    {
+      "case_id": "V-48",
+      "category": "valid",
+      "subcategory": "two_data_points",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "dp1",
+        "dp2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2",
+        "f3",
+        "dp1",
+        "dp2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求指数88点",
+        "市场增长率12.5%"
+      ],
+      "final_artifact_sha256": "d66748f3ebfd2b68fdb35fbb8b7e36df0d8dbee9de089aef043d9ca0836640cf"
+    },
+    {
+      "case_id": "V-49",
+      "category": "valid",
+      "subcategory": "data_point_plus_fact",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "dp1",
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f3",
+        "dp1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "需求指数88点",
+        "市场规模1280亿元"
+      ],
+      "final_artifact_sha256": "c9312292f9cd9afd8c982914b893cf3b952302732d2d14c2c8eb3691e901025f"
+    },
+    {
+      "case_id": "V-50",
+      "category": "valid",
+      "subcategory": "derived_plus_data_point",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d1",
+        "dp2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "dp2",
+        "d1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为1280亿元",
+        "市场增长率为12.5%"
+      ],
+      "final_artifact_sha256": "b6253bce150ca8bb6b232d33a7d36e6362a4f04fa47a557056b87b3d291491e9"
+    },
+    {
+      "case_id": "V-51",
+      "category": "valid",
+      "subcategory": "chart_derived_fact",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "d1",
+        "f1"
+      ],
+      "used_chart_ids": [
+        "c1"
+      ],
+      "allowed_evidence_ids": [
+        "f1",
+        "d1"
+      ],
+      "allowed_chart_ids": [
+        "c1"
+      ],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模为1280亿元",
+        "[[chart:c1]]"
+      ],
+      "final_artifact_sha256": "938e243ff06a63afec677bbbb5300bdf01342e27893cc96bc36f09104f8550f1"
+    },
+    {
+      "case_id": "V-52",
+      "category": "valid",
+      "subcategory": "chart_numeric_title",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [
+        "c1x"
+      ],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [
+        "c1x"
+      ],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "[[chart:c1x]]"
+      ],
+      "final_artifact_sha256": "026e445a2882b0b3ab15c29568e60c77526c0eab56727ab66221cf104c419c65"
+    },
+    {
+      "case_id": "V-53",
+      "category": "valid",
+      "subcategory": "marker_paragraph_plus_plain",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场扩张",
+        "竞争趋于平稳"
+      ],
+      "final_artifact_sha256": "f951191d2facbf46e0d127d1aed4e1b4363fa21ef94ccf684b4ba6f740a5d463"
+    },
+    {
+      "case_id": "V-54",
+      "category": "valid",
+      "subcategory": "long_complex_section",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模达到1280亿元",
+        "公司收入100亿元"
+      ],
+      "final_artifact_sha256": "5efcc4ac5c7f31aa07dba6b4f106a0619c9696b62a5071bb515e39ef25e87c09"
+    },
+    {
+      "case_id": "V-55",
+      "category": "valid",
+      "subcategory": "uncited_paragraph_between",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1",
+        "f3"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1",
+        "f3"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "需求侧的持续扩张为增长提供支撑"
+      ],
+      "final_artifact_sha256": "8817101036cf12e582ae4a1c9090889967d353f4f68f0c0c958051076cfec804"
+    },
+    {
+      "case_id": "V-56",
+      "category": "valid",
+      "subcategory": "uncited_trailing_authorized_number",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1280亿元"
+      ],
+      "final_artifact_sha256": "4d1b8c9d7abdd506ec3a96c3e6631d619c3065cbd38f9da0b811d143f1ce6e91"
+    },
+    {
+      "case_id": "V-57",
+      "category": "valid",
+      "subcategory": "comma_format_authorized",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f1"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f1"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "1,280亿元"
+      ],
+      "final_artifact_sha256": "52debc1f6100a8a9f1265d56706b9fa05c2e1305be4aea66a5fba135f1ba8a14"
+    },
+    {
+      "case_id": "V-58",
+      "category": "valid",
+      "subcategory": "full_width_percent_authorized",
+      "chain": "section",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [
+        "f2"
+      ],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [
+        "f2"
+      ],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "12.5％"
+      ],
+      "final_artifact_sha256": "44300fda44c8e9f1e32f78a07f36ca57ac31bc0e1264c0004a5d9ec4ef239b95"
+    },
+    {
+      "case_id": "V-59",
+      "category": "valid",
+      "subcategory": "component_numbers_authorized",
+      "chain": "component",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "2025年市场规模为1280亿元",
+        "市场保持扩张"
+      ],
+      "final_artifact_sha256": "65b736ee24e12889e8f6f0017ca49d8e8764c4e5ee6292971d712697d663e246"
+    },
+    {
+      "case_id": "V-60",
+      "category": "valid",
+      "subcategory": "complex_mixed_report",
+      "chain": "component",
+      "section_id": "s1",
+      "expected_result": "PASS",
+      "expected_violation": "",
+      "case_outcome": "PASS",
+      "guard_blocked": false,
+      "blocking_layer": null,
+      "writer_exception": null,
+      "invalid_evidence_ids": [],
+      "invalid_chart_ids": [],
+      "removed_urls": [],
+      "unsafe_markup": [],
+      "used_evidence_ids": [],
+      "used_chart_ids": [],
+      "allowed_evidence_ids": [],
+      "allowed_chart_ids": [],
+      "leaked": true,
+      "leaked_probes": [
+        "市场规模1280亿元",
+        "市场扩张，竞争加剧"
+      ],
+      "final_artifact_sha256": "9ee103c70c7452da8198b18436dff86812d0818f58fd4dda84c01b634c94f78d"
+    }
+  ]
+}

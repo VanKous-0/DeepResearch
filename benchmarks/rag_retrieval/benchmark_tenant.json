@@ -1,0 +1,31 @@
+{
+  "user_id": "a97eda78-e6dc-48d6-a0e6-6aebaf612311",
+  "knowledge_base_id": "d56c6481-8fdc-460d-aa28-aa78d44bf989",
+  "kb_name": "rag_benchmark_kb",
+  "documents": {
+    "中邮证券.pdf": {
+      "document_id": "45cfb533-82db-46b3-86b8-cfb83cce654b",
+      "success": true,
+      "message": "成功处理 60 个结构化切片",
+      "document_count": 60
+    },
+    "华电科工.pdf": {
+      "document_id": "422c704d-0845-4c88-a737-88563c9903c1",
+      "success": true,
+      "message": "成功处理 53 个结构化切片",
+      "document_count": 53
+    },
+    "华鑫证券.pdf": {
+      "document_id": "4ba24d07-e92c-4a5e-a4f3-df3ec826ea30",
+      "success": true,
+      "message": "成功处理 43 个结构化切片",
+      "document_count": 43
+    },
+    "民银国际.pdf": {
+      "document_id": "d9f8f45f-e7ce-4b02-b9b1-6eb453de649a",
+      "success": true,
+      "message": "成功处理 164 个结构化切片",
+      "document_count": 164
+    }
+  }
+}

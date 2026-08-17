@@ -1,0 +1,18 @@
+{
+  "event": "WEO Milvus insert failure with silent-in-production retry loop",
+  "document": "WorldEnergyOutlook2025.pdf",
+  "document_id": "36809b89-2b64-4fa0-a5b8-e429f58f79b5",
+  "pg_chunks": 4685,
+  "milvus_entities": 0,
+  "root_cause": "chunk_index=3887 (id 9beae73c-bed5-515b-86bc-03e80dcc01da): original_content 157059 chars / 159272 bytes; production insert_chunks_v2 truncates by CHAR count to 65535 chars which equals 66457 UTF-8 BYTES, exceeding Milvus 2.3 VARCHAR max_length=65535 (byte-based) -> batch insert rejected",
+  "milvus_error": "code=1100, the length (66457) of 3887th string exceeds max length (65535)",
+  "observed_retries": [
+    {"attempt": 1, "action": "full re-embed of 4685 chunks (~469 batch calls) + failed insert"},
+    {"attempt": 2, "action": "full re-embed of 4685 chunks (~469 batch calls) + failed insert"},
+    {"attempt": 3, "action": "full re-embed of 4685 chunks (~469 batch calls) + failed insert"}
+  ],
+  "estimated_wasted_embedding_api_calls": "~1400 (3 attempts x ~469 batch calls)",
+  "runner_action": "background job killed to stop the retry loop (cost protection rule)",
+  "other_documents": "31/31 indexed successfully; no other chunk in V2 KB exceeds 50000 chars",
+  "status": "BLOCKED - awaiting user decision on WEO (fix+rebuild once / exclude / production fix)"
+}

@@ -1,0 +1,379 @@
+{
+  "dataset": "Benchmark V2 frozen Query-Gold",
+  "candidate_count": 307,
+  "frozen_count": 239,
+  "by_domain": {
+    "ai_digital": 71,
+    "energy": 60,
+    "manufacturing": 18,
+    "automotive_mobility": 17,
+    "medical_health": 12,
+    "frontier_digital_economy": 61
+  },
+  "by_type": {
+    "semantic_paraphrase": 49,
+    "keyword_entity": 35,
+    "numeric_factual": 47,
+    "table_clause": 35,
+    "context_dependent": 29,
+    "hard_negative": 44
+  },
+  "by_domain_type": {
+    "ai_digital": {
+      "semantic_paraphrase": 14,
+      "keyword_entity": 10,
+      "numeric_factual": 14,
+      "table_clause": 10,
+      "context_dependent": 9,
+      "hard_negative": 14
+    },
+    "energy": {
+      "semantic_paraphrase": 12,
+      "keyword_entity": 10,
+      "numeric_factual": 12,
+      "table_clause": 8,
+      "context_dependent": 7,
+      "hard_negative": 11
+    },
+    "manufacturing": {
+      "semantic_paraphrase": 4,
+      "keyword_entity": 3,
+      "numeric_factual": 3,
+      "table_clause": 3,
+      "context_dependent": 1,
+      "hard_negative": 4
+    },
+    "automotive_mobility": {
+      "semantic_paraphrase": 4,
+      "keyword_entity": 3,
+      "numeric_factual": 4,
+      "table_clause": 3,
+      "context_dependent": 2,
+      "hard_negative": 1
+    },
+    "medical_health": {
+      "semantic_paraphrase": 3,
+      "keyword_entity": 2,
+      "numeric_factual": 2,
+      "table_clause": 3,
+      "context_dependent": 2,
+      "hard_negative": 0
+    },
+    "frontier_digital_economy": {
+      "semantic_paraphrase": 12,
+      "keyword_entity": 7,
+      "numeric_factual": 12,
+      "table_clause": 8,
+      "context_dependent": 8,
+      "hard_negative": 14
+    }
+  },
+  "sha256": "55de9b1dd9615193f18b796574e27b4a69436e289449987debe1dc84268cc2d4",
+  "audit": {
+    "passed": 279,
+    "failed": 28,
+    "dropped_for_balance": 40,
+    "shortfalls": [
+      "ai_digital/semantic_paraphrase: 14/15",
+      "ai_digital/keyword_entity: 10/12",
+      "ai_digital/numeric_factual: 14/15",
+      "manufacturing/numeric_factual: 3/4",
+      "manufacturing/context_dependent: 1/2",
+      "automotive_mobility/keyword_entity: 3/4",
+      "medical_health/keyword_entity: 2/3",
+      "medical_health/numeric_factual: 2/3",
+      "medical_health/hard_negative: 0/1",
+      "frontier_digital_economy/keyword_entity: 7/8"
+    ],
+    "near_dup_pairs": []
+  },
+  "frozen_kb_fingerprint": "56c68a373c39d569e692f773e555a6ec511523ab8234834838b542b3fa46ae18",
+  "tenant": {
+    "user_id": "f16df124-e8a1-41c9-86d9-d7c7bab20f3f",
+    "knowledge_base_id": "bcc9d2c0-21de-4923-9562-9f8d3ff87c67",
+    "kb_name": "rag_benchmark_v2_kb",
+    "documents": {
+      "cn_candidate/14.虚拟（增强）现实研究报告（2025 年）.pdf": {
+        "document_id": "1860e4cd-d4ce-43e8-befd-c76bff7351a2",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": null,
+        "message": "already indexed",
+        "document_count": 157
+      },
+      "ai/1.云计算蓝皮书（2025年）.pdf": {
+        "document_id": "19975cfd-5f1a-418e-b337-783bc1aaf610",
+        "directory": "ai",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 177 个结构化切片",
+        "document_count": 177
+      },
+      "ai/11.综合算力指数蓝皮书（2025年）.pdf": {
+        "document_id": "adf80dba-bf1e-4e88-90be-32605111d1a7",
+        "directory": "ai",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 293 个结构化切片",
+        "document_count": 293
+      },
+      "ai/15.具身智能发展报告（2025 年）.pdf": {
+        "document_id": "be65c15b-bb2b-4a17-9a82-6a039692ece5",
+        "directory": "ai",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 280 个结构化切片",
+        "document_count": 280
+      },
+      "ai/16.人工智能产业发展研究报告（2025 年）.pdf": {
+        "document_id": "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6",
+        "directory": "ai",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 400 个结构化切片",
+        "document_count": 400
+      },
+      "ai/33892.pdf": {
+        "document_id": "2b3ee1e6-9553-448f-ad22-d33335222f38",
+        "directory": "ai",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 377 个结构化切片",
+        "document_count": 377
+      },
+      "ai/ai_index_report_2026.pdf": {
+        "document_id": "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0",
+        "directory": "ai",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 4581 个结构化切片",
+        "document_count": 4581
+      },
+      "ai/hai_ai_index_report_2025.pdf": {
+        "document_id": "ff5be1a4-17fc-40b8-a40e-10591cd4520a",
+        "directory": "ai",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 4184 个结构化切片",
+        "document_count": 4184
+      },
+      "ai/wipo-pub-2007-en-generative-ai.pdf": {
+        "document_id": "08325e8c-0c25-4e50-8438-4e13644616c9",
+        "directory": "ai",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 1901 个结构化切片",
+        "document_count": 1901
+      },
+      "cn_candidate/10.人工智能安全治理研究报告（2025年）.pdf": {
+        "document_id": "99c772c3-95c2-4094-b9ee-18f26b811d7d",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 230 个结构化切片",
+        "document_count": 230
+      },
+      "cn_candidate/12.中国数字经济发展研究报告（2025 年）.pdf": {
+        "document_id": "6e04758a-ac28-4d2e-9c7c-747ad3b2ba62",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 229 个结构化切片",
+        "document_count": 229
+      },
+      "cn_candidate/13.算力互联网体系架构研究报告（2025 年）.pdf": {
+        "document_id": "4d1a2333-0e4b-4b0f-ba30-eca495ebf001",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 270 个结构化切片",
+        "document_count": 270
+      },
+      "cn_candidate/17.制造业数字化转型发展报告（2025 年）.pdf": {
+        "document_id": "99f63083-585c-4b22-81fd-f5f375b3c0ce",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 317 个结构化切片",
+        "document_count": 317
+      },
+      "cn_candidate/18.智能化医疗装备产业蓝皮书（2025 年）.pdf": {
+        "document_id": "28588007-d054-4658-8d0f-5c12ffd652b5",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 209 个结构化切片",
+        "document_count": 209
+      },
+      "cn_candidate/19.全球数字治理蓝皮书（2025 年）.pdf": {
+        "document_id": "d2d1d2e1-3183-432f-8623-fd24d345cae7",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 245 个结构化切片",
+        "document_count": 245
+      },
+      "cn_candidate/2.脑机接口技术与应用研究报告（2025 年）.pdf": {
+        "document_id": "c75263ca-fcd8-4fa5-bac4-206364b11c60",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 255 个结构化切片",
+        "document_count": 255
+      },
+      "cn_candidate/20.新一代智能终端蓝皮书（2025 年）.pdf": {
+        "document_id": "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 348 个结构化切片",
+        "document_count": 348
+      },
+      "cn_candidate/21.人工智能赋能中小企业高质量发展研究报告（2025 年）.pdf": {
+        "document_id": "188cd581-b515-42d2-841c-3e4c1909a380",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 169 个结构化切片",
+        "document_count": 169
+      },
+      "cn_candidate/22.先进计算暨算力发展指数蓝皮书（2025 年）.pdf": {
+        "document_id": "e0a9d970-2d4c-44a4-8a44-eda069321d67",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 291 个结构化切片",
+        "document_count": 291
+      },
+      "cn_candidate/23.智能网联汽车（车联网）蓝皮书（2025 年）.pdf": {
+        "document_id": "0e6e52fc-eab6-4cc4-afec-44776bf52d50",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 122 个结构化切片",
+        "document_count": 122
+      },
+      "cn_candidate/24.低空产业高质量发展路径与策略研究报告（2025 年）.pdf": {
+        "document_id": "74730bc7-d0b4-4aba-aa5e-3b7deb5b214c",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 188 个结构化切片",
+        "document_count": 188
+      },
+      "cn_candidate/3.电信普遍服务发展状况蓝皮书.pdf": {
+        "document_id": "9bd01355-6a7d-4057-981b-57e84d7d6a42",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 190 个结构化切片",
+        "document_count": 190
+      },
+      "cn_candidate/4.无线经济发展研究报告（2025年）.pdf": {
+        "document_id": "9dd33f6c-f493-43e8-adbd-3832157398df",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 206 个结构化切片",
+        "document_count": 206
+      },
+      "cn_candidate/5.量子信息技术发展与应用研究报告（2025年）.pdf": {
+        "document_id": "028cbe40-4507-4b4a-b590-9a60818a179e",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 492 个结构化切片",
+        "document_count": 492
+      },
+      "cn_candidate/6.信息光子技术发展与应用研究报告（2025年）.pdf": {
+        "document_id": "ef02bdf2-50d4-4b79-8d05-a14f51bef068",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 481 个结构化切片",
+        "document_count": 481
+      },
+      "cn_candidate/7.科技创新和产业创新融合的路径与评价体系研究（2025年）.pdf": {
+        "document_id": "a4f69f11-b42a-4374-aa90-e0416c6c85ac",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 183 个结构化切片",
+        "document_count": 183
+      },
+      "cn_candidate/8.数字消费蓝皮书（2025年）.pdf": {
+        "document_id": "dc6b7887-13f3-4907-949a-ea9aa919dd14",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 261 个结构化切片",
+        "document_count": 261
+      },
+      "cn_candidate/9.智能工厂发展报告（2025年）.pdf": {
+        "document_id": "789e4bd9-369c-4cff-94e4-26b5c22cdf2e",
+        "directory": "cn_candidate",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 400 个结构化切片",
+        "document_count": 400
+      },
+      "energy/Electricity_2026.pdf": {
+        "document_id": "9fcbef83-eadc-45c1-bdfe-e29a11c32862",
+        "directory": "energy",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 1842 个结构化切片",
+        "document_count": 1842
+      },
+      "energy/GlobalCriticalMineralsOutlook2026.pdf": {
+        "document_id": "6be4ad99-fd04-4aa6-b163-5d0f08ef931b",
+        "directory": "energy",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 2428 个结构化切片",
+        "document_count": 2428
+      },
+      "energy/IRENA_TEC_RPGC_in_2025_2026.pdf": {
+        "document_id": "9d050975-a54a-44a7-b686-95111900b197",
+        "directory": "energy",
+        "success": true,
+        "status": "INDEXED",
+        "message": "成功处理 1543 个结构化切片",
+        "document_count": 1543
+      }
+    }
+  },
+  "documents": {
+    "028cbe40-4507-4b4a-b590-9a60818a179e": "5.量子信息技术发展与应用研究报告（2025年）.pdf",
+    "08325e8c-0c25-4e50-8438-4e13644616c9": "wipo-pub-2007-en-generative-ai.pdf",
+    "0e6e52fc-eab6-4cc4-afec-44776bf52d50": "23.智能网联汽车（车联网）蓝皮书（2025 年）.pdf",
+    "1860e4cd-d4ce-43e8-befd-c76bff7351a2": "14.虚拟（增强）现实研究报告（2025 年）.pdf",
+    "188cd581-b515-42d2-841c-3e4c1909a380": "21.人工智能赋能中小企业高质量发展研究报告（2025 年）.pdf",
+    "19975cfd-5f1a-418e-b337-783bc1aaf610": "1.云计算蓝皮书（2025年）.pdf",
+    "28588007-d054-4658-8d0f-5c12ffd652b5": "18.智能化医疗装备产业蓝皮书（2025 年）.pdf",
+    "2b3ee1e6-9553-448f-ad22-d33335222f38": "33892.pdf",
+    "2fc6b698-af4d-4e0d-b4a1-29d5fe4c3be6": "16.人工智能产业发展研究报告（2025 年）.pdf",
+    "3b188d9e-5fc0-4fe7-8ac1-b47d7774e6d3": "20.新一代智能终端蓝皮书（2025 年）.pdf",
+    "4d1a2333-0e4b-4b0f-ba30-eca495ebf001": "13.算力互联网体系架构研究报告（2025 年）.pdf",
+    "5e01a58d-9cf7-4c47-84f5-68c7f496c7d0": "ai_index_report_2026.pdf",
+    "6be4ad99-fd04-4aa6-b163-5d0f08ef931b": "GlobalCriticalMineralsOutlook2026.pdf",
+    "6e04758a-ac28-4d2e-9c7c-747ad3b2ba62": "12.中国数字经济发展研究报告（2025 年）.pdf",
+    "74730bc7-d0b4-4aba-aa5e-3b7deb5b214c": "24.低空产业高质量发展路径与策略研究报告（2025 年）.pdf",
+    "789e4bd9-369c-4cff-94e4-26b5c22cdf2e": "9.智能工厂发展报告（2025年）.pdf",
+    "99c772c3-95c2-4094-b9ee-18f26b811d7d": "10.人工智能安全治理研究报告（2025年）.pdf",
+    "99f63083-585c-4b22-81fd-f5f375b3c0ce": "17.制造业数字化转型发展报告（2025 年）.pdf",
+    "9bd01355-6a7d-4057-981b-57e84d7d6a42": "3.电信普遍服务发展状况蓝皮书.pdf",
+    "9d050975-a54a-44a7-b686-95111900b197": "IRENA_TEC_RPGC_in_2025_2026.pdf",
+    "9dd33f6c-f493-43e8-adbd-3832157398df": "4.无线经济发展研究报告（2025年）.pdf",
+    "9fcbef83-eadc-45c1-bdfe-e29a11c32862": "Electricity_2026.pdf",
+    "a4f69f11-b42a-4374-aa90-e0416c6c85ac": "7.科技创新和产业创新融合的路径与评价体系研究（2025年）.pdf",
+    "adf80dba-bf1e-4e88-90be-32605111d1a7": "11.综合算力指数蓝皮书（2025年）.pdf",
+    "be65c15b-bb2b-4a17-9a82-6a039692ece5": "15.具身智能发展报告（2025 年）.pdf",
+    "c75263ca-fcd8-4fa5-bac4-206364b11c60": "2.脑机接口技术与应用研究报告（2025 年）.pdf",
+    "d2d1d2e1-3183-432f-8623-fd24d345cae7": "19.全球数字治理蓝皮书（2025 年）.pdf",
+    "dc6b7887-13f3-4907-949a-ea9aa919dd14": "8.数字消费蓝皮书（2025年）.pdf",
+    "e0a9d970-2d4c-44a4-8a44-eda069321d67": "22.先进计算暨算力发展指数蓝皮书（2025 年）.pdf",
+    "ef02bdf2-50d4-4b79-8d05-a14f51bef068": "6.信息光子技术发展与应用研究报告（2025年）.pdf",
+    "ff5be1a4-17fc-40b8-a40e-10591cd4520a": "hai_ai_index_report_2025.pdf"
+  }
+}

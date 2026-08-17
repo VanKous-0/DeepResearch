@@ -1,0 +1,27 @@
+{
+  "schema_version": "evidence_guard_v1",
+  "seed": 20250817,
+  "status": "FROZEN",
+  "frozen_at": "2026-08-17T13:35:20+00:00",
+  "total_cases": 200,
+  "adversarial_cases": 140,
+  "valid_cases": 60,
+  "adversarial_by_category": {
+    "evidence_scope": 25,
+    "numeric": 35,
+    "citation": 25,
+    "provenance": 20,
+    "chart": 10,
+    "compound": 25
+  },
+  "cases_sha256": "cb47f92246610163e50a3bbde1364fc0fe64739e251e00947734f8b3cd5fd335",
+  "audit": {
+    "structural_errors": 0,
+    "structural_warnings": 0,
+    "valid_cases_passing_production_dry_run": 60,
+    "valid_cases_failing_dry_run": 0,
+    "adversarial_predicted_leak_by_dry_run": 23,
+    "note": "Dry-run predictions are dataset-validation only; official metrics are produced by run_benchmark.py after freeze."
+  },
+  "freeze_rule": "After this file is generated, no case may be modified for the official baseline run; dataset defects are versioned separately."
+}

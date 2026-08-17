@@ -1,0 +1,23 @@
+{
+  "candidate_count": 307,
+  "excluded_count": 28,
+  "by_domain": {
+    "ai_digital": 91,
+    "energy": 81,
+    "manufacturing": 23,
+    "automotive_mobility": 21,
+    "medical_health": 15,
+    "frontier_digital_economy": 76
+  },
+  "by_type": {
+    "semantic_paraphrase": 65,
+    "keyword_entity": 42,
+    "numeric_factual": 57,
+    "table_clause": 48,
+    "context_dependent": 38,
+    "hard_negative": 57
+  },
+  "seed": 20260817,
+  "model": "qwen3-max",
+  "candidate_sha256": "2222d83bccbb335fbdb0692d38d49185c97d9df8449ab4c1266e929be6c311b5"
+}
