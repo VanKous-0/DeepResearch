@@ -224,7 +224,7 @@ class SectionPacketBuilder:
             for item in items:
                 item_id = evidence_id(item)
                 if item_id and resolver.sources_for_evidence(
-                    item, item_is_fact=is_fact
+                    item, item_is_fact=is_fact, section_id=section_id
                 ):
                     authorized.append(item_id)
 

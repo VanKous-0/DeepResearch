@@ -19,6 +19,15 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+# Published verbatim when a section's generated content fails the scoped
+# numeric evidence validation (used by the pipeline's write-time fallback and
+# by the final-artifact revalidation gate so both produce identical output).
+NUMERIC_GAP_TEXT = (
+    "本章节生成结果包含无法由本章可追溯证据验证的数值表述，"
+    "因此未发布该结果；该验证缺口已进入后续质量审核链路。"
+)
+
+
 def _stable_id(prefix: str, value: str, length: int = 16) -> str:
     digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:length]
     return f"{prefix}_{digest}"
@@ -281,7 +290,11 @@ class CitationResolver:
         return self._evidence.get(item_id)
 
     def source_for_evidence(
-        self, item: Mapping[str, Any], *, item_is_fact: bool | None = None
+        self,
+        item: Mapping[str, Any],
+        *,
+        item_is_fact: bool | None = None,
+        section_id: str | None = None,
     ) -> Dict[str, Any] | None:
         """Return the first canonical source reachable from ``item``.
 
@@ -290,11 +303,16 @@ class CitationResolver:
         data points, insights, charts, and derived artifacts merely inherit
         citation authority through ``input_evidence_ids``.
 
+        When ``section_id`` is given, only canonical facts related to that
+        section may originate a source (lineage scope enforcement).
+
         ``item_is_fact`` is an optional provenance hint for items whose
         collection the resolver cannot infer by identity (e.g. copied fact
         records inside section packets).
         """
-        sources = self.sources_for_evidence(item, item_is_fact=item_is_fact)
+        sources = self.sources_for_evidence(
+            item, item_is_fact=item_is_fact, section_id=section_id
+        )
         return sources[0] if sources else None
 
     def _source_for_canonical_fact(
@@ -383,6 +401,7 @@ class CitationResolver:
         _visited: set[str] | None = None,
         *,
         item_is_fact: bool | None = None,
+        section_id: str | None = None,
     ) -> List[Dict[str, Any]]:
         """Return every canonical source reachable through evidence lineage.
 
@@ -396,6 +415,13 @@ class CitationResolver:
         string alone. A non-fact artifact that happens to reuse a canonical
         fact's ID therefore cannot inherit that fact's citation permission;
         it resolves exclusively through its own ``input_evidence_ids``.
+
+        ``section_id`` enforces lineage scope: a canonical fact may originate a
+        source only when it is related to that section.  A derived artifact may
+        therefore inherit citation authority only from upstream evidence that
+        the current section is itself allowed to cite; ``有真实来源 ≠ 当前章节有
+        引用权限``.  Callers without a section context keep the historical
+        behavior (no scope filter).
         """
         if not item:
             return []
@@ -411,12 +437,20 @@ class CitationResolver:
 
         sources: Dict[str, Dict[str, Any]] = {}
         if item_is_fact and self._collection.get(item_id) == "facts":
-            direct = self._source_for_canonical_fact(item)
-            if direct:
-                sources[direct["canonical_key"]] = direct
+            canonical = self._canonical_facts.get(item_id)
+            scope_source = canonical if canonical is not None else item
+            in_section_scope = (
+                section_id is None or section_id in _section_ids(scope_source)
+            )
+            if in_section_scope:
+                direct = self._source_for_canonical_fact(item)
+                if direct:
+                    sources[direct["canonical_key"]] = direct
         for parent_id in item.get("input_evidence_ids", []) or []:
             parent = self._evidence.get(str(parent_id))
-            for source in self.sources_for_evidence(parent, visited):
+            for source in self.sources_for_evidence(
+                parent, visited, section_id=section_id
+            ):
                 sources.setdefault(source["canonical_key"], source)
         return list(sources.values())
 
@@ -530,7 +564,12 @@ class CitationResolver:
             recovered = pattern.sub(replace, recovered)
         return recovered
 
-    def render_markers(self, content: str, allowed_ids: Iterable[str]) -> str:
+    def render_markers(
+        self,
+        content: str,
+        allowed_ids: Iterable[str],
+        section_id: str | None = None,
+    ) -> str:
         allowed = set(allowed_ids)
 
         def replace(match: re.Match[str]) -> str:
@@ -538,7 +577,7 @@ class CitationResolver:
             if item_id not in allowed:
                 return "[unresolved evidence]"
             item = self._evidence.get(item_id)
-            sources = self.sources_for_evidence(item)
+            sources = self.sources_for_evidence(item, section_id=section_id)
             if not sources:
                 return "[unresolved evidence]"
             return " ".join(
@@ -555,13 +594,19 @@ class CitationResolver:
             "[", "\\["
         ).replace("]", "\\]")
 
-    def references_for(self, evidence_ids: Iterable[str]) -> List[Dict[str, Any]]:
+    def references_for(
+        self,
+        evidence_ids: Iterable[str],
+        section_id: str | None = None,
+    ) -> List[Dict[str, Any]]:
         references: Dict[str, Dict[str, Any]] = {}
         for item_id in evidence_ids:
             item = self._evidence.get(str(item_id))
             if not item:
                 continue
-            for source in self.sources_for_evidence(item):
+            for source in self.sources_for_evidence(
+                item, section_id=section_id
+            ):
                 key = source["canonical_key"]
                 existing = references.setdefault(
                     key, {**source, "evidence_ids": []}
@@ -749,12 +794,60 @@ def render_chart_markers(
     return replace_standalone_chart_markers(content or "", replace)
 
 
+def _merge_references(
+    target: Dict[str, Dict[str, Any]], refs: Sequence[Mapping[str, Any]]
+) -> None:
+    for ref in refs:
+        key = ref.get("canonical_key")
+        if not key:
+            continue
+        existing = target.get(key)
+        if existing is None:
+            existing = {**ref, "evidence_ids": []}
+            target[key] = existing
+        for item_id in ref.get("evidence_ids", []) or []:
+            if item_id not in existing["evidence_ids"]:
+                existing["evidence_ids"].append(item_id)
+
+
 def assemble_report(state: MutableMapping[str, Any]) -> str:
     """Assemble the publishable artifact without rewriting section bodies."""
     resolver = CitationResolver(state)
-    used_ids = collect_provenance_evidence_ids(state)
-    references = resolver.references_for(used_ids)
-    state["references"] = references
+    references: Dict[str, Dict[str, Any]] = {}
+    section_provenance = state.get("section_provenance", {})
+    if isinstance(section_provenance, Mapping):
+        for section_id, prov in section_provenance.items():
+            if not isinstance(prov, Mapping):
+                continue
+            _merge_references(
+                references,
+                resolver.references_for(
+                    prov.get("evidence_ids", []), section_id=str(section_id)
+                ),
+            )
+    # Report-wide evidence (components, figures) has no single section scope.
+    _merge_references(references, resolver.references_for([]))
+    components_global = state.get("report_components", {})
+    component_ids: List[str] = []
+    for key in ("executive_summary", "conclusions", "outlook"):
+        value = components_global.get(key, {})
+        if isinstance(value, Mapping):
+            component_ids.extend(value.get("evidence_ids", []) or [])
+    for figure in state.get("figure_manifest", []):
+        if not isinstance(figure, Mapping):
+            continue
+        chart_id = str(figure.get("chart_id", ""))
+        section_id = str(figure.get("section_id", ""))
+        if (
+            figure.get("eligible_for_report") is True
+            and chart_id
+            and chart_id in standalone_chart_markers(
+                str((state.get("draft_sections", {}) or {}).get(section_id, ""))
+            )
+        ):
+            component_ids.extend(figure.get("input_evidence_ids", []) or [])
+    _merge_references(references, resolver.references_for(component_ids))
+    state["references"] = list(references.values())
 
     parts: List[str] = []
     components = state.get("report_components", {})
@@ -787,7 +880,9 @@ def assemble_report(state: MutableMapping[str, Any]) -> str:
             str(draft_sections[section_id]), allowed_ids
         )
         content = sanitize_model_markdown(content)["content"]
-        content = resolver.render_markers(content, allowed_ids)
+        content = resolver.render_markers(
+            content, allowed_ids, section_id=section_id
+        )
         content = render_chart_markers(
             content, state, section_id, seen_chart_ids
         )
@@ -844,7 +939,9 @@ def assemble_report(state: MutableMapping[str, Any]) -> str:
         if outlook_content:
             parts.append("### 未来展望\n" + outlook_content.strip())
 
-    parts.extend(["## 参考文献", resolver.render_reference_list(references)])
+    parts.extend(
+        ["## 参考文献", resolver.render_reference_list(list(references.values()))]
+    )
     report = "\n\n".join(part for part in parts if part).strip() + "\n"
     state["final_report"] = report
     state["final_report_sha256"] = hashlib.sha256(

@@ -10,6 +10,7 @@ from typing import Any, Dict, Iterable, List, Mapping
 
 from ..content_safety import RAW_URL, sanitize_model_markdown
 from ..quality_pipeline import (
+    CitationResolver,
     replace_standalone_chart_markers,
     standalone_chart_markers,
 )
@@ -135,6 +136,343 @@ def reportable_numeric_tokens(record: Mapping[str, Any]) -> set[str]:
         if field in record:
             result.update(collect(record.get(field)))
     return result
+
+
+def numeric_authority_for_records(records: Iterable[Mapping[str, Any]]) -> set[str]:
+    """Union of reportable numeric tokens across evidence records.
+
+    Shared by the writer (section-level authority) and the final-artifact
+    revalidation gate, so both layers use the exact same production
+    projection.
+    """
+    result: set[str] = set()
+    for record in records:
+        result.update(reportable_numeric_tokens(record))
+    return result
+
+
+def lineage_numeric_authority(resolver: CitationResolver, item_id: str) -> set[str]:
+    """Numbers authorized by one cited evidence item and its lineage."""
+    tokens: set[str] = set()
+    for record in lineage_records(resolver, item_id):
+        tokens.update(reportable_numeric_tokens(record))
+    return tokens
+
+
+_SPAN_MARKER = re.compile(r"\[\[evidence:([^\]]+)\]\]")
+
+
+_METRIC_SUFFIXES = (
+    "渗透率",
+    "集中度",
+    "增长率",
+    "指数",
+    "规模",
+    "份额",
+    "占比",
+    "收入",
+    "利润",
+    "人数",
+    "增速",
+    "价格",
+    "产量",
+    "销量",
+    "率",
+)
+_CONNECTORS = (
+    "提升至",
+    "增长至",
+    "达到",
+    "升至",
+    "降至",
+    "为",
+    "达",
+    "约",
+    "是",
+    "至",
+    "左右",
+    "超过",
+    "不足",
+)
+_UNIT_ALIASES = {"％": "%"}
+_YEAR_RE = re.compile(r"(?:19|20)\d{2}年")
+_CLAIM_NUMBER = re.compile(
+    r"(?<![A-Za-z0-9_])-?\d[\d,]*(?:\.\d+)?"
+)
+_CLAIM_UNIT = re.compile(
+    r"\s*(％|%|亿美元|万美元|亿元人民币|亿元|万亿元|万元|万人|万个|个百分点|美元|欧元|人民币|点|元)?"
+)
+_METRIC_PREFIX_LEN = 2
+
+
+def _extract_attr(before: str) -> str:
+    """Extract the metric word ending a numeric claim.
+
+    Takes the rightmost metric-suffix occurrence and the (up to) two Chinese
+    characters before it, e.g. ``本地行业报告亦显示市场规模1280`` -> ``市场规模``,
+    ``市场增长率为12.5`` -> ``增长率``.  This keeps the attribute local to the
+    number instead of absorbing the full leading context.
+    """
+    best_pos = -1
+    best_suffix = ""
+    for suffix in sorted(_METRIC_SUFFIXES, key=len, reverse=True):
+        pos = before.rfind(suffix)
+        if pos > best_pos:
+            best_pos = pos
+            best_suffix = suffix
+    if best_pos < 0:
+        return ""
+    start = max(0, best_pos - _METRIC_PREFIX_LEN)
+    return before[start : best_pos + len(best_suffix)]
+
+
+def normalize_unit(value: Any) -> str:
+    text = str(value or "").strip()
+    for alias, canonical in _UNIT_ALIASES.items():
+        text = text.replace(alias, canonical)
+    return text
+
+
+def _attr_core(attr: Any) -> str:
+    """Normalize a metric attribute to a comparable core word.
+
+    Strips leading comparison particles (较/比/同比…), embedded years, and a
+    trailing metric suffix (率/规模/指数…) so that e.g. ``增长率`` and
+    ``市场增长`` share the core ``增长`` while ``利润`` stays distinct.
+    """
+    text = str(attr or "").strip("，。、； ")
+    text = _YEAR_RE.sub("", text)
+    for particle in ("同比", "环比", "较", "比", "与", "相对", "显示", "达到"):
+        if text.startswith(particle):
+            text = text[len(particle):]
+            break
+    for suffix in sorted(_METRIC_SUFFIXES, key=len, reverse=True):
+        if text.endswith(suffix) and len(text) > len(suffix):
+            text = text[: -len(suffix)]
+            break
+    return text.strip("，。、； ")
+
+
+def structured_numeric_claims(value: Any) -> List[Dict[str, Any]]:
+    """Extract (attr, value, unit, year) claims from a record or prose span.
+
+    Two sources are combined:
+    * structured fields (``name``/``metric`` + ``value`` + ``unit`` + ``year``,
+      and ``data`` rows such as time-series ``{"year": …, "value": …}``);
+    * a deterministic, general pattern over reportable free text
+      (``content``/``output``): an attribute word ending in a metric suffix,
+      an optional connector, a number, and an optional unit.
+
+    This is the structured supplement for semantic numeric binding; it is a
+    general production rule, never keyed to specific case IDs or texts.
+    """
+    claims: List[Dict[str, Any]] = []
+
+    def add(attr: Any, value: Any, unit: Any, year: Any) -> None:
+        try:
+            float(str(value).replace(",", "").replace("％", "").replace("%", ""))
+        except (TypeError, ValueError):
+            return
+        claims.append(
+            {
+                "attr": str(attr or "").strip(),
+                "value": str(value),
+                "unit": normalize_unit(unit),
+                "year": str(year) if year not in (None, "") else None,
+            }
+        )
+
+    if isinstance(value, Mapping):
+        name = value.get("name") or value.get("metric") or value.get("label")
+        if name and value.get("value") is not None:
+            add(name, value["value"], value.get("unit", ""), value.get("year"))
+        data = value.get("data")
+        if isinstance(data, list):
+            for datum in data:
+                if not isinstance(datum, Mapping):
+                    continue
+                if "value" in datum:
+                    add(
+                        value.get("name") or value.get("metric") or "",
+                        datum["value"],
+                        value.get("unit", ""),
+                        datum.get("year"),
+                    )
+        for key in ("content", "output"):
+            text = value.get(key)
+            if isinstance(text, str) and text:
+                claims.extend(structured_numeric_claims(text))
+        return claims
+
+    if not isinstance(value, str):
+        return claims
+
+    text = unicodedata.normalize("NFKC", str(value))
+    # Marker IDs are opaque tokens, never numeric claims (same stripping rule
+    # as factual_numeric_tokens).
+    text = EVIDENCE_MARKER.sub("", text)
+    text = CHART_MARKER.sub("", text)
+    year_positions = [
+        (match.start(), match.group(0).removesuffix("年"))
+        for match in re.finditer(r"(?:19|20)\d{2}年", text)
+    ]
+    for match in _CLAIM_NUMBER.finditer(text):
+        value_start = match.start()
+        value_end = match.end()
+        # A number that is part of a year marker (``2024年``) is a date, not a
+        # value claim.
+        if text[value_end : value_end + 1] == "年":
+            continue
+        unit_match = _CLAIM_UNIT.match(text, value_end)
+        unit = unit_match.group(1) or "" if unit_match else ""
+        year = None
+        for position, year_value in year_positions:
+            if position < value_start:
+                year = year_value
+            else:
+                break
+        add(
+            _extract_attr(text[:value_start]),
+            match.group(0),
+            unit,
+            year,
+        )
+    return claims
+
+
+def claim_supported(
+    claim: Mapping[str, Any],
+    evidence_claims: Sequence[Mapping[str, Any]],
+) -> bool:
+    """True when a claim's value binds compatibly with some evidence claim.
+
+    Compatibility requires: same normalized value, and no CONFLICT on any
+    dimension the claim asserts — unit, year, or attribute (metric).  A claim
+    that does not assert a dimension (attr/unit/year empty) never conflicts on
+    it, keeping the rule conservative against unknown structure.
+    """
+    value_token = _normalize_numeric_token(str(claim.get("value", "")))
+    for candidate in evidence_claims:
+        if _normalize_numeric_token(str(candidate.get("value", ""))) != value_token:
+            continue
+        unit_c = normalize_unit(claim.get("unit", ""))
+        unit_e = normalize_unit(candidate.get("unit", ""))
+        if unit_c and unit_e and unit_c != unit_e:
+            continue
+        year_c = claim.get("year")
+        year_e = candidate.get("year")
+        if (
+            year_c not in (None, "")
+            and year_e not in (None, "")
+            and str(year_c) != str(year_e)
+        ):
+            continue
+        attr_c = _attr_core(claim.get("attr", ""))
+        attr_e = _attr_core(candidate.get("attr", ""))
+        if attr_c and attr_e and not (
+            attr_c == attr_e or attr_c in attr_e or attr_e in attr_c
+        ):
+            continue
+        return True
+    return False
+
+
+def lineage_semantic_claims(
+    resolver: CitationResolver, item_id: str
+) -> List[Dict[str, Any]]:
+    """Structured numeric claims across an item and its full lineage."""
+    claims: List[Dict[str, Any]] = []
+    for record in lineage_records(resolver, item_id):
+        claims.extend(structured_numeric_claims(record))
+    return claims
+
+
+def lineage_records(
+    resolver: CitationResolver, item_id: str
+) -> List[Mapping[str, Any]]:
+    """Evidence records reachable from ``item_id`` (cycle-safe)."""
+    records: List[Mapping[str, Any]] = []
+    visiting: set[str] = set()
+
+    def walk(current_id: str) -> None:
+        if not current_id or current_id in visiting:
+            return
+        visiting.add(current_id)
+        item = resolver.evidence_by_id(current_id)
+        if item is not None:
+            records.append(item)
+            for parent_id in item.get("input_evidence_ids", []) or []:
+                walk(str(parent_id))
+
+    walk(item_id)
+    return records
+
+
+def marker_local_unsupported_numbers(
+    state: Mapping[str, Any],
+    content: str,
+    section_authority: set[str],
+    resolver: CitationResolver | None = None,
+    section_claims: Sequence[Mapping[str, Any]] | None = None,
+) -> set[str]:
+    """Numeric tokens whose claim-local citation attribution is invalid.
+
+    The prose between a marker and the previous marker is attributed to that
+    marker: its numbers must be authorized by the cited evidence item and its
+    lineage. Numbers from evidence A presented under a marker for evidence B
+    are rejected even when both belong to the section union. Trailing prose
+    without any marker falls back to section-level authority.
+
+    Beyond plain token presence, marker-attributed spans are also checked for
+    semantic binding: every parseable (attr, value, unit, year) claim in the
+    span must be compatible with at least one claim of the cited evidence
+    lineage (Patch C). A number that exists in the evidence but is bound to
+    the wrong metric / unit / year is therefore rejected.
+
+    Shared by the writer and the final-artifact revalidation gate so that the
+    publish-time check applies the identical production rule.
+    """
+    if resolver is None:
+        resolver = CitationResolver(state)
+    authority_cache: Dict[str, set[str]] = {}
+    claims_cache: Dict[str, List[Mapping[str, Any]]] = {}
+    unsupported: set[str] = set()
+    spans: List[tuple[str, str]] = []
+    last_end = 0
+    for match in _SPAN_MARKER.finditer(content):
+        spans.append((content[last_end : match.start()], match.group(1).strip()))
+        last_end = match.end()
+    spans.append((content[last_end:], ""))
+
+    for span, item_id in spans:
+        tokens = factual_numeric_tokens(span)
+        if item_id:
+            if item_id not in authority_cache:
+                authority_cache[item_id] = lineage_numeric_authority(
+                    resolver, item_id
+                )
+                claims_cache[item_id] = lineage_semantic_claims(
+                    resolver, item_id
+                )
+            allowed = authority_cache[item_id]
+            if claims_cache[item_id]:
+                for claim in structured_numeric_claims(span):
+                    if not claim_supported(claim, claims_cache[item_id]):
+                        unsupported.add(
+                            _normalize_numeric_token(str(claim["value"]))
+                        )
+        else:
+            allowed = section_authority
+            if section_claims:
+                for claim in structured_numeric_claims(span):
+                    if not claim_supported(claim, section_claims):
+                        unsupported.add(
+                            _normalize_numeric_token(str(claim["value"]))
+                        )
+        if not tokens:
+            continue
+        unsupported.update(tokens - allowed)
+    return unsupported
 
 
 def extract_evidence_markers(content: str) -> List[str]:

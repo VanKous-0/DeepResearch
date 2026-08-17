@@ -6,7 +6,12 @@ import json
 import re
 from typing import Any, Dict, Iterable, List, Mapping, MutableMapping
 
-from ..quality_pipeline import CitationResolver, artifact_digest, transition_issue
+from ..quality_pipeline import (
+    NUMERIC_GAP_TEXT,
+    CitationResolver,
+    artifact_digest,
+    transition_issue,
+)
 from ..state import ResearchPhase, ResearchState
 from ..transition_generator import refresh_transitions
 from ..transition_layer import (
@@ -375,10 +380,7 @@ class ReportPipeline:
             *mapping_list(packet.get("evidence_gaps", [])),
             gap,
         ]
-        content = (
-            "本章节生成结果包含无法由本章可追溯证据验证的数值表述，"
-            "因此未发布该结果；该验证缺口已进入后续质量审核链路。"
-        )
+        content = NUMERIC_GAP_TEXT
         result = {
             "content": content,
             "used_evidence_ids": [],

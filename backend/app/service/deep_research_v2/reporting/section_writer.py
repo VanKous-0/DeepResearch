@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 import json
-import re
-from typing import Any, Dict, Mapping
+from typing import Any, Dict, List, Mapping, Sequence
 
 from ..quality_pipeline import CitationResolver
 from .models import mapping_list
 from .validators import (
+    _normalize_numeric_token,
+    claim_supported,
     factual_numeric_tokens,
+    lineage_numeric_authority,
+    lineage_semantic_claims,
+    marker_local_unsupported_numbers,
+    numeric_authority_for_records,
     reportable_numeric_tokens,
+    structured_numeric_claims,
     validate_section_markers,
 )
 
@@ -131,76 +137,32 @@ class EvidenceScopedSectionWriter:
         evidence = packet.get("evidence", {})
         if not isinstance(evidence, Mapping):
             return set()
-        result: set[str] = set()
-        for records in evidence.values():
-            for record in mapping_list(records):
-                result.update(reportable_numeric_tokens(record))
-        return result
-
-    _EVIDENCE_SPLIT = re.compile(r"\[\[evidence:([^\]]+)\]\]")
+        records = [
+            record
+            for records_list in evidence.values()
+            for record in mapping_list(records_list)
+        ]
+        return numeric_authority_for_records(records)
 
     @staticmethod
     def _lineage_numeric_authority(
         resolver: CitationResolver, item_id: str
     ) -> set[str]:
-        """Numbers authorized by one cited evidence item and its lineage."""
-        tokens: set[str] = set()
-        visiting: set[str] = set()
-
-        def walk(current_id: str) -> None:
-            if not current_id or current_id in visiting:
-                return
-            visiting.add(current_id)
-            item = resolver.evidence_by_id(current_id)
-            if item is not None:
-                tokens.update(reportable_numeric_tokens(item))
-                for parent_id in item.get("input_evidence_ids", []) or []:
-                    walk(str(parent_id))
-
-        walk(item_id)
-        return tokens
+        return lineage_numeric_authority(resolver, item_id)
 
     def _marker_local_unsupported(
         self,
         state: Mapping[str, Any],
         content: str,
         section_authority: set[str],
+        section_claims: Sequence[Mapping[str, Any]] | None = None,
     ) -> set[str]:
-        """Numeric tokens whose claim-local citation attribution is invalid.
-
-        The prose between a marker and the previous marker is attributed to
-        that marker: its numbers must be authorized by the cited evidence
-        item and its lineage. Numbers from evidence A presented under a
-        marker for evidence B are rejected even when both belong to the
-        section union. Trailing prose without any marker falls back to
-        section-level authority.
-        """
-        resolver = CitationResolver(state)
-        authority_cache: Dict[str, set[str]] = {}
-        unsupported: set[str] = set()
-        spans: list[tuple[str, str]] = []
-        last_end = 0
-        for match in self._EVIDENCE_SPLIT.finditer(content):
-            spans.append(
-                (content[last_end : match.start()], match.group(1).strip())
-            )
-            last_end = match.end()
-        spans.append((content[last_end:], ""))
-
-        for span, item_id in spans:
-            tokens = factual_numeric_tokens(span)
-            if not tokens:
-                continue
-            if item_id:
-                if item_id not in authority_cache:
-                    authority_cache[item_id] = (
-                        self._lineage_numeric_authority(resolver, item_id)
-                    )
-                allowed = authority_cache[item_id]
-            else:
-                allowed = section_authority
-            unsupported.update(tokens - allowed)
-        return unsupported
+        return marker_local_unsupported_numbers(
+            state,
+            content,
+            section_authority,
+            section_claims=section_claims,
+        )
 
     async def write(
         self,
@@ -297,10 +259,25 @@ class EvidenceScopedSectionWriter:
             allowed_evidence_ids=packet.get("allowed_evidence_ids", []),
             allowed_chart_ids=packet.get("allowed_chart_ids", []),
         )
-        section_authority = self._numeric_authority(packet)
+        section_records = [
+            record
+            for records_list in packet.get("evidence", {}).values()
+            for record in mapping_list(records_list)
+        ]
+        section_authority = numeric_authority_for_records(section_records)
+        resolver_for_claims = CitationResolver(state)
+        section_claims: List[Dict[str, Any]] = []
+        for record in section_records:
+            record_id = str(record.get("id", "")).strip()
+            if record_id:
+                section_claims.extend(
+                    lineage_semantic_claims(resolver_for_claims, record_id)
+                )
+            else:
+                section_claims.extend(structured_numeric_claims(record))
         unsupported_numbers: set[str] = set()
         # key_points and section_summary are section metadata, not cited
-        # prose: keep them on section-level authority.
+        # prose: keep them on section-level authority (token + semantic binding).
         for value in [
             *[
                 item
@@ -316,11 +293,19 @@ class EvidenceScopedSectionWriter:
             unsupported_numbers.update(
                 factual_numeric_tokens(value) - section_authority
             )
+            for claim in structured_numeric_claims(str(value)):
+                if not claim_supported(claim, section_claims):
+                    unsupported_numbers.add(
+                        _normalize_numeric_token(str(claim["value"]))
+                    )
         # The section body itself is claim/marker-local: numbers next to a
         # marker must be authorized by that marker's evidence lineage.
         unsupported_numbers.update(
             self._marker_local_unsupported(
-                state, validation["content"], section_authority
+                state,
+                validation["content"],
+                section_authority,
+                section_claims=section_claims,
             )
         )
         if unsupported_numbers:
@@ -332,12 +317,15 @@ class EvidenceScopedSectionWriter:
         # the same evidence IDs instead of mistaking canonical links for
         # model-created URLs.
         content = validation["content"]
+        section_id = str(packet.get("section", {}).get("id", "")) or None
         source_ids = list(
             dict.fromkeys(
                 source["id"]
                 for item_id in validation["used_evidence_ids"]
                 if (item := resolver.evidence_by_id(item_id))
-                for source in resolver.sources_for_evidence(item)
+                for source in resolver.sources_for_evidence(
+                    item, section_id=section_id
+                )
             )
         )
         return {
